@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><title>Anadolu Tahtı · Divan Fermanları</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=EB+Garamond:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#8a8070;font-family:'EB Garamond',Georgia,serif;color:#2a1a08}
+.sayfa{width:210mm;height:297mm;margin:8mm auto;padding:13mm 14mm;background:#f6ecd2 radial-gradient(ellipse at 50% 40%,#fbf3de,#ead9b0);position:relative;overflow:hidden;page-break-after:always}
+.sayfa::before{content:'';position:absolute;inset:6mm;border:2.5px double #8a6a2b;pointer-events:none}
+@media print{body{background:none}.sayfa{margin:0}}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;margin:0;color:#5a2a0a}
+.kapak{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.kapak h1{font-size:46px;letter-spacing:2px}
+.kapak .alt{font-size:22px;font-style:italic;margin:6px 0 20px}
+.tugra{font-size:70px;color:#8a1f12;line-height:1}
+.kapak img{width:95mm;margin:5mm 0}
+.k2{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+.kutu{border:1.5px solid #b89a5a;background:rgba(255,250,235,.6);padding:4mm 5mm}
+.kutu h3{font-size:15px;margin-bottom:2mm}
+.kutu p,.kutu li{font-size:13.2px;line-height:1.35;margin:1.2mm 0}
+ul,ol{padding-left:5mm;margin:1mm 0}
+.baslik{text-align:center;margin-bottom:5mm}
+.baslik h2{font-size:26px}
+.baslik .alt{font-style:italic;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{border-bottom:1px solid #c9ad72;padding:2mm;text-align:left;vertical-align:top}
+.rol{height:133mm;border:2px solid #8a6a2b;background:rgba(255,250,235,.55);padding:5mm 6mm;display:grid;grid-template-columns:38mm 1fr;gap:5mm;margin-bottom:6mm;position:relative}
+.rol .sol{text-align:center;border-right:1px solid #c9ad72;padding-right:4mm}
+.rol .sol img{width:34mm;height:34mm;object-fit:contain;margin:2mm 0}
+.rol .ikon{font-size:30px}
+.rol h2{font-size:22px}
+.rol .unvan{font-style:italic;font-size:13px;margin-top:1mm}
+.rol .ozet{font-size:14px;font-weight:600;margin:0 0 2mm}
+.rol li{font-size:12.6px;line-height:1.3;margin:1.1mm 0}
+.rol .not{font-size:12px;margin-top:1.6mm}
+.rol .ipucu{font-size:12.5px;color:#7a1f12;font-weight:700;margin-top:1.6mm}
+.rol .krallik{position:absolute;right:6mm;bottom:3mm;font-size:11px;color:#7a6a4a}
+.muhur{position:absolute;right:16mm;top:14mm;font-size:40px;color:#8a1f12;opacity:.8}
+</style></head><body>
+<div id="kitap"></div>
+<script src="roller.js"></script>
+<script>
+const RESIM={Padişah:'img/3d/saray.png',Sadrazam:'img/3d/kisla.png',Serasker:'img/3d/asker0.png',Defterdar:'img/3d/pazar.png',Kazasker:'img/3d/ciftlik.png',Reisülküttap:'img/3d/asker.png','Hafiye Başı':'img/3d/beylik.png'};
+const sayfa=(h,cls='')=>`<section class="sayfa ${cls}">${h}</section>`;
+let h=sayfa(`<div class="tugra">☾</div><h1>Anadolu Tahtı</h1><div class="alt">Divan-ı Hümayun Fermanları</div><img src="img/3d/saray.png"><p style="font-size:18px;max-width:150mm">Her krallığın divanı yedi makamdan oluşur. Bu fermanlar, her makamın oyunda ne yapacağını anlatır. Kesip krallık üyelerine dağıtınız.</p><div class="kutu" style="width:150mm;text-align:left;margin-top:4mm"><h3>👥 Divanın kuruluşu</h3><table>${TAKIM_DUZENI.map(([a,b])=>`<tr><th style="width:22mm">${a}</th><td>${b}</td></tr>`).join('')}</table><p style="font-size:12.5px">Padişah her şeyi yapabilir. Telefondan girişte rol seçilir; rolün yapamadığı düğmeler kapalı görünür ve kimin yapacağı yazar.</p></div><p style="margin-top:8mm;font-size:16px">Krallık: ______________________</p>`,'kapak');
+h+=sayfa(`<div class="baslik"><h2>Devletin Kanunnamesi</h2><div class="alt">Bütün divan okusun · oyun gerçek zamanlıdır, sıra beklenmez</div></div>
+<div class="k2">
+ <div class="kutu"><h3>⏳ Zaman</h3><ul><li>Oyun sıra ile değil, <b>aynı anda</b> oynanır. Herkes istediği an hamle yapar.</li><li>Önce başkent, toprak, asker ve kaynak yarışmaları; sonra <b>Barış Çağı</b> (hazırlık, saldırı yok), <b>Savaş Çağı</b> ve son dakikalarda <b>Taht Kavgası</b> (İstanbul ve Ankara çift puan).</li><li>Her <b>dakika</b> gelir yatar, gıda üretilir ve yenir, yerli askerler artar.</li></ul></div>
+ <div class="kutu"><h3>🪙 Altın</h3><ul><li>Her il dakikada +5 altın. 💎 Değerli iller: İstanbul +15; Ankara, İzmir, Bursa, Zonguldak, Mersin +10.</li><li>Pazar binası +10 altın/dk.</li><li>Kuşatma altındaki il gelir vermez.</li><li>Altın biriktiren kaybeder: her 20 altın yalnız 1 puan.</li></ul></div>
+ <div class="kutu"><h3>🌾 Gıda (iaşe)</h3><ul><li>Üretim (dakikada): ova 4, orman 2, tepe 2, dağ 1. Çiftlik +6.</li><li>Her 10 asker dakikada 1 gıda yer; <b>yoldaki ordu 2 kat</b> yer.</li><li>Ambar boşalırsa her dakika askerlerin %10’u kaçar.</li><li>Gıda altınla alınır (10 gıda = 20 altın) ya da başka krallıktan istenir.</li></ul></div>
+ <div class="kutu"><h3>🛡 Yerli asker</h3><ul><li>Her il kendi muhafızını toplar: dakikada +2, tavan ova 15, orman/tepe 20, dağ 25. Başkent +20, surlu il +10.</li><li>Yerli asker <b>ilden çıkmaz, gıda yemez</b>, saldırıda ordu ile birlikte savunur.</li><li>Fethedilen ilde yerli asker <b>sıfırdan</b> başlar; ilk dakikalar zayıftır.</li><li>Bağımsız beyliklerin bütün askerleri yerlidir (60–150).</li></ul></div>
+ <div class="kutu"><h3>⚔ Ordu ve sefer</h3><ul><li>Asker ve top <b>başkentte</b> (ya da kışlada) doğar, cepheye yürür: il başına ova 30 sn, orman/tepe 40, dağ 50, boğaz +20.</li><li>Yürüyen ordu haritada sancakla görünür; sayısı gizlidir. Saldırılan krallığın telefonu titrer.</li><li>Aynı anda en fazla <b>3 cephe</b>.</li></ul></div>
+ <div class="kutu"><h3>🔥 Kuşatma</h3><ul><li>Savaş 2–5 dakika sürer (asker çoksa uzun). Her 10 saniyede bir çarpışma.</li><li>Savunan = o ilin ordusu + yerli askeri. Arazi: ova 1:1, orman 5:4, tepe 7:5, dağ 5:3.</li><li>🧱 Sur savunmayı ×1,5 yapar; 💣 top suru yıkar ve saldırıyı +%25 artırır.</li><li>Süre dolarsa savunan kazanır. Yetişen takviye savaşa katılır. Saldıran geri çekilebilir.</li><li>Başkent düşerse altının yarısı yağmalanır.</li></ul></div>
+ <div class="kutu"><h3>📜 Haraç ve hodri meydan</h3><ul><li>Reisülküttap haraç ister, sonra o krallığa gidip söyler.</li><li>Öderlerse 5 dk saldırılamaz; saldıran <b>İHANET</b> cezası yer (−100 altın, −10 puan).</li><li>“Hodri meydan!” derlerse ve saldırı gelirse savunma +%10; gelmezse isteyen <b>korkak</b> damgası yer.</li></ul></div>
+ <div class="kutu"><h3>🏆 Puan</h3><ul><li>Her il 10, değerli il +10, İstanbul/Ankara ayrıca +20.</li><li>Başkent +30, her bina +5.</li><li>Her 20 altın +1, her 20 gıda +1, her 10 asker +1. İhanet −10.</li></ul></div>
+</div>`);
+for(let i=0;i<ROLLER.length;i+=2){
+  h+=sayfa(ROLLER.slice(i,i+2).map(r=>`<div class="rol"><div class="sol"><div class="ikon">${r.ikon}</div><h2>${r.ad}</h2><div class="unvan">${r.unvan}</div><img src="${RESIM[r.ad]}"></div><div><p class="ozet">${r.ozet}</p><ol>${r.gorev.map(g=>`<li>${g}</li>`).join('')}</ol><p class="not">📱 <b>Telefonda:</b> ${r.telefon}</p><p class="not">🚶 <b>Salonda:</b> ${r.fiziksel}</p><p class="ipucu">💡 ${r.ipucu}</p></div><div class="krallik">Krallık: ____________ · Ad: ____________</div></div>`).join(''));
+}
+document.getElementById('kitap').innerHTML=h;
+window.hazir=true;
+</script></body></html>

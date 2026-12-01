@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anadolu Tahtı · Yönetim</title>
+<link rel="stylesheet" href="ortak.css"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9A%9C%3C/text%3E%3C/svg%3E">
+<style>
+body{padding:14px;max-width:1300px;margin:0 auto}
+h1{color:var(--altin);font-size:24px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.kart{background:var(--panel2);border:1px solid var(--line);padding:12px}
+.kart h3{color:var(--altin);font-size:16px;margin-bottom:8px}
+.satir{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
+td input{width:120px;padding:4px}
+.cv{display:grid;grid-template-columns:1fr 80px auto;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid #2b3550}
+.d{color:var(--yesil);font-weight:800}.y{color:var(--kirmizi)}
+#giris{max-width:360px;margin:60px auto;text-align:center}
+</style></head><body>
+<div id="giris"><h1>⚜ Yönetim</h1><p class="ipucu">Sunucu penceresinde yazan yönetim şifresini gir.</p><input id="sifre" style="width:100%;font-size:22px;text-align:center" onkeydown="if(event.key==='Enter')gir()"><button class="ana" style="width:100%;margin-top:10px" onclick="gir()">Gir</button></div>
+<div id="panel" style="display:none"></div>
+<div class="bildirimler" id="bildirim"></div>
+<script src="harita.js"></script>
+<script>
+const $=s=>document.querySelector(s);let ws,D,no=1;
+const FAZLAR=[['lobi','Lobi'],['baskent','1 Başkent'],['toprak','2 Toprak'],['asker','3 Asker'],['kaynak','4 Kaynak'],['baris','🕊 Barış'],['savas','⚔ Savaş'],['taht','👑 Taht'],['bitti','Bitir']];
+function bildir(m,c=''){const d=document.createElement('div');d.textContent=m;d.className=c;$('#bildirim').appendChild(d);setTimeout(()=>d.remove(),3000)}
+function k(o){ws.send(JSON.stringify({t:'komut',...o,no:no++}))}
+function gir(){localStorage.setItem('at_ys',$('#sifre').value.trim());ws.send(JSON.stringify({t:'yonetim',sifre:$('#sifre').value.trim()}))}
+function baglan(){ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
+  ws.onopen=()=>{const s=localStorage.getItem('at_ys');if(s){$('#sifre').value=s;gir()}};
+  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.t==='girdi'){$('#giris').style.display='none';$('#panel').style.display='block'}if(m.t==='durum'){D=m;ciz()}if(m.t==='hata')bildir(m.m,'hata');if(m.t==='tamam'&&m.m)bildir(m.m)};
+  ws.onclose=()=>setTimeout(baglan,1500)}
+let adres='';fetch('adres').then(r=>r.json()).then(a=>adres=a.adres);
+function ciz(){
+  const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&$('#panel').contains(ae))return;
+  const q=D.quiz,now=Date.now()+(D.z-Date.now());
+  $('#panel').innerHTML=`<h1>⚜ Anadolu Tahtı · Yönetim</h1>
+  <div class="kart" style="margin-bottom:12px"><div class="satir"><b>Aşama:</b>${FAZLAR.map(([f,a])=>`<button class="${D.faz===f?'aktif':''}" onclick="if(confirm('${a} aşamasına geçilsin mi?'))k({komut:'faz',faz:'${f}'})">${a}</button>`).join('')}
+   ${D.fazBit?`<span style="margin-left:auto;font:800 22px Cinzel;color:var(--altin)">⏳ ${Math.floor(Math.max(0,D.fazBit-now)/60000)}:${String(Math.floor(Math.max(0,D.fazBit-now)/1000)%60).padStart(2,'0')}</span><button onclick="k({komut:'sure',dk:2})">+2 dk</button><button onclick="k({komut:'sure',dk:-2})">−2 dk</button>`:''}</div>
+   <div class="satir ipucu">Oyuncu adresi: <b style="color:var(--altin)">${adres}</b> · Ekran: ${adres}/ekran · Barış ${D.K.fazSure.baris} dk, Savaş ${D.K.fazSure.savas} dk, Taht ${D.K.fazSure.taht} dk
+   <button onclick="const b=prompt('Barış/Savaş/Taht dakika (örn. 10,25,10)','${D.K.fazSure.baris},${D.K.fazSure.savas},${D.K.fazSure.taht}');if(b){const [x,y,z]=b.split(',').map(Number);k({komut:'fazSure',fazSure:{baris:x,savas:y,taht:z}})}">Süreleri değiştir</button></div></div>
+  <div class="grid">
+   <div class="kart"><h3>Yarışma</h3>
+    <div class="satir"><button onclick="k({komut:'soru',kat:'toprak'})">🏳 Toprak sorusu</button><button onclick="k({komut:'soru',kat:'asker'})">🛡 Asker sorusu</button><button onclick="k({komut:'soru',kat:'kaynak'})">🪙 Kaynak sorusu</button><button onclick="k({komut:'altinSoru'})">⚡ Altın soru</button>
+    <button onclick="const s=prompt('Kendi sorun:');if(!s)return;const c=prompt('Cevabı:');const kt=prompt('Kategori: toprak / asker / kaynak','toprak');k({komut:'soru',kat:kt,soru:s,cevap:c})">✎ Kendi sorun</button></div>
+    ${q?`<div style="margin-top:8px"><b>${q.soru}</b> → <span class="d">${q.cevap}</span> · ${q.durum==='acik'?'⏳ '+Math.max(0,Math.ceil((q.bit-now)/1000))+' sn':'kapalı'}</div>
+     <div style="margin-top:6px">${D.takimlar.filter(t=>!t.elendi).map(t=>{const c=q.cevaplar?.[t.id];return `<div class="cv"><span>${armaSVG(t.id,t.renk,14)} ${t.ad}: <b>${c?c.metin:'—'}</b> ${c?'<span class="ipucu">'+(c.ms<1e8?(c.ms/1000).toFixed(1)+' sn':'')+'</span>':''}</span><span class="${c?.dogru?'d':'y'}">${c?(c.dogru?'✔ doğru':'✘'):''}</span><span><button onclick="k({komut:'isaret',takim:${t.id},dogru:true})">✔</button><button onclick="k({komut:'isaret',takim:${t.id},dogru:false})">✘</button></span></div>`}).join('')}</div>
+     <div class="satir" style="margin-top:8px"><button onclick="k({komut:'soruKapat'})">⏹ Süreyi bitir</button>${q.kat!=='altin'?`<button class="ana" onclick="k({komut:'odul'})">Ödülleri dağıt ▶</button>`:''}<button class="tehlike" onclick="k({komut:'soruIptal'})">İptal</button></div>`:'<p class="ipucu">Açık soru yok. Takımlar telefondan cevap yazar, en hızlı doğru otomatik bulunur; gerekirse ✔/✘ ile düzelt.</p>'}
+   </div>
+   <div class="kart"><h3>Olaylar</h3><div class="satir">${['Bereket Yılı','Veba','Kara Pazar','İsyan','Altın Soru'].map(o=>`<button onclick="k({komut:'olay',ad:'${o}'})">${o}</button>`).join('')}</div>
+    <h3 style="margin-top:12px">Hazine kodları</h3><div class="satir" style="font-size:13px">${D.hazine.map(x=>`<span style="padding:3px 6px;border:1px solid var(--line);${x.kim!=null?'opacity:.4;text-decoration:line-through':''}"><b>${x.kod}</b> ${x.odul}</span>`).join('')}</div>
+    <h3 style="margin-top:12px">Oyun</h3><div class="satir"><button onclick="k({komut:'tumBot',acik:true})">🤖 Boş takımları bota ver</button><button onclick="k({komut:'tumBot',acik:false})">Botları kapat</button><button onclick="sifreKartlari()">🖨 Şifre kartları</button>
+     <button class="tehlike" onclick="const n=prompt('YENİ OYUN! Krallık sayısı (2-12):','10');if(n&&confirm('Mevcut oyun silinsin mi?'))k({komut:'yeniOyun',takimSayisi:+n})">Yeni oyun</button></div>
+   </div>
+  </div>
+  <div class="kart" style="margin-top:12px"><h3>Krallıklar</h3><table><tr><th>Krallık</th><th>Şifre</th><th>Oyuncular</th><th>Bölge</th><th>Altın</th><th>Gıda</th><th>Asker</th><th>Puan</th><th></th></tr>
+   ${D.takimlar.map(t=>`<tr style="${t.elendi?'opacity:.4':''}"><td>${armaSVG(t.id,t.renk,16)} <input value="${t.ad}" onchange="k({komut:'takimAd',takim:${t.id},ad:this.value})"></td><td><b style="font-size:18px;color:var(--altin)">${t.sifre}</b></td><td class="ipucu">${t.oyuncular.map(o=>o.rol[0]+':'+o.ad).join(', ')||'—'}</td><td>${t.bolge}</td><td>${t.altin}</td><td>${t.gida}</td><td>${t.asker}</td><td><b>${t.puan}</b></td>
+    <td><button onclick="k({komut:'bot',takim:${t.id},acik:${!t.bot}})">${t.bot?'🤖 bot açık':'bot'}</button><button onclick="k({komut:'ver',takim:${t.id},altin:50})">+50🪙</button><button onclick="k({komut:'ver',takim:${t.id},asker:20})">+20🛡</button></td></tr>`).join('')}</table></div>
+  <div class="kart" style="margin-top:12px"><h3>Savaşlar (${D.savaslar.length}) · Ordular (${D.ordular.length})</h3><div class="ipucu">${D.savaslar.map(v=>`⚔ ${v.bolge}: ${D.takimlar[v.saldiran].ad} ${v.A} vs ${v.savunan!=null?D.takimlar[v.savunan].ad:'beylik'} ${v.D} · %${Math.round(v.u*100)}`).join('<br>')||'—'}</div></div>
+  <div class="kart" style="margin-top:12px"><h3>Kronik</h3><div class="ipucu">${D.haber.map(x=>x.m).join('<br>')}</div></div>`;
+}
+function sifreKartlari(){const w=window.open('');w.document.write(`<html><head><meta charset="utf-8"><title>Şifre kartları</title><style>body{font-family:Georgia;margin:0}.g{display:grid;grid-template-columns:1fr 1fr;gap:6mm;padding:10mm}.c{border:4px solid;padding:8mm;text-align:center;page-break-inside:avoid}.c h2{font-size:30px;margin:4mm 0}.s{font:bold 54px monospace;letter-spacing:10px}</style></head><body><div class="g">${D.takimlar.map(t=>`<div class="c" style="border-color:${t.renk}">${armaSVG(t.id,t.renk,70)}<h2>${t.ad}</h2><div>Takım şifresi</div><div class="s">${t.sifre}</div><p>${adres}</p><p style="font-size:12px">Karekodu okut → adını yaz → şifreyi gir → rolünü seç</p></div>`).join('')}</div><script>setTimeout(()=>print(),500)<\/script></body></html>`);w.document.close()}
+setInterval(()=>{if(D)ciz()},1000);
+armalarYukle().then(baglan);
+
+// Sunucu boşta uyumasın: 4 dakikada bir küçük istek
+const uyanikTut=setInterval(()=>fetch('adres').catch(()=>{}),240000);
+</script></body></html>

@@ -1,0 +1,43 @@
+:root{--bg:#12151d;--panel:#1b2030;--panel2:#232a3d;--line:#33405c;--text:#ece6d6;--soluk:#9aa3b8;--altin:#e8b84a;--kirmizi:#e0533f;--yesil:#4fb06a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;margin:0;letter-spacing:.4px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:8px 12px}
+button:hover{border-color:var(--altin)}
+button.ana{background:var(--altin);color:#1a1405;border-color:var(--altin);font-weight:800}
+button.tehlike{border-color:var(--kirmizi);color:#ffb3a8}
+button.aktif{background:#3b3220;border-color:var(--altin);color:var(--altin)}
+button:disabled{opacity:.4;cursor:not-allowed}
+input,select{font:inherit;background:#0f131c;color:var(--text);border:1px solid var(--line);padding:8px 10px}
+.ipucu{color:var(--soluk);font-size:13px;line-height:1.45}
+.arma{display:inline-block;vertical-align:middle}
+/* harita */
+.harita{display:block;width:100%;height:100%;background:#a9cbe2;touch-action:none;user-select:none;-webkit-user-select:none}
+.bolge{stroke:rgba(52,34,14,.55);stroke-width:.8;transition:fill .6s,fill-opacity .6s;cursor:pointer;mix-blend-mode:multiply}
+.bolge.sahipli{stroke:rgba(30,18,6,.8);stroke-width:1.1}
+.bolge.kaynak{stroke:#fff;stroke-width:3.5;animation:nabiz 1s infinite}
+.bolge.hedef{stroke:#ffe27a;stroke-width:2.6;stroke-dasharray:6 4;animation:kay .8s linear infinite}
+.bolge.flas{animation:flas 1.4s}
+@keyframes nabiz{50%{stroke-width:1.5}}
+@keyframes kay{to{stroke-dashoffset:-20}}
+@keyframes flas{0%,40%{fill:#fff8d0}}
+.etiket{font:700 8.5px Inter,sans-serif;fill:#2a2012;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#f3e9cf;stroke-width:2.4px}
+.etiket.koyu{fill:#fff;stroke:#1c1408}
+.kalkan text{font:800 10px Inter,sans-serif;text-anchor:middle;dominant-baseline:central;fill:#fff}
+.ikon{font-size:9px;text-anchor:middle;dominant-baseline:central}
+.sprite{filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.55))}
+.deniz-ad{font:italic 600 16px Cinzel,Georgia,serif;fill:#3f6f93;opacity:.7;letter-spacing:4px;text-anchor:middle;pointer-events:none}
+.ittifak{stroke:#3fd47a;stroke-width:2;stroke-dasharray:2 5;fill:none;opacity:.9}
+.savas-ikon{text-anchor:middle;dominant-baseline:central}
+.sayac-yazi{font:800 8px Inter,sans-serif;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#1a1206;stroke-width:2.6px}
+.kusatma{animation:kusat 1.2s ease-in-out infinite}
+@keyframes kusat{50%{opacity:.4}}
+.bayrak{animation:dalga 1.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:left center}
+@keyframes dalga{from{transform:skewY(-6deg) scaleX(.9)}to{transform:skewY(6deg) scaleX(1.05)}}
+.pop{animation:pop .7s cubic-bezier(.3,1.6,.5,1);transform-box:fill-box;transform-origin:center}
+@keyframes pop{0%{transform:scale(0)}100%{transform:scale(1)}}
+.bildirimler{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(94vw,560px)}
+.bildirimler div{background:#2a2316;border:1px solid var(--altin);color:#f6dfa0;padding:10px 16px;font-weight:600;animation:pop .3s;box-shadow:0 6px 20px #000a;text-align:center}
+.bildirimler div.hata{background:#3a1717;border-color:var(--kirmizi);color:#ffcfc8}
+.bildirimler div.siren{background:#7a1410;border-color:#ff6a4a;color:#fff;font-size:17px;animation:pop .3s,titre .15s 6}
+@keyframes titre{50%{transform:translateX(6px)}}

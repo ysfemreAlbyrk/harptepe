@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anadolu Tahtı · Ekran</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="ortak.css"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9A%9C%3C/text%3E%3C/svg%3E">
+<style>
+body{height:100vh;overflow:hidden}
+#ekran{display:grid;grid-template-columns:1fr 330px;grid-template-rows:64px 1fr 44px;height:100vh}
+#ust{grid-column:1/3;display:flex;align-items:center;gap:20px;padding:0 20px;background:linear-gradient(#20263a,#171b28);border-bottom:2px solid #3a3020}
+#ust h1{font-size:26px;color:var(--altin)}
+#faz{font:800 18px Cinzel,serif;padding:6px 14px;border:1px solid #5a4a2a;background:#2a2316;color:#f3d48a}
+#saat{margin-left:auto;font:800 34px Cinzel,serif;color:var(--altin)}
+#saat.az{color:var(--kirmizi);animation:nabiz2 .8s infinite}
+@keyframes nabiz2{50%{opacity:.5}}
+#harita-kutu{position:relative;overflow:hidden}
+#yan{background:var(--panel);border-left:2px solid #3a3020;padding:12px;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.tk{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;padding:5px 6px;font-size:15px;border-bottom:1px solid #26304a}
+.tk .ad{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk .s{font-size:12px;color:var(--soluk);white-space:nowrap}
+.tk.elendi{opacity:.35;text-decoration:line-through}
+#haber{flex:1;overflow:hidden;font-size:14px;line-height:1.45}
+#haber div{padding:5px 0;border-bottom:1px solid #26304a}
+#haber div:first-child{animation:parla 1.2s}
+@keyframes parla{from{background:#3b3220}}
+#haber .fetih{color:#ffd28a;font-weight:700}#haber .savas{color:#ff9a8a}#haber .hodri,#haber .ihanet{color:#ff6a5a;font-weight:800}#haber .ittifak{color:#8fe8b0}#haber .altin,#haber .hazine{color:var(--altin)}
+#kayan{grid-column:1/3;background:#0d1017;border-top:2px solid #3a3020;overflow:hidden;white-space:nowrap;display:flex;align-items:center}
+#kayan span{display:inline-block;padding-left:100%;animation:kay2 40s linear infinite;font-size:17px;font-weight:600;color:#f3d48a}
+@keyframes kay2{to{transform:translateX(-100%)}}
+#qr{position:absolute;right:14px;bottom:14px;background:#f3ead2;padding:8px;text-align:center;color:#1a1206;font-weight:800;font-size:13px;box-shadow:0 6px 20px #000a}
+#qr img{width:150px;height:150px;display:block}
+#perde{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,8,14,.72);z-index:20}
+#perde.acik{display:flex}
+#perde .k{background:linear-gradient(#232a3d,#191e2c);border:3px solid #5a4a2a;padding:30px 40px;max-width:80%;text-align:center;animation:gir2 .4s}
+@keyframes gir2{from{opacity:.2;transform:scale(.85)}}
+#perde .ikon2{font-size:100px;line-height:1}
+#perde h2{font-size:46px;color:var(--altin);margin:10px 0}
+#perde p{font-size:24px;margin:6px 0}
+#soru{position:absolute;left:50%;top:18px;transform:translateX(-50%);width:min(90%,1000px);background:linear-gradient(#232a3d,#191e2c);border:3px solid var(--altin);padding:18px 26px;z-index:15;display:none;box-shadow:0 10px 40px #000c}
+#soru.acik{display:block;animation:gir .35s}
+@keyframes gir{from{opacity:.2;top:-20px}}
+#soru .q{font-size:clamp(24px,2.6vw,40px);font-weight:800;margin:8px 0}
+#soru .alt{display:flex;justify-content:space-between;align-items:center;color:var(--soluk);font-size:18px}
+#soru .sure{font:800 44px Cinzel;color:var(--altin)}
+#lobi{position:absolute;inset:0;background:rgba(10,12,18,.88);display:none;align-items:center;justify-content:center;gap:50px;z-index:12}
+#lobi.acik{display:flex}
+#lobi img{width:340px;height:340px;background:#f3ead2;padding:12px}
+#lobi h2{font-size:54px;color:var(--altin)}
+#lobi p{font-size:24px}
+</style></head><body>
+<div id="ekran">
+  <header id="ust"><h1>⚜ Anadolu Tahtı</h1><span id="faz"></span><span id="ek" class="ipucu" style="font-size:16px"></span><span id="saat"></span></header>
+  <main id="harita-kutu"><svg class="harita" id="harita"></svg>
+    <div id="qr"><img src="qr.svg" alt="QR"><div>Telefonla katıl</div><div id="adres" style="font-size:11px;font-weight:600"></div></div>
+    <div id="soru"></div><div id="perde"><div class="k" id="perde-k"></div></div>
+    <div id="lobi"><img src="qr.svg" alt="QR"><div><h2>Krallığına katıl!</h2><p>1. Karekodu okut</p><p>2. Takım şifreni yaz</p><p>3. Rolünü seç</p><p id="lobi-adres" style="color:var(--altin);font-weight:800"></p><div id="lobi-takim" style="margin-top:16px;font-size:18px"></div></div></div>
+  </main>
+  <aside id="yan"><h3 style="color:var(--altin)">Krallıklar</h3><div id="takimlar"></div><h3 style="color:var(--altin)">Kronik</h3><div id="haber"></div></aside>
+  <div id="kayan"><span id="kayan-y">Anadolu Tahtı</span></div>
+</div>
+<div class="bildirimler" id="bildirim"></div>
+<script src="harita.js"></script>
+<script>
+const FAZ_AD={lobi:'Lobi · Katılım',baskent:'Başkent Seçimi',toprak:'Toprak Yarışması',asker:'Asker Yarışması',kaynak:'Kaynak Yarışması',baris:'🕊 Barış Çağı',savas:'⚔ Savaş Çağı',taht:'👑 Taht Kavgası',bitti:'Oyun Bitti'};
+const h=new Harita(document.getElementById('harita'),{mod:'ekran'});
+let D=null,ws,AC;
+function ses(tip){try{AC=AC||new AudioContext();const t=AC.currentTime;const n=(f,d,w='sine',v=.15,g=0)=>{const o=AC.createOscillator(),a=AC.createGain();o.type=w;o.frequency.setValueAtTime(f,t+g);a.gain.setValueAtTime(v,t+g);a.gain.exponentialRampToValueAtTime(.001,t+g+d);o.connect(a).connect(AC.destination);o.start(t+g);o.stop(t+g+d)};
+ if(tip==='zafer')[523,659,784,1047].forEach((f,i)=>n(f,.35,'triangle',.14,i*.12));if(tip==='davul')for(let i=0;i<6;i++)n(90,.12,'square',.12,i*.18);if(tip==='gong')n(140,1.4,'sine',.25);if(tip==='yenilgi')[392,330,262].forEach((f,i)=>n(f,.4,'sawtooth',.08,i*.15));}catch(e){}}
+function perde(ikon,baslik,alt,ms=3500){const p=document.getElementById('perde');document.getElementById('perde-k').innerHTML=`<div class="ikon2">${ikon}</div><h2>${baslik}</h2>${alt?`<p>${alt}</p>`:''}`;p.classList.add('acik');clearTimeout(perde.t);perde.t=setTimeout(()=>p.classList.remove('acik'),ms)}
+function baglan(){
+  ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
+  ws.onopen=()=>ws.send(JSON.stringify({t:'ekran'}));
+  ws.onmessage=e=>{const m=JSON.parse(e.data);
+    if(m.t==='durum'){D=m;ciz()}
+    if(m.t==='yenile')location.reload();
+    if(m.t==='olay'){
+      if(m.tur==='fetih'){h.efekt('fetih',m.bolge,m.renk);ses('zafer')}
+      if(m.tur==='direnis'){h.efekt('direnis',m.bolge);ses('yenilgi')}
+      if(m.tur==='savas'){h.efekt('savas',m.bolge);ses('davul')}
+      if(m.tur==='baskent'){h.efekt('baskent',m.bolge,m.renk);ses('gong')}
+      if(m.tur==='hodri'){perde('⚔️',m.m,m.alt);ses('davul')}
+      if(m.tur==='ihanet'){perde('🗡️',m.m,m.alt);ses('yenilgi')}
+      if(m.tur==='kart'){perde(m.ikon,m.m,m.alt,4500);ses('gong')}
+      if(m.tur==='faz'){perde('📣',m.m,'',4000);ses('gong')}
+    }
+  };
+  ws.onclose=()=>setTimeout(baglan,1500);
+}
+function ciz(){
+  document.getElementById('faz').textContent=FAZ_AD[D.faz];
+  document.getElementById('lobi').classList.toggle('acik',D.faz==='lobi');
+  document.getElementById('lobi-takim').innerHTML=D.takimlar.map(t=>`<span style="display:inline-block;margin:4px 10px">${armaSVG(t.id,t.renk,20)} ${t.ad}: <b>${t.oyuncular.length}</b> kişi</span>`).join('');
+  document.getElementById('qr').style.display=D.faz==='lobi'?'none':'block';
+  h.ciz(D,null);
+  document.getElementById('takimlar').innerHTML=D.takimlar.map(t=>`<div class="tk ${t.elendi?'elendi':''}"><span>${armaSVG(t.id,t.renk,22)}</span><span class="ad">${t.ad}${t.korkak?' 🐔'.repeat(Math.min(3,t.korkak)):''}${t.ihanet?' 🗡'.repeat(Math.min(3,t.ihanet)):''}</span><span class="s">${t.bolge} il${D.faz==='bitti'?' · <b>'+t.puan+' puan</b>':''} · ${t.oyuncular.length} kişi${t.bot?' 🤖':''}</span></div>`).join('');
+  document.getElementById('haber').innerHTML=D.haber.map(x=>`<div class="${x.tur}">${x.m}</div>`).join('');
+  const k=D.haber.slice(0,6).map(x=>x.m).join('   ◆   ');const ky=document.getElementById('kayan-y');if(ky.textContent!==k)ky.textContent=k||'Anadolu Tahtı';
+  document.getElementById('ek').textContent=D.indirimBit>D.z?'🐪 Kara pazar: asker yarı fiyatına!':(D.faz==='taht'?'İstanbul ve Ankara çift puan!':'');
+  const q=D.quiz,s=document.getElementById('soru');
+  if(q){s.classList.add('acik');s.innerHTML=`<div class="alt"><span>${{toprak:'🏳 Toprak sorusu',asker:'🛡 Asker sorusu',kaynak:'🪙 Kaynak sorusu',altin:'⚡ ALTIN SORU · ilk doğru 100 altın'}[q.kat]}</span><span class="sure" id="qs"></span></div><div class="q">${q.soru}</div><div class="alt"><span>📱 Telefondan cevaplayın · ${q.cevapSay} krallık cevap verdi</span>${q.cevap?`<span style="color:var(--yesil);font-size:26px;font-weight:800">✔ ${q.cevap}</span>`:''}</div>`}else s.classList.remove('acik');
+}
+setInterval(()=>{if(!D)return;const z=Date.now()+(D.z-Date.now()+0);const fark=D.z-Date.now();const now=Date.now()+fark;
+  const st=document.getElementById('saat');if(D.fazBit){const k=Math.max(0,D.fazBit-now);st.textContent=Math.floor(k/60000)+':'+String(Math.floor(k/1000)%60).padStart(2,'0');st.classList.toggle('az',k<60000)}else st.textContent='';
+  const qs=document.getElementById('qs');if(qs&&D.quiz){const k=Math.max(0,D.quiz.bit-now);qs.textContent=D.quiz.durum==='acik'?Math.ceil(k/1000):'⏹'}},250);
+fetch('adres').then(r=>r.json()).then(a=>{document.getElementById('adres').textContent=a.adres.replace(/^https?:\/\//,'');document.getElementById('lobi-adres').textContent=a.adres.replace(/^https?:\/\//,'')});
+h.kur().then(baglan);
+
+// Sunucu boşta uyumasın: 4 dakikada bir küçük istek
+const uyanikTut=setInterval(()=>fetch('adres').catch(()=>{}),240000);
+</script></body></html>

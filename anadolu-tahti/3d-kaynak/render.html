@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:transparent}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.outputColorSpace = THREE.SRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+document.body.appendChild(R.domElement);
+const gl = new GLTFLoader(), sl = new STLLoader(); const onbellek = {};
+const yukle = f => onbellek[f] ||= (f.endsWith('.stl') ? sl.loadAsync(f) : gl.loadAsync(f).then(g => g.scene));
+window.ciz = async (spec) => {
+  const W = spec.boy || 512; R.setSize(W, W);
+  const sahne = new THREE.Scene();
+  sahne.add(new THREE.HemisphereLight(0xfff4e0, 0x4a3a28, 1.1));
+  const gunes = new THREE.DirectionalLight(0xffffff, 2.4); gunes.position.set(5, 9, 6); gunes.castShadow = true; gunes.shadow.mapSize.set(2048, 2048); gunes.shadow.bias = -0.0005; sahne.add(gunes);
+  const dolgu = new THREE.DirectionalLight(0xbcd4ff, .6); dolgu.position.set(-6, 4, -3); sahne.add(dolgu);
+  const grup = new THREE.Group(); sahne.add(grup);
+  for (const p of spec.parcalar) {
+    let o;
+    if (p.dosya.endsWith('.stl')) {
+      const geo = (await yukle(p.dosya)).clone(); geo.computeVertexNormals(); geo.center();
+      const mat = new THREE.MeshStandardMaterial({ color: p.renk || '#9a9a9a', metalness: p.metal ?? .55, roughness: p.puruz ?? .38 });
+      o = new THREE.Mesh(geo, mat);
+      if (p.duzelt) o.rotation.x = -Math.PI / 2; // Z-yukarı modeli Y-yukarıya çevir
+      const kutu = new THREE.Box3().setFromObject(o); const s = (p.yukseklik || 1) / (kutu.max.y - kutu.min.y); o.scale.setScalar(s);
+      const k2 = new THREE.Box3().setFromObject(o); o.position.y -= k2.min.y;
+      const sar = new THREE.Group(); sar.add(o); o = sar;
+    } else {
+      o = (await yukle(p.dosya)).clone(true);
+      if (p.boya) o.traverse(m => { if (m.isMesh) m.material = new THREE.MeshStandardMaterial({ color: p.boya, roughness: .6, side: THREE.DoubleSide }); });
+      else if (p.renk) o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); if (!p.renkFiltre || p.renkFiltre.test(m.material.name || '')) m.material.color.lerp(new THREE.Color(p.renk), p.renkOran ?? .7); } });
+    }
+    o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+    if (p.olcek) o.scale.multiplyScalar(p.olcek);
+    if (p.don) o.rotation.y = p.don * Math.PI / 180;
+    if (p.konum) o.position.add(new THREE.Vector3(...p.konum));
+    grup.add(o);
+  }
+  // gölge zemini
+  const zemin = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: .32 })); zemin.rotation.x = -Math.PI / 2; zemin.receiveShadow = true; sahne.add(zemin);
+  const kutu = new THREE.Box3().setFromObject(grup), mer = kutu.getCenter(new THREE.Vector3()), boyut = kutu.getSize(new THREE.Vector3());
+  const r = Math.max(boyut.x, boyut.y, boyut.z) * (spec.pay || .78);
+  const kam = new THREE.OrthographicCamera(-r, r, r, -r, .1, 200);
+  const ay = (spec.aci ?? 35) * Math.PI / 180, az = (spec.yon ?? 40) * Math.PI / 180;
+  kam.position.set(mer.x + Math.sin(az) * Math.cos(ay) * 40, mer.y + Math.sin(ay) * 40, mer.z + Math.cos(az) * Math.cos(ay) * 40); kam.lookAt(mer);
+  gunes.target.position.copy(mer); sahne.add(gunes.target); const sc = gunes.shadow.camera; sc.left = sc.bottom = -r * 2; sc.right = sc.top = r * 2; sc.updateProjectionMatrix();
+  R.render(sahne, kam);
+  return R.domElement.toDataURL('image/png');
+};
+window.hazir = true;
+</script></body></html>

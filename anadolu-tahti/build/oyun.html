@@ -1,0 +1,1189 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anadolu Tahtı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{
+  --bg:#12151d; --panel:#1b2030; --panel2:#232a3d; --line:#33405c; --text:#ece6d6; --soluk:#9aa3b8;
+  --altin:#e8b84a; --kirmizi:#e0533f; --yesil:#4fb06a; --deniz1:#173a55; --deniz2:#0e2638; --kara:#e9dcbc;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:8px 12px}
+button:hover{border-color:var(--altin)}
+button.ana{background:var(--altin);color:#1a1405;border-color:var(--altin);font-weight:800}
+button.tehlike{border-color:var(--kirmizi);color:#ffb3a8}
+button.aktif{background:#3b3220;border-color:var(--altin);color:var(--altin)}
+button:disabled{opacity:.4;cursor:not-allowed}
+input,select,textarea{font:inherit;background:#0f131c;color:var(--text);border:1px solid var(--line);padding:6px 8px}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;margin:0;letter-spacing:.5px}
+
+#uygulama{display:grid;grid-template-columns:1fr 380px;grid-template-rows:56px 1fr;height:100vh}
+#ust{grid-column:1/3;display:flex;align-items:center;gap:18px;padding:0 18px;background:linear-gradient(#20263a,#171b28);border-bottom:2px solid #3a3020}
+#ust h1{font-size:22px;color:var(--altin);text-shadow:0 2px 0 #000}
+#ust .faz{font-family:Cinzel,serif;font-size:16px;padding:4px 12px;border:1px solid #5a4a2a;background:#2a2316;color:#f3d48a}
+#ust .sira{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:600}
+#ust .renk{width:18px;height:18px;border:2px solid #000}
+#harita-kutu{position:relative;overflow:hidden;background:#a9cbe2}
+#harita{width:100%;height:100%;display:block}
+#yan{background:var(--panel);border-left:2px solid #3a3020;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:14px}
+.kutu{background:var(--panel2);border:1px solid var(--line);padding:12px}
+.kutu h3{font-size:14px;color:var(--altin);margin-bottom:8px}
+.satir{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ipucu{color:var(--soluk);font-size:13px;line-height:1.45}
+.takim{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border:1px solid transparent;cursor:pointer;font-size:14px}
+.takim:hover{border-color:var(--line)}
+.takim.secili{border-color:var(--altin);background:#2c2618}
+.takim.elendi{opacity:.35;text-decoration:line-through}
+.takim .ren{width:14px;height:14px;border:1px solid #000}
+.takim .say{font-size:12px;color:var(--soluk);white-space:nowrap}
+.takim .ad{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rozet{display:inline-block;font-size:11px;padding:1px 6px;background:#3b3220;color:var(--altin);margin-left:4px}
+.dukkan{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dukkan button{text-align:left;font-size:13px;padding:7px 8px}
+.dukkan button b{display:block;font-size:12px;color:var(--altin)}
+#gunluk{font-size:12px;color:var(--soluk);max-height:160px;overflow-y:auto;line-height:1.5}
+#gunluk div{border-bottom:1px solid #26304a;padding:2px 0}
+
+/* HARİTA */
+.bolge{stroke:rgba(52,34,14,.55);stroke-width:.8;transition:fill .5s,fill-opacity .5s;cursor:pointer;mix-blend-mode:multiply}
+.bolge.sahipli{stroke:rgba(30,18,6,.8);stroke-width:1.1}
+.sprite{pointer-events:none;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.55))}
+.arma-k{display:inline-block;vertical-align:middle}
+.bolge:hover{filter:brightness(1.15)}
+.bolge.kaynak{stroke:#fff;stroke-width:3.5;animation:nabiz 1s infinite}
+.bolge.hedef{stroke:#ffe27a;stroke-width:2.6;stroke-dasharray:6 4;animation:kay 0.8s linear infinite}
+.bolge.flas{animation:flas 1.4s}
+@keyframes nabiz{50%{stroke-width:1.5}}
+@keyframes kay{to{stroke-dashoffset:-20}}
+@keyframes flas{0%,40%{fill:#fff8d0}}
+.etiket{font:700 8.5px Inter,sans-serif;fill:#2a2012;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#f3e9cf;stroke-width:2.4px}
+.etiket.koyu{fill:#fff;stroke:#1c1408}
+.kalkan text{font:800 10px Inter,sans-serif;text-anchor:middle;dominant-baseline:central;fill:#fff;pointer-events:none}
+.kalkan{pointer-events:none}
+.ikon{font-size:10px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.arazi{pointer-events:none;opacity:.55}
+.pop{animation:pop .7s cubic-bezier(.3,1.6,.5,1);transform-box:fill-box;transform-origin:center}
+@keyframes pop{0%{transform:scale(0)}100%{transform:scale(1)}}
+.bayrak{animation:dalga 1.2s ease-in-out infinite alternate;transform-origin:0 0}
+@keyframes dalga{from{transform:skewY(-6deg) scaleX(.9)}to{transform:skewY(6deg) scaleX(1.05)}}
+.gemi{animation:yuz 6s ease-in-out infinite alternate}
+@keyframes yuz{from{transform:translate(0,0) rotate(-3deg)}to{transform:translate(14px,3px) rotate(3deg)}}
+.ok{stroke:#ffdf6b;stroke-width:4;fill:none;stroke-dasharray:10 8;animation:kay .5s linear infinite;marker-end:url(#okucu);filter:drop-shadow(0 0 4px #000)}
+.ittifak{stroke:#7ff0a8;stroke-width:2;stroke-dasharray:2 5;fill:none;opacity:.8}
+.deniz-ad{font:italic 600 16px Cinzel,Georgia,serif;fill:#3f6f93;opacity:.7;letter-spacing:4px;text-anchor:middle;pointer-events:none}
+
+/* PERDE (yarışma, savaş, sonuç) */
+#perde{position:fixed;inset:0;background:rgba(5,8,14,.86);display:none;align-items:center;justify-content:center;z-index:50;backdrop-filter:blur(3px)}
+#perde.acik{display:flex}
+#perde .icerik{background:linear-gradient(#232a3d,#191e2c);border:2px solid #5a4a2a;padding:28px 32px;max-width:1100px;width:92vw;max-height:92vh;overflow:auto;position:relative;animation:pop .35s}
+.kapat{position:absolute;right:12px;top:10px}
+.soru{font-size:clamp(26px,3.4vw,48px);font-weight:800;line-height:1.2;margin:16px 0 22px}
+.cevap{font-size:30px;color:var(--yesil);font-weight:800;margin-bottom:16px}
+.sayac{font:800 64px Cinzel,serif;color:var(--altin);text-align:center}
+.sayac.az{color:var(--kirmizi);animation:nabiz2 .5s infinite}
+@keyframes nabiz2{50%{transform:scale(1.1)}}
+.isaret-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.isaret{display:flex;align-items:center;gap:6px;padding:6px;background:#141925;border:1px solid var(--line)}
+.isaret .ad{flex:1;font-weight:600}
+.isaret button{padding:5px 8px;font-size:12px}
+.isaret button.s-d.aktif{background:#1f4029;border-color:var(--yesil);color:#a9f0bd}
+.isaret button.s-h.aktif{background:#4a3a10;border-color:var(--altin);color:var(--altin)}
+.isaret button.s-y.aktif{background:#4a1d17;border-color:var(--kirmizi);color:#ffb3a8}
+
+.savas{display:grid;grid-template-columns:1fr 120px 1fr;align-items:center;text-align:center;gap:10px}
+.taraf{padding:18px;border:3px solid}
+.taraf .sayi{font:800 72px Cinzel,serif}
+.taraf .alt{color:var(--soluk);font-size:14px}
+.kilic{font-size:64px;animation:carp .35s infinite alternate}
+@keyframes carp{from{transform:rotate(-15deg) scale(1)}to{transform:rotate(15deg) scale(1.2)}}
+.zar{display:inline-block;font-size:42px;animation:don .25s linear infinite}
+@keyframes don{to{transform:rotate(360deg)}}
+.sonuc{font:800 40px Cinzel,serif;text-align:center;margin-top:18px;animation:pop .5s}
+.carpan{background:#141925;border:1px solid var(--line);padding:10px;margin-top:14px;font-size:15px;line-height:1.6}
+.sandik{font-size:120px;text-align:center;animation:salla .15s infinite alternate}
+@keyframes salla{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.odul{font:800 44px Cinzel,serif;text-align:center;color:var(--altin);animation:pop .5s}
+.podyum{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin:20px 0}
+.podyum div{width:180px;text-align:center;padding:10px;font-weight:800;animation:yuksel .9s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes yuksel{from{transform:translateY(120px);opacity:0}}
+table.puan{width:100%;border-collapse:collapse;font-size:15px}
+table.puan td,table.puan th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+table.puan td:first-child,table.puan th:first-child{text-align:left}
+#altyazi{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(20,14,6,.88);border:2px solid var(--altin);color:#f6e2a8;padding:12px 22px;font:700 clamp(16px,1.7vw,24px) Inter,sans-serif;display:none;align-items:center;gap:16px;max-width:90%;box-shadow:0 8px 30px #000a;z-index:5}
+#altyazi.acik{display:flex;animation:pop .3s}
+#altyazi button{font-size:14px}
+#simKart{position:absolute;left:18px;top:18px;background:linear-gradient(#232a3d,#191e2c);border:2px solid #5a4a2a;padding:14px 18px;max-width:380px;display:none;z-index:5;box-shadow:0 8px 30px #000a}
+#simKart.acik{display:block;animation:pop .35s}
+.kivilcim{fill:#ffd23f}
+.savas-ikon{font-size:22px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#bildirim{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+#bildirim div{background:#2a2316;border:1px solid var(--altin);color:#f6dfa0;padding:10px 18px;font-weight:600;animation:pop .3s;box-shadow:0 6px 20px #000a}
+.gizli-not{background:#3a1717;border:1px solid #7a2a2a;color:#ffcfc8;padding:8px;font-size:13px}
+@media (max-width:900px){#uygulama{grid-template-columns:1fr;grid-template-rows:56px 55vh 1fr}#yan{border-left:0}}
+</style>
+</head>
+<body>
+<div id="uygulama">
+  <header id="ust">
+    <h1>⚜ Anadolu Tahtı</h1>
+    <span class="faz" id="faz-ad"></span>
+    <span id="tur-ad" class="ipucu"></span>
+    <div class="sira" id="sira"></div>
+  </header>
+  <main id="harita-kutu"><svg id="harita" viewBox="0 0 1160 520" preserveAspectRatio="xMidYMid meet"></svg><div id="altyazi"></div><div id="simKart"></div></main>
+  <aside id="yan"></aside>
+</div>
+<div id="perde"><div class="icerik" id="perde-icerik"></div></div>
+<div id="bildirim"></div>
+
+<script>
+const MAP = /*__MAP__*/null;
+const A = /*__ASSETS__*/null;
+const REG = MAP.regions;
+const NS = 'http://www.w3.org/2000/svg';
+const $ = s => document.querySelector(s);
+
+const ARAZI = {
+  ova:{ad:'Ova',k:1,not:'Düz arazi: 1 saldıran = 1 savunan'},
+  orman:{ad:'Orman',k:1.25,not:'Orman: 5 saldıran = 4 savunan'},
+  tepe:{ad:'Tepelik',k:1.4,not:'Tepelik: 7 saldıran = 5 savunan'},
+  dag:{ad:'Dağlık',k:5/3,not:'Dağlık: 5 saldıran = 3 savunan'},
+};
+const GRUP = {trakya:'Trakya',marmara:'Marmara',ege:'Ege',akdeniz:'Akdeniz',ic:'İç Anadolu',karadeniz:'Karadeniz',dogu:'Doğu Anadolu',gdogu:'Güneydoğu'};
+const GRUP_SAY = {}; REG.forEach(r => GRUP_SAY[r.grup] = (GRUP_SAY[r.grup]||0)+1);
+const RENK = [['Kızıl','#d64545'],['Mavi','#3a6fd8'],['Yeşil','#3f9b4f'],['Sarı','#e0b030'],['Mor','#8a4fc8'],['Turuncu','#e07a2e'],['Turkuaz','#1fa5a5'],['Pembe','#d6559a'],['Kahve','#8b5a2b'],['Lacivert','#2b3a8f'],['Zeytin','#7a8c2e'],['Kömür','#4a4a4a']];
+const AD_ONERI = ['Kızıl Ejder','Mavi Kartal','Yeşil Geyik','Altın Arslan','Mor Baykuş','Turuncu Şahin','Turkuaz Yunus','Pembe Gül','Boz Ayı','Gece Kurdu','Zeytin Koç','Kara At'];
+function armaSVG(i,boy=28){const t=S?.takimlar?.[i];const renk=t?t.renk:RENK[i][1];return `<svg class="arma-k" width="${boy}" height="${boy*1.18}" viewBox="0 0 100 118"><path d="M6 6h88v46c0 34-22 52-44 62C28 104 6 86 6 52z" fill="${renk}" stroke="#e8c66a" stroke-width="6"/><path d="M6 6h88v46c0 34-22 52-44 62C28 104 6 86 6 52z" fill="url(#parlak)" opacity=".0"/><g transform="translate(20,18) scale(.117)"><path d="${A.arma[i%A.arma.length]}" fill="#fff" stroke="#1a1206" stroke-width="10" paint-order="stroke"/></g></svg>`}
+
+const AYAR_VARSAYILAN = {
+  takimSayisi:10, bosBirak:6, turSayisi:6, turSaldiri:2,
+  toprak:{dogru:1, hizli:2, yanlisAltin:15}, bolgeFiyat:50,
+  asker:{dogru:40, hizli:50, yanlis:30},
+  kaynak:{dogru:[100,20], hizli:[150,30], yanlis:[50,10]},
+  fiyat:{asker10:25, kale:100, pazar:80, ciftlik:60, kisla:120, baskent:150, casus:40, sabotaj:60, isyan:80},
+  kesif:{asker:10, altin:50}, sandik:20,
+  gelir:{bolge:10, baskent:40, gida:2, pazar:30, ciftlik:15, kisla:10},
+  sure:30,
+};
+
+const SORU_VARSAYILAN = {
+  toprak:`Periyodik tabloda "Au" hangi elementtir? | Altın
+İstanbul hangi yıl fethedildi? | 1453
+Türkiye'nin en yüksek dağı hangisidir? | Ağrı Dağı
+Malazgirt Savaşı hangi yıl yapıldı? | 1071
+Satrançta bir oyuncunun başlangıçta kaç piyonu vardır? | 8
+Van Gölü hangi bölgededir? | Doğu Anadolu
+Roma rakamıyla "L" kaçtır? | 50
+Osmanlı Devleti'nin kurucusu kimdir? | Osman Bey
+2, 6, 12, 20, 30, ? | 42
+Türkiye'nin en uzun nehri hangisidir? | Kızılırmak
+Bir çobanın 17 koyunu var, 9'u hariç hepsi ölür. Kaç koyun kalır? | 9
+Kapadokya hangi ildedir? | Nevşehir
+Magna Carta hangi ülkede imzalandı? | İngiltere
+Çanakkale Savaşı hangi yıl yapıldı? | 1915
+Ne kadar çok alırsan o kadar çok geride bırakırsın. Nedir? | Adım`,
+  asker:`Kanuni Sultan Süleyman kaç yıl tahtta kaldı? | 46
+Bir baba ile oğlunun yaşları toplamı 36, baba 30 yaş büyük. Oğul kaç yaşında? | 3
+Dünyanın en büyük okyanusu hangisidir? | Pasifik
+Türkiye kaç ile sahiptir? | 81
+Hangi gezegen "Kızıl Gezegen" olarak bilinir? | Mars
+Arz sabitken talep artarsa fiyata ne olur? | Artar`,
+  kaynak:`Pamukkale hangi ildedir? | Denizli
+Bir yılda kaç hafta vardır? | 52
+Türkiye'nin başkenti Ankara hangi yıl başkent oldu? | 1923
+Işığın boşluktaki hızı saniyede yaklaşık kaç km'dir? | 300.000
+Mimar Sinan'ın "ustalık eserim" dediği cami hangisidir? | Selimiye`,
+};
+
+const OLAYLAR = [
+  {ad:'Bereket Yılı',ikon:'🌾',metin:'Ambarlar taştı! Her krallık +20 gıda kazanır.',uygula(){aktifTakimlar().forEach(t=>t.gida+=20)}},
+  {ad:'Kıtlık',ikon:'🥀',metin:'Kuraklık vurdu. Her krallık 10 gıda kaybeder.',uygula(){aktifTakimlar().forEach(t=>t.gida=Math.max(0,t.gida-10))}},
+  {ad:'Altın Damarı',ikon:'⛏️',metin:'Rastgele bir krallığın topraklarında altın bulundu: +120 altın!',uygula(){const t=rastgele(aktifTakimlar());if(t){t.altin+=120;return t.ad+' altını buldu.'}}},
+  {ad:'Veba Söylentisi',ikon:'☠️',metin:'Rastgele bir bölgede salgın: oradaki askerlerin %30\'u ölür.',uygula(){const bs=S.b.map((b,i)=>i).filter(i=>S.b[i].sahip!=null&&S.b[i].asker>5);const i=rastgele(bs);if(i!=null){S.b[i].asker=Math.round(S.b[i].asker*.7);flas(i);return REG[i].ad+' bölgesinde salgın çıktı.'}}},
+  {ad:'Gezgin Tüccar',ikon:'🐪',metin:'Bu tur asker fiyatı yarı yarıya!',uygula(){S.indirim=true}},
+  {ad:'Boğazda Fırtına',ikon:'🌊',metin:'Bu tur boğazlardan (Çanakkale ↔ Trakya) geçilemez.',uygula(){S.firtina=true}},
+  {ad:'Hasat Şenliği',ikon:'🎉',metin:'En az toprağı olan krallığa +100 altın ve +20 asker (başkentine).',uygula(){const ts=aktifTakimlar().sort((a,b)=>topraklar(a.id).length-topraklar(b.id).length);const t=ts[0];if(t){t.altin+=100;const bk=S.baskent[t.id]??topraklar(t.id)[0];if(bk!=null)S.b[bk].asker+=20;return t.ad+' destek aldı.'}}},
+  {ad:'Paralı Askerler',ikon:'🗡️',metin:'Bu tur her krallık 40 altına 20 asker kiralayabilir (dükkânda).',uygula(){S.parali=true}},
+  {ad:'Sakin Yıl',ikon:'☀️',metin:'Hiçbir şey olmadı. Krallıklar nefes aldı.',uygula(){}},
+];
+
+const SANDIK = [
+  {w:14,ad:'100 Altın!',ikon:'💰',f:t=>t.altin+=100},
+  {w:16,ad:'50 Altın',ikon:'🪙',f:t=>t.altin+=50},
+  {w:18,ad:'Sadece 1 altın…',ikon:'🫙',f:t=>t.altin+=1},
+  {w:18,ad:'20 Asker katıldı',ikon:'🛡️',f:(t,r)=>S.b[r].asker+=20},
+  {w:16,ad:'15 Gıda',ikon:'🍞',f:t=>t.gida+=15},
+  {w:5,ad:'Bedava Kale!',ikon:'🏰',f:(t,r)=>{S.b[r].kale=true}},
+  {w:6,ad:'Tuzak! 10 asker kaçtı',ikon:'🕸️',f:(t,r)=>S.b[r].asker=Math.max(1,S.b[r].asker-10)},
+  {w:7,ad:'Eski harita: bir komşu bölgenin askeri gizlice görünür',ikon:'🗺️',f:(t,r)=>{const k=REG[r].komsu.filter(j=>S.b[j].sahip!==t.id);const j=rastgele(k);if(j!=null){istihbarat(t.id,j,true);return 'Gizli bilgi: '+REG[j].ad+' → '+mevcutAsker(j)+' asker'}}},
+];
+
+let S, AYAR, GECMIS = [];
+const ANAHTAR = 'anadoluTahti_v1';
+
+function rastgele(a){return a.length?a[Math.floor(Math.random()*a.length)]:null}
+function aktifTakimlar(){return S.takimlar.filter(t=>!t.elendi)}
+function takim(id){return S.takimlar[id]}
+function topraklar(tid){return S.b.map((b,i)=>b.sahip===tid?i:null).filter(i=>i!=null)}
+function bosBolgeler(){return S.b.map((b,i)=>b.sahip==null?i:null).filter(i=>i!=null)}
+function mevcutAsker(i){const b=S.b[i];return b.sahip==null?(b.notr||0):b.asker}
+function muttefik(a,b){return S.ittifak.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a))}
+function bogazMi(a,b){return MAP.bogaz.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a))}
+function toplamAsker(tid){return topraklar(tid).reduce((s,i)=>s+S.b[i].asker,0)}
+function istihbarat(tid,rid,kesin){S.intel[tid]=S.intel[tid]||{};const g=mevcutAsker(rid);if(kesin){S.intel[tid][rid]={metin:String(g),tur:S.tur}}else{const gen=Math.max(20,Math.round(g*.45/10)*10);const alt=Math.max(0,Math.round((g-Math.random()*gen)/10)*10);S.intel[tid][rid]={metin:alt+' – '+(alt+gen),tur:S.tur}}return S.intel[tid][rid].metin}
+
+function yeniDurum(n, adlar){
+  return {
+    faz:'kurulum', tur:0, sira:0, ittifak:[], intel:{}, log:[], saldiri:{}, tasima:{},
+    takimlar:Array.from({length:n},(_,i)=>({id:i,ad:adlar?.[i]||AD_ONERI[i],renk:RENK[i][1],altin:0,gida:0,toprakHak:0,askerHak:0,elendi:false})),
+    b:REG.map(()=>({sahip:null,asker:0,kale:false,pazar:false,ciftlik:false,kisla:false,notr:null,sandik:false})),
+    baskent:{}, quiz:null, hazine:hazineUret(12), turnuvaNo:0, sorular:{...SORU_VARSAYILAN}, qi:{toprak:0,asker:0,kaynak:0},
+    ui:{takim:null,mod:null,kaynak:null,goster:false,adet:10},
+  };
+}
+const KOD_HARF='ACDEFHKLMNPRTUVYZ234679';
+const HAZINE_ODUL=[
+  {ad:'150 Altın',ikon:'💰',f:t=>{t.altin+=150}},{ad:'100 Altın',ikon:'💰',f:t=>{t.altin+=100}},{ad:'100 Altın',ikon:'💰',f:t=>{t.altin+=100}},
+  {ad:'40 Asker başkente katıldı',ikon:'🛡️',f:t=>{const r=S.baskent[t.id]??topraklar(t.id)[0];if(r!=null)S.b[r].asker+=40;else t.askerHak+=40}},
+  {ad:'40 Asker',ikon:'🛡️',f:t=>{const r=S.baskent[t.id]??topraklar(t.id)[0];if(r!=null)S.b[r].asker+=40;else t.askerHak+=40}},
+  {ad:'Bedava Kale (başkente)',ikon:'🏰',f:t=>{const r=S.baskent[t.id]??topraklar(t.id)[0];if(r!=null)S.b[r].kale=true;else t.altin+=100}},
+  {ad:'30 Gıda',ikon:'🍞',f:t=>{t.gida+=30}},{ad:'30 Gıda',ikon:'🍞',f:t=>{t.gida+=30}},
+  {ad:'Ekstra saldırı hakkı (bu tur)',ikon:'⚔️',f:t=>{S.saldiri[t.id]=(S.saldiri[t.id]||0)-1}},
+  {ad:'Sahte hazine! Sadece 1 altın',ikon:'🫙',f:t=>{t.altin+=1}},
+  {ad:'Ejderha altını: 250 Altın!',ikon:'🐉',f:t=>{t.altin+=250}},
+  {ad:'60 Altın + 20 Gıda',ikon:'🎁',f:t=>{t.altin+=60;t.gida+=20}},
+];
+function hazineUret(n){const kullanilan=new Set();return Array.from({length:n},(_,i)=>{let k;do{k=Array.from({length:4},()=>KOD_HARF[Math.floor(Math.random()*KOD_HARF.length)]).join('')}while(kullanilan.has(k));kullanilan.add(k);return {kod:k,odul:i%HAZINE_ODUL.length,kim:null}})}
+function hazinePerde(){
+  if(S.ui.takim==null) return bildir('Önce kodu getiren krallığı seç');
+  const T=takim(S.ui.takim);
+  perde(`<button class="kapat" onclick="perdeKapat()">✕</button><h2 style="color:var(--altin)">🗝 Fiziksel hazine kodu</h2>
+   <p class="ipucu">Kâşifin binada bulduğu sandık kartındaki 4 haneli kodu yaz. Her kod bir kez kullanılır.</p>
+   <p>Kodu getiren: ${armaSVG(T.id,22)} <b>${T.ad}</b></p>
+   <div class="satir"><input id="hkod" maxlength="4" style="font:800 40px Cinzel;width:200px;text-transform:uppercase;letter-spacing:8px;text-align:center" autofocus onkeydown="if(event.key==='Enter')hazineAc()"><button class="ana" onclick="hazineAc()">Sandığı aç</button></div>
+   <p class="ipucu" style="margin-top:10px">Kalan sandık: ${S.hazine.filter(h=>h.kim==null).length} / ${S.hazine.length}</p>`);
+  setTimeout(()=>$('#hkod')?.focus(),50);
+}
+function hazineAc(){
+  const kod=($('#hkod').value||'').trim().toUpperCase();const T=takim(S.ui.takim);
+  const h=S.hazine.find(x=>x.kod===kod);
+  if(!h) return bildir('Böyle bir kod yok');
+  if(h.kim!=null) return bildir('Bu sandık daha önce '+takim(h.kim).ad+' tarafından açıldı');
+  const od=HAZINE_ODUL[h.odul];
+  islem(()=>{h.kim=T.id;od.f(T);gunluk('🗝 '+T.ad+' fiziksel hazine buldu: '+od.ad)});
+  perde(`<h2 style="color:var(--altin);text-align:center">🗝 ${T.ad} hazineyi buldu!</h2><div class="sandik" id="sandik">🧰</div><div id="sandik-sonuc"></div>`);
+  ses('davul');
+  setTimeout(()=>{$('#sandik').outerHTML=`<div class="sandik" style="animation:pop .5s">${od.ikon}</div>`;$('#sandik-sonuc').innerHTML=`<div class="odul">${od.ad}</div><div class="satir" style="justify-content:center;margin-top:14px"><button class="ana" onclick="perdeKapat()">Tamam</button></div>`;ses('para')},1500);
+}
+const TURNUVA=[
+  {ad:'Bardak Kulesi',acik:'Her krallıktan 1 kişi. 60 saniyede en yüksek bardak kulesini kuran kazanır.'},
+  {ad:'Hafıza Ustası',acik:'15 nesne 30 saniye gösterilir, sonra kapatılır. En çok nesneyi yazan kazanır.'},
+  {ad:'Sessiz Sinema',acik:'Krallık temsilcisi bir kelimeyi sessizce anlatır; kendi takımı en hızlı bulan kazanır.'},
+  {ad:'Bilmece Düellosu',acik:'Moderatör bilmeceyi okur, ilk doğru cevabı yüksek sesle veren kazanır.'},
+  {ad:'Kâğıt Uçak Seferi',acik:'Her krallık 1 kâğıt uçak katlar (1 dk). En uzağa uçan kazanır.'},
+  {ad:'Tek Ayak Nöbeti',acik:'Temsilciler tek ayak üstünde, gözler kapalı durur. En son düşen kazanır.'},
+  {ad:'Kelime Zinciri',acik:'"Krallık" ile başla; son harften kelime söyle, 5 saniyede bulamayan elenir.'},
+];
+function turnuvaPerde(){
+  const tr=TURNUVA[S.turnuvaNo%TURNUVA.length];const ts=aktifTakimlar();
+  perde(`<button class="kapat" onclick="perdeKapat()">✕</button><h2 style="color:var(--altin)">🏆 Krallar Turnuvası · ${tr.ad}</h2>
+   <p style="font-size:22px">${tr.acik}</p>
+   <p class="ipucu">Ödül: 1. → 100 altın + 20 asker (başkente) · 2. → 50 altın</p>
+   <div class="satir" style="margin:12px 0">1. <select id="tu1">${ts.map(t=>`<option value="${t.id}">${t.ad}</option>`).join('')}</select> 2. <select id="tu2"><option value="-1">—</option>${ts.map(t=>`<option value="${t.id}">${t.ad}</option>`).join('')}</select></div>
+   <div class="satir" style="justify-content:space-between"><button onclick="S.turnuvaNo++;kaydet();turnuvaPerde()">Başka oyun ↻</button><button class="ana" onclick="turnuvaOdul(+$('#tu1').value,+$('#tu2').value)">Ödülleri ver ▶</button></div>`);
+}
+function turnuvaOdul(a,b){
+  islem(()=>{const A1=takim(a);A1.altin+=100;const r=S.baskent[a]??topraklar(a)[0];if(r!=null)S.b[r].asker+=20;if(b>=0&&b!==a)takim(b).altin+=50;gunluk('🏆 Turnuva ('+TURNUVA[S.turnuvaNo%TURNUVA.length].ad+'): '+A1.ad+' kazandı');S.turnuvaNo++});
+  ses('zafer');perde(`<div style="text-align:center">${armaSVG(a,90)}<div class="odul">${takim(a).ad} turnuvayı kazandı!</div><button class="ana" onclick="perdeKapat()">Tamam</button></div>`);
+}
+function kaydet(){if(SIM)return;try{localStorage.setItem(ANAHTAR,JSON.stringify({S,AYAR}))}catch(e){}}
+function yukle(){try{const v=JSON.parse(localStorage.getItem(ANAHTAR));if(v&&v.S){S=v.S;AYAR={...AYAR_VARSAYILAN,...v.AYAR};S.ui.goster=false;S.hazine=S.hazine||hazineUret(12);S.turnuvaNo=S.turnuvaNo||0;return true}}catch(e){}return false}
+function islem(fn){if(!SIM)GECMIS.push(JSON.stringify(S));if(GECMIS.length>60)GECMIS.shift();const r=fn();kaydet();ciz();return r}
+function geriAl(){const s=GECMIS.pop();if(!s)return bildir('Geri alınacak bir şey yok');S=JSON.parse(s);kaydet();ciz();bildir('Son işlem geri alındı')}
+function gunluk(m){S.log.unshift((S.tur?'T'+S.tur+' · ':'')+m);S.log=S.log.slice(0,80)}
+function bildir(m){const d=document.createElement('div');d.textContent=m;$('#bildirim').appendChild(d);setTimeout(()=>d.remove(),2600)}
+
+/* ---------------- SES ---------------- */
+let AC=null, sesAcik=true;
+function ses(tip){if(!sesAcik)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;const n=(f,d,w='sine',v=.15,g=0)=>{const o=AC.createOscillator(),a=AC.createGain();o.type=w;o.frequency.setValueAtTime(f,t+g);a.gain.setValueAtTime(v,t+g);a.gain.exponentialRampToValueAtTime(.001,t+g+d);o.connect(a).connect(AC.destination);o.start(t+g);o.stop(t+g+d)};
+ if(tip==='tik')n(660,.08,'triangle',.08);
+ if(tip==='zafer'){[523,659,784,1047].forEach((f,i)=>n(f,.35,'triangle',.14,i*.12))}
+ if(tip==='yenilgi'){[392,330,262].forEach((f,i)=>n(f,.4,'sawtooth',.08,i*.15))}
+ if(tip==='davul'){for(let i=0;i<6;i++)n(90,.12,'square',.12,i*.18)}
+ if(tip==='para'){n(1200,.08,'square',.06);n(1600,.12,'square',.06,.08)}
+ if(tip==='gong')n(140,1.4,'sine',.25);
+}catch(e){}}
+
+/* ---------------- HARİTA ÇİZİMİ ---------------- */
+const svg = $('#harita');
+const el = (tag, at={}, ust) => {const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(ust)ust.appendChild(e);return e};
+let katman = {};
+function haritaKur(){
+  svg.innerHTML='';
+  const Rm=MAP.resim; svg.setAttribute('viewBox',`${Rm.x} ${Rm.y} ${Rm.w} ${Rm.h}`);
+  const defs=el('defs',{},svg);
+  defs.innerHTML=`
+   <pattern id="tarama" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#5a4a32" stroke-width="1.6" opacity=".45"/></pattern>
+   <mask id="disMaske"><rect x="-50" y="-50" width="1300" height="650" fill="#fff"/><path d="${MAP.outline}" fill="#000"/></mask>
+   <marker id="okucu" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffdf6b"/></marker>`;
+  el('image',{href:A.relief,x:Rm.x,y:Rm.y,width:Rm.w,height:Rm.h,preserveAspectRatio:'none'},svg);
+  el('rect',{x:Rm.x,y:Rm.y,width:Rm.w,height:Rm.h,fill:'#f3eee2',opacity:.5,mask:'url(#disMaske)','pointer-events':'none'},svg);
+  [['K A R A D E N İ Z',300,40,0],['A K D E N İ Z',430,512,0],['E G E',14,300,-90],['Marmara',150,123,0]].forEach(([t,x,y,r])=>{const e=el('text',{x,y,class:'deniz-ad'},svg);e.textContent=t;if(t==='Marmara')e.style.fontSize='9px';if(r)e.setAttribute('transform',`rotate(${r} ${x} ${y})`)});
+  const g1=el('g',{transform:'translate(700,14)'},svg);el('text',{class:'gemi',style:'font-size:20px'},g1).textContent='⛵';
+  const g2=el('g',{transform:'translate(280,505)'},svg);el('text',{class:'gemi',style:'font-size:18px;animation-delay:-2s'},g2).textContent='⛵';
+  pusula(36,470);
+  katman.bolge=el('g',{},svg);
+  REG.forEach((r,i)=>{const p=el('path',{d:r.d,class:'bolge','data-i':i},katman.bolge);p.addEventListener('click',()=>bolgeTik(i));
+    const tt=el('title',{},p);tt.textContent=`${r.ad}${r.iller.length?' (+'+r.iller.join(', ')+')':''} · ${ARAZI[r.arazi].ad} · ${GRUP[r.grup]}`;});
+  el('path',{d:MAP.outline,fill:'none',stroke:'#3b2a14','stroke-width':1.4,'pointer-events':'none'},svg);
+  katman.arazi=el('g',{},svg);
+  REG.forEach(r=>araziSus(r));
+  katman.ittifak=el('g',{},svg);
+  katman.ust=el('g',{},svg);
+  katman.ok=el('g',{},svg);
+}
+function pusula(x,y){const g=el('g',{transform:`translate(${x},${y})`,opacity:.8},svg);el('circle',{r:22,fill:'rgba(255,255,255,.35)',stroke:'#6b5320','stroke-width':1.5},g);el('path',{d:'M0-26L5 0L0 26L-5 0Z',fill:'#7a5c22'},g);el('path',{d:'M-26 0L0 4L26 0L0-4Z',fill:'#a8884a'},g);const t=el('text',{y:-29,'text-anchor':'middle',fill:'#6b5320',style:'font:800 10px Cinzel'},g);t.textContent='K'}
+function img(ust,href,x,y,w,cls='sprite'){return el('image',{href,x:x-w/2,y:y-w/2,width:w,height:w,class:cls},ust)}
+function araziSus(r){
+  const ad={dag:A.kaya,orman:A.agac,tepe:A.tepe}[r.arazi]; if(!ad) return;
+  img(katman.arazi,ad,r.x+17,r.y+11,r.arazi==='orman'?13:12);
+}
+function saray(g,tid,yeni){
+  const renk=takim(tid).renk;
+  const s=el('g',{class:yeni?'pop':''},g);
+  el('ellipse',{cx:0,cy:9,rx:16,ry:4,fill:'rgba(0,0,0,.25)'},s);
+  img(s,A.saray,0,-4,42);
+  el('line',{x1:0,y1:-18,x2:0,y2:-36,stroke:'#2a1a08','stroke-width':1.3},s);
+  const b=el('g',{transform:'translate(0,-36)'},s);el('path',{class:'bayrak',d:'M0 0h14l-3.5 4l3.5 4h-14z',fill:renk,stroke:'#1a1206','stroke-width':.8},b);
+  const a=el('g',{transform:'translate(-31,-16) scale(.17)'},s);
+  el('path',{d:'M6 6h88v46c0 34-22 52-44 62C28 104 6 86 6 52z',fill:renk,stroke:'#e8c66a','stroke-width':7},a);
+  const e=el('g',{transform:'translate(20,18) scale(.117)'},a);el('path',{d:A.arma[tid%A.arma.length],fill:'#fff'},e);
+}
+const yeniler=new Set();
+function cizHarita(){
+  const goster=S.ui.goster, sec=S.ui.takim;
+  const kaynaklar=new Set(), hedefler=new Set();
+  if(S.ui.kaynak!=null){kaynaklar.add(S.ui.kaynak);hedefler.clear();hedefAday(S.ui.kaynak).forEach(i=>hedefler.add(i))}
+  else if(S.ui.mod) secilebilir().forEach(i=>hedefler.add(i));
+  katman.bolge.querySelectorAll('path').forEach(p=>{
+    const i=+p.dataset.i,b=S.b[i];
+    let fill;
+    if(b.sahip!=null) fill=takim(b.sahip).renk; else if(S.faz==='oyun'||S.faz==='bitti') fill='url(#tarama)'; else fill='rgba(255,255,255,0.01)';
+    p.style.fill=fill; p.style.fillOpacity=b.sahip!=null?.62:1; p.classList.toggle('sahipli',b.sahip!=null);
+    p.classList.toggle('kaynak',kaynaklar.has(i)); p.classList.toggle('hedef',hedefler.has(i));
+  });
+  // ittifak çizgileri
+  katman.ittifak.innerHTML='';
+  S.ittifak.forEach(([a,b])=>{const x=S.baskent[a]??topraklar(a)[0],y=S.baskent[b]??topraklar(b)[0];if(x==null||y==null)return;el('path',{class:'ittifak',d:`M${REG[x].x},${REG[x].y}Q${(REG[x].x+REG[y].x)/2},${Math.min(REG[x].y,REG[y].y)-60} ${REG[y].x},${REG[y].y}`},katman.ittifak)});
+  // ikonlar
+  const u=katman.ust; u.innerHTML='';
+  const baskentler={}; for(const t in S.baskent) if(S.baskent[t]!=null) baskentler[S.baskent[t]]=+t;
+  REG.forEach((r,i)=>{
+    const b=S.b[i];
+    const koyu=b.sahip!=null&&['#2b3a8f','#4a4a4a','#8b5a2b','#8a4fc8'].includes(takim(b.sahip).renk);
+    const isB=baskentler[i]!=null;
+    if(isB){const g=el('g',{transform:`translate(${r.x},${r.y-12})`},u);saray(g,baskentler[i],yeniler.has('s'+i))}
+    else if(b.sahip==null&&(S.faz==='oyun'||S.faz==='bitti')) img(u,A.kule,r.x-15,r.y+3,16);
+    const et=el('text',{x:r.x,y:isB?r.y+21:r.y-9,class:'etiket'+(koyu?' koyu':'')},u);et.textContent=r.ad;
+    const kalkanGoster=b.sahip!=null||((S.faz==='oyun'||S.faz==='bitti')&&b.notr!=null);
+    if(kalkanGoster){
+      const kx=isB?r.x+19:r.x, ky=isB?r.y-2:r.y+5;
+      const g=el('g',{class:'kalkan'+(yeniler.has('k'+i)?' pop':''),transform:`translate(${kx},${ky})`},u);
+      const renk=b.sahip!=null?takim(b.sahip).renk:'#6b6253';
+      el('path',{d:'M-10-9h20v7c0 7-5 11-10 13c-5-2-10-6-10-13z',fill:'#1b1f2a',stroke:renk,'stroke-width':2.2},g);
+      let yaz='?';
+      const herkes=S.faz==='bitti'||S.ui.hepsi;
+      if(herkes) yaz=mevcutAsker(i);
+      else if(goster&&sec!=null){ if(b.sahip===sec) yaz=b.asker; else if(S.intel[sec]?.[i]) yaz='≈'; }
+      const t=el('text',{y:1},g);t.textContent=yaz; if(String(yaz).length>2)t.style.fontSize='8px';
+    }
+    const binalar=[b.kale&&A.kale,b.pazar&&A.pazar,b.ciftlik&&A.ciftlik,b.kisla&&A.kisla].filter(Boolean);
+    binalar.forEach((ik,j)=>img(u,ik,r.x-((binalar.length-1)*7.5)+j*15,r.y+(isB?33:23),15,'sprite'+(yeniler.has('b'+i)?' pop':'')));
+  });
+  // gizli bakışta istihbarat listesi
+  if(goster&&sec!=null&&S.intel[sec]) for(const rid in S.intel[sec]){const r=REG[rid];const t=el('text',{x:r.x,y:r.y-20,class:'etiket',style:'font-size:9px;fill:#7a1f12'},u);t.textContent='🔍 '+S.intel[sec][rid].metin}
+  setTimeout(()=>yeniler.clear(),900);
+}
+function flas(i){const p=katman.bolge.querySelector(`[data-i="${i}"]`);if(p){p.classList.remove('flas');void p.getBBox();p.classList.add('flas');setTimeout(()=>p.classList.remove('flas'),1500)}}
+function okCiz(a,b){katman.ok.innerHTML='';const A=REG[a],B=REG[b];el('path',{class:'ok',d:`M${A.x},${A.y}Q${(A.x+B.x)/2},${(A.y+B.y)/2-30} ${B.x},${B.y}`},katman.ok)}
+
+/* ---------------- HARİTA ÜSTÜ SAVAŞ ANİMASYONU ---------------- */
+let SIM=false, simDur=false, simHiz=1;
+const sb=ms=>new Promise((r,j)=>setTimeout(()=>simDur&&SIM?j('dur'):r(),ms/simHiz));
+function tween(sure,f){return new Promise(r=>{const t0=performance.now();const ad=n=>{const p=Math.min(1,(n-t0)/(sure/simHiz));f(p);p<1?requestAnimationFrame(ad):r()};requestAnimationFrame(ad)})}
+const yumusak=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+let kam=null;
+function kameraGit(x,y,w){
+  const Rm=MAP.resim, oran=Rm.h/Rm.w;
+  const bas=kam||[Rm.x,Rm.y,Rm.w,Rm.h];
+  const hed=x==null?[Rm.x,Rm.y,Rm.w,Rm.h]:[x-w/2,y-w*oran/2,w,w*oran];
+  return tween(x==null?700:900,p=>{const q=yumusak(p);kam=bas.map((v,i)=>v+(hed[i]-v)*q);svg.setAttribute('viewBox',kam.join(' '))}).then(()=>{if(x==null){kam=null;svg.setAttribute('viewBox',`${Rm.x} ${Rm.y} ${Rm.w} ${Rm.h}`)}});
+}
+function sinirNoktasi(k,h){const a=REG[k],b=REG[h];return [a.x+(b.x-a.x)*.55,a.y+(b.y-a.y)*.55]}
+function birlik(ust,href,x,y,w,ayna){const g=el('g',{transform:`translate(${x},${y})`},ust);const im=el('image',{href,x:-w/2,y:-w/2,width:w,height:w,class:'sprite'},g);if(ayna)im.setAttribute('transform','scale(-1,1)');return {g,x,y,im}}
+function konum(b,x,y,j=0){b.x=x;b.y=y;b.g.setAttribute('transform',`translate(${x+(Math.random()-.5)*j},${y+(Math.random()-.5)*j})`)}
+async function haritaSavas(k,h,nA,nD,kazandi,savunan){
+  const L=katman.ok; L.innerHTML='';
+  const a=REG[k],b=REG[h],[mx,my]=sinirNoktasi(k,h);
+  const ux=(b.x-a.x),uy=(b.y-a.y),ul=Math.hypot(ux,uy)||1,nx=ux/ul,ny=uy/ul;
+  const sayA=Math.max(3,Math.min(9,Math.round(nA/14))), sayD=Math.max(2,Math.min(9,Math.round(nD/14)));
+  const renkA=takim(S.b[k].sahip).renk, renkD=savunan!=null?takim(savunan).renk:'#6b6253';
+  // savaş sancakları
+  const halka=el('circle',{cx:mx,cy:my,r:4,fill:'none',stroke:'#ffdf6b','stroke-width':2,opacity:.9},L);
+  const sA=[],sD=[];
+  for(let i=0;i<sayA;i++){const ox=(Math.random()-.5)*22,oy=(Math.random()-.5)*22;const u=birlik(L,i%3===2?A.sovalye2:A.sovalye,a.x+ox,a.y+oy,30,nx<0);u.hx=mx-nx*(5+Math.random()*7)-ny*((i-sayA/2)*4.5);u.hy=my-ny*(5+Math.random()*7)+nx*((i-sayA/2)*4.5);u.sx=u.x;u.sy=u.y;sA.push(u)}
+  for(let i=0;i<sayD;i++){const ox=(Math.random()-.5)*22,oy=(Math.random()-.5)*22;const u=birlik(L,savunan==null?A.sovalye2:A.sovalye,b.x+ox,b.y+oy,30,nx>0);u.hx=mx+nx*(5+Math.random()*7)-ny*((i-sayD/2)*4.5);u.hy=my+ny*(5+Math.random()*7)+nx*((i-sayD/2)*4.5);u.sx=u.x;u.sy=u.y;sD.push(u)}
+  const etk=el('text',{x:mx,y:my-22,class:'etiket',style:'font-size:9px'},L);etk.textContent=`${nA} ⚔ ${nD}`;
+  okCizKatman(L,k,h,renkA);
+  katman.ust.style.transition=katman.arazi.style.transition='opacity .5s';katman.ust.style.opacity=katman.arazi.style.opacity='.25';
+  await kameraGit(mx,my,Math.max(230,ul*2.6));
+  ses('davul');
+  await tween(1000,p=>{const q=yumusak(p);sA.forEach(u=>konum(u,u.sx+(u.hx-u.sx)*q,u.sy+(u.hy-u.sy)*q,1.2));sD.forEach(u=>konum(u,u.sx+(u.hx-u.sx)*q*.9,u.sy+(u.hy-u.sy)*q*.9,1.2));halka.setAttribute('r',4+q*10)});
+  // çarpışma
+  const ikon=el('text',{x:mx,y:my,class:'savas-ikon'},L);ikon.textContent='⚔️';
+  const kaybeden=kazandi?sD:sA, kazanan=kazandi?sA:sD;
+  const olecekK=kaybeden.slice(), olecekW=kazanan.slice(0,Math.floor(kazanan.length*.35));
+  let son=0;
+  await tween(1700,p=>{
+    ikon.setAttribute('font-size',22+Math.sin(p*40)*5);ikon.setAttribute('transform',`rotate(${Math.sin(p*30)*12} ${mx} ${my})`);
+    halka.setAttribute('r',14+Math.sin(p*25)*3);
+    [...sA,...sD].forEach(u=>u.g.style.opacity!=='0'&&konum(u,u.x,u.y,3.5));
+    if(p-son>.045){son=p;
+      for(let i=0;i<3;i++){const c=el('circle',{cx:mx+(Math.random()-.5)*16,cy:my+(Math.random()-.5)*14,r:1.4+Math.random()*1.6,class:'kivilcim'},L);const vx=(Math.random()-.5)*30,vy=(Math.random()-.5)*30;tween(380,q=>{c.setAttribute('cx',+c.getAttribute('cx')+vx*.04);c.setAttribute('cy',+c.getAttribute('cy')+vy*.04);c.setAttribute('opacity',1-q)}).then(()=>c.remove())}
+      const d=el('circle',{cx:mx+(Math.random()-.5)*22,cy:my+(Math.random()-.5)*16,r:3,fill:'#c9b48a',opacity:.6},L);tween(700,q=>{d.setAttribute('r',3+q*8);d.setAttribute('opacity',.55*(1-q))}).then(()=>d.remove());
+      if(Math.random()<.5)ses('tik');
+    }
+    const olK=Math.floor(p*olecekK.length*1.05), olW=Math.floor(p*olecekW.length);
+    olecekK.slice(0,olK).forEach(u=>{u.g.style.transition='opacity .4s';u.g.style.opacity='0'});
+    olecekW.slice(0,olW).forEach(u=>{u.g.style.transition='opacity .4s';u.g.style.opacity='0'});
+    const azA=Math.round(nA-(kazandi?nA*.3:nA)*p), azD=Math.round(nD-(kazandi?nD:nD*.4)*p);etk.textContent=`${Math.max(0,azA)} ⚔ ${Math.max(0,azD)}`;
+  });
+  ikon.remove();
+  ses(kazandi?'zafer':'yenilgi');
+  const yasayan=kazanan.filter(u=>u.g.style.opacity!=='0');
+  if(kazandi){
+    await tween(800,p=>{const q=yumusak(p);yasayan.forEach((u,i)=>konum(u,u.x+(b.x+(i-yasayan.length/2)*4-u.x)*q*.25,u.y+(b.y-u.y)*q*.25))});
+    const fb=el('g',{transform:`translate(${b.x},${b.y-6})`,class:'pop'},L);el('line',{x1:0,y1:0,x2:0,y2:-22,stroke:'#2a1a08','stroke-width':1.4},fb);el('path',{class:'bayrak',d:'M0 -22h13l-3 4l3 4h-13z',fill:renkA,stroke:'#1a1206','stroke-width':.8},fb);
+    etk.textContent='🏆 '+b.ad+' düştü!';
+  } else {
+    await tween(800,p=>{yasayan.forEach(u=>{u.g.style.opacity=String(1-p)})});
+    etk.textContent='🛡 '+b.ad+' direndi!';
+  }
+  await sb(SIM?900:700);
+  L.innerHTML='';
+  katman.ust.style.opacity=katman.arazi.style.opacity='1';
+  await kameraGit(null);
+}
+function okCizKatman(L,a,b,renk){const A1=REG[a],B1=REG[b];el('path',{class:'ok',d:`M${A1.x},${A1.y}Q${(A1.x+B1.x)/2},${(A1.y+B1.y)/2-24} ${B1.x},${B1.y}`,style:`stroke:${renk};opacity:.7`},L)}
+async function yuruyus(from,to,renk){
+  const L=katman.ok;const a=REG[from],b=REG[to];if(from===to)return;
+  const u=birlik(L,A.sovalye,a.x,a.y,22,b.x<a.x);
+  await tween(650,p=>{const q=yumusak(p);konum(u,a.x+(b.x-a.x)*q,a.y+(b.y-a.y)*q-Math.sin(p*Math.PI)*8)});
+  u.g.remove();
+}
+
+/* ---------------- SİMÜLASYON ---------------- */
+function altyazi(m){const d=$('#altyazi');d.innerHTML=`<span>🎬 ${m}</span><button onclick="simDur=true">⏹ Durdur</button><button onclick="simHiz=simHiz===1?2:1;this.textContent=simHiz===1?'⏩ Hızlı':'▶ Normal'">${simHiz===1?'⏩ Hızlı':'▶ Normal'}</button>`;d.classList.add('acik')}
+function simKart(html){const d=$('#simKart');if(!html){d.classList.remove('acik');return}d.innerHTML=html;d.classList.remove('acik');void d.offsetWidth;d.classList.add('acik')}
+function simSaldiri(t,k,h,n,duel){
+  const hb=S.b[h],ar=ARAZI[REG[h].arazi],D=mevcutAsker(h),savunan=hb.sahip;
+  const savK=ar.k*(hb.kale?1.5:1)*(duel==='d'?1.25:1),salK=(bogazMi(k,h)?.8:1)*(duel==='a'?1.25:1);
+  const gA=n*salK*(0.85+Math.random()*.3),gD=D*savK*(0.85+Math.random()*.3),kazandi=gA>gD;
+  return {D,savunan,kazandi,uygula(){const T=takim(t);T.gida-=gidaMaliyet(n);S.b[k].asker-=n;
+    if(kazandi){const kal=Math.max(1,Math.round(n*(1-Math.pow(gD/gA,1.5))));if(savunan!=null&&S.baskent[savunan]===h){const y=Math.floor(takim(savunan).altin/2);takim(savunan).altin-=y;T.altin+=y;S.baskent[savunan]=null}hb.sahip=t;hb.asker=kal;hb.notr=null;yeniler.add('k'+h)}
+    else{const kal=Math.max(1,Math.round(D*(1-Math.pow(gA/gD,1.5))));savunan==null?hb.notr=kal:hb.asker=kal}}};
+}
+async function simulasyon(){
+  if(SIM) return; SIM=true; simDur=false;
+  const yedek=JSON.stringify(S), yedekG=GECMIS.slice(), yedekUI=JSON.stringify(S.ui);
+  perdeKapat();
+  const id=n=>REG.findIndex(r=>r.ad===n);
+  try{
+    S=yeniDurum(8); S.faz='baskent'; S.ui.hepsi=true; ciz();
+    altyazi('Simülasyon başlıyor: 8 krallık, 60 bölge. Her adımda ne olduğunu burada okuyacaksın.');
+    await sb(2600);
+    // 1 BAŞKENT
+    altyazi('1 · Başkent seçimi: isteyen krallık önce seçer. Haritada kale ve sancak belirir.');
+    const caps=['İstanbul','Ankara','İzmir','Antalya','Trabzon','Erzurum','Diyarbakır','Adana'];
+    for(let t=0;t<8;t++){const i=id(caps[t]);S.b[i].sahip=t;S.baskent[t]=i;S.ui.takim=t;yeniler.add('s'+i);ses('gong');ciz();flas(i);await sb(800)}
+    // 2 TOPRAK
+    S.faz='toprak';S.ui.takim=null;ciz();
+    simKart(`<h3 style="color:var(--altin)">Toprak Yarışması · Soru 1</h3><p style="font-size:20px;font-weight:800">İstanbul hangi yıl fethedildi?</p><p class="ipucu">30 saniye… takımlar tahtalarını kaldırıyor</p>`);
+    altyazi('2 · Toprak yarışması: doğru bilen 1 bölge, en hızlı bilen 2 bölge alır, yanlış bilen 15 altın.');
+    await sb(2600);
+    simKart(`<h3 style="color:var(--altin)">Cevap: 1453</h3><p>⚡ En hızlı: <b>${takim(1).ad}</b> → 2 bölge</p><p>✔ Doğru: 5 krallık → 1’er bölge</p><p>✘ Yanlış: 2 krallık → 15 altın</p>`);
+    await sb(2600); simKart(null);
+    altyazi('Krallıklar kendi sınırlarına komşu boş bölgeleri seçiyor…');
+    let tur=0;
+    while(bosBolgeler().length>8&&tur<12){tur++;
+      for(let t=0;t<8;t++){S.ui.takim=t;S.ui.mod='toprak';const c=secilebilir();S.ui.mod=null;if(!c.length||bosBolgeler().length<=8)continue;const i=c[Math.floor(Math.random()*c.length)];S.b[i].sahip=t;yeniler.add('k'+i);ciz();flas(i);ses('tik');await sb(170)}}
+    S.ui.takim=null;ciz();
+    altyazi('Son 8 bölge boş kaldı: savaş başlayınca bunlar bağımsız beylik olacak (çizgili alanlar).');
+    await sb(2600);
+    // 3 ASKER
+    S.faz='asker';ciz();
+    altyazi('3 · Asker yarışması: doğru 40, en hızlı 50, yanlış 30 asker. Askerler başkentten bölgelere yürür.');
+    await sb(1400);
+    for(let t=0;t<8;t++){
+      const ts=topraklar(t), bk=S.baskent[t]; let kalan=140+Math.round(Math.random()*4)*10;
+      const paylar=ts.map(()=>Math.random()+.5);const top=paylar.reduce((a,b)=>a+b,0);
+      const yur=ts.map((i,j)=>{const n=j===ts.length-1?kalan:Math.round(140*paylar[j]/top/5)*5;kalan-=n;return yuruyus(bk,i).then(()=>{S.b[i].asker+=Math.max(5,n);yeniler.add('k'+i);cizHarita()})});
+      S.ui.takim=t;cizUst();await Promise.all(yur);await sb(250);
+    }
+    S.ui.takim=null;
+    altyazi('Normal oyunda bu sayılar GİZLİDİR (?). Simülasyonda anlaşılsın diye açık gösteriyoruz.');
+    await sb(2800);
+    // 4 KAYNAK
+    S.faz='kaynak';aktifTakimlar().forEach(t=>{t.altin+=250+Math.round(Math.random()*10)*10;t.gida+=40});ciz();
+    altyazi('4 · Kaynak yarışması: altın ve gıda dağıtıldı. Altınla dükkândan asker, kale, pazar alınır; gıda ordunun erzakıdır.');
+    await sb(3000);
+    // 5 SAVAŞ
+    S.faz='oyun';S.tur=1;bosBolgeler().forEach(i=>{S.b[i].notr=Math.round((60+Math.random()*90)/10)*10});ciz();
+    simKart(`<div style="text-align:center"><div style="font-size:64px">🐪</div><h3 style="color:var(--altin);font-size:22px">1. Tur · Gezgin Tüccar</h3><p>Bu tur asker fiyatı yarı yarıya!</p></div>`);
+    altyazi('5 · Savaş Çağı başladı. Her tur başında gelir dağıtılır ve bir olay kartı çekilir.');
+    await sb(3000); simKart(null);
+    // dükkan
+    const t0=0, kaleYer=topraklar(t0).find(i=>i!==S.baskent[t0])??S.baskent[t0];
+    altyazi(`${takim(t0).ad} dükkândan alışveriş yapıyor: sınır bölgesine kale, başkente pazar.`);
+    S.b[kaleYer].kale=true;S.b[S.baskent[t0]].pazar=true;takim(t0).altin-=180;yeniler.add('b'+kaleYer);yeniler.add('b'+S.baskent[t0]);S.ui.takim=t0;ciz();flas(kaleYer);ses('para');
+    await sb(2600);
+    // keşif
+    const kesifT=2;const kc=REG.map((r,i)=>i).filter(i=>S.b[i].sahip==null&&REG[i].komsu.some(k=>S.b[k].sahip===kesifT));
+    if(kc.length){const i=kc[0];S.ui.takim=kesifT;ciz();
+      altyazi(`${takim(kesifT).ad} ${REG[i].ad} bölgesine keşif gönderiyor (10 asker + 50 altın). Kesin sayı değil, aralık öğrenir.`);
+      const g=S.b[i].notr,alt=Math.max(0,Math.round((g-Math.random()*40)/10)*10);
+      await yuruyus(REG[i].komsu.find(k=>S.b[k].sahip===kesifT),i);
+      simKart(`<h3 style="color:var(--altin)">🔍 Keşif raporu · ${REG[i].ad}</h3><p style="font-size:26px;font-weight:800">${alt} – ${alt+50} asker</p><p class="ipucu">${ARAZI[REG[i].arazi].not}. Az askerle risk mi, çok askerle garanti mi?</p>`);
+      await sb(3200);simKart(null);}
+    // sandık
+    altyazi(`${takim(4).ad} kendi toprağında gizli sandık açıyor (20 altın)…`);
+    S.ui.takim=4;ciz();const sd=topraklar(4)[1]??topraklar(4)[0];flas(sd);
+    simKart(`<div style="text-align:center"><div style="font-size:70px">🧰</div><p>${REG[sd].ad} topraklarında sandık…</p></div>`);await sb(1500);
+    simKart(`<div style="text-align:center"><div style="font-size:70px">💰</div><h3 style="color:var(--altin);font-size:26px">100 Altın!</h3></div>`);takim(4).altin+=80;ses('para');await sb(2200);simKart(null);
+    // ittifak
+    altyazi(`🤝 ${takim(5).ad} ile ${takim(6).ad} imzalı fermanla ittifak kurdu: artık birbirlerine saldıramazlar.`);
+    S.ittifak.push([5,6]);ciz();ses('zafer');await sb(2800);
+    // savaşlar
+    const seferler=[];
+    for(let t=0;t<8&&seferler.length<5;t++){
+      const own=topraklar(t).sort((a,b)=>S.b[b].asker-S.b[a].asker);
+      for(const k of own){const hs=REG[k].komsu.filter(j=>S.b[j].sahip!==t&&!(S.b[j].sahip!=null&&muttefik(t,S.b[j].sahip)));if(hs.length&&S.b[k].asker>10){const h=hs.sort((x,y)=>(S.b[y].sahip==null)-(S.b[x].sahip==null))[seferler.length%2?0:hs.length-1];if(!seferler.some(s=>s.h===h||s.k===h||s.h===k)){seferler.push({t,k,h});break}}}
+    }
+    for(let si=0;si<seferler.length;si++){
+      const {t,k,h}=seferler[si];const T=takim(t),hb=S.b[h];
+      if(S.b[k].sahip!==t||S.b[k].asker<4) continue;
+      S.ui.takim=t;S.ui.mod='saldir';S.ui.kaynak=k;ciz();
+      const n=S.b[k].asker-2;const hedefAd=hb.sahip!=null?takim(hb.sahip).ad:'bağımsız beylik';
+      const ar=ARAZI[REG[h].arazi];
+      altyazi(`⚔ ${T.ad}, ${REG[k].ad} → ${REG[h].ad} (${hedefAd}) seferine ${n} asker gönderiyor. ${ar.k>1?ar.not:'Arazi: ova'}.`);
+      await sb(2400);
+      let duel=null;
+      if(si===1){duel=Math.random()<.5?'a':'d';
+        simKart(`<div style="text-align:center"><div style="font-size:54px">🤺</div><h3 style="color:var(--altin)">Komutan düellosu!</h3><p>Taş-kâğıt-makas, 3'te 2</p><p style="font-size:20px;font-weight:800">Kazanan: ${duel==='a'?'saldıran':'savunan'} komutan → güç ×1,25</p></div>`);
+        altyazi('Fiziksel düello: iki takımın komutanı salonda ortaya çıkar, kazanan tarafın ordusu güçlenir.');
+        await sb(3200);simKart(null);}
+      S.ui.mod=null;S.ui.kaynak=null;
+      const sv=simSaldiri(t,k,h,n,duel);
+      await haritaSavas(k,h,n,sv.D,sv.kazandi,sv.savunan);
+      sv.uygula();ciz();flas(h);
+      altyazi(sv.kazandi?`🏆 ${REG[h].ad} artık ${T.ad} toprağı!`:`🛡 ${REG[h].ad} savunmayı tuttu, ${T.ad} geri çekildi.`);
+      await sb(2200);
+    }
+    // turnuva
+    simKart(`<div style="text-align:center"><div style="font-size:60px">🏆</div><h3 style="color:var(--altin)">Krallar Turnuvası · Bardak Kulesi</h3><p>Her krallıktan 1 kişi, 60 saniye. Kazanan: <b>${takim(3).ad}</b> → 100 altın + 20 asker</p></div>`);
+    altyazi('Her tur salonda bir mini oyun oynanır; fiziksel kazanan oyunda ödül alır.');
+    takim(3).altin+=100;await sb(3400);simKart(null);
+    // tur sonu
+    S.ui.takim=null;ciz();
+    const sira=aktifTakimlar().map(t=>({t,p:puan(t)})).sort((a,b)=>b.p-a.p).slice(0,3);
+    simKart(`<h3 style="color:var(--altin)">1. Tur sonu · Sıralama</h3>${sira.map((x,i)=>`<p style="font-size:18px">${['🥇','🥈','🥉'][i]} ${armaSVG(x.t.id,18)} <b>${x.t.ad}</b> — ${x.p} puan</p>`).join('')}<p class="ipucu">Oyun 6 tur sürer. En çok puanı toplayan Anadolu’nun hükümdarı olur.</p>`);
+    altyazi('Bir tur böyle geçer. Simülasyon bitti; oyunun kaldığın yere dönülüyor.');
+    await sb(5200);
+  }catch(e){ if(e!=='dur') console.error(e); }
+  finally{ SIM=false; simKart(null); $('#altyazi').classList.remove('acik'); katman.ok.innerHTML=''; S=JSON.parse(yedek); GECMIS=yedekG; S.ui=JSON.parse(yedekUI); ciz(); }
+}
+
+/* ---------------- SEÇİM / TIKLAMA ---------------- */
+function secilebilir(){
+  const t=S.ui.takim, m=S.ui.mod; if(t==null) return [];
+  const own=topraklar(t), bos=bosBolgeler();
+  if(m==='baskent') return bos.filter(i=>!REG[i].komsu.some(k=>S.b[k].sahip!=null&&S.baskent[S.b[k].sahip]===k));
+  if(m==='toprak'||m==='satinal'){const kom=bos.filter(i=>REG[i].komsu.some(k=>S.b[k].sahip===t));return (kom.length?kom:bos)}
+  if(['konuslandir','saldir','tasi','sandik','insa','askeral','isyan'].includes(m)){
+    if(m==='sandik') return own.filter(i=>!S.b[i].sandik);
+    if(m==='isyan') return S.b.map((b,i)=>i).filter(i=>S.b[i].sahip!=null&&S.b[i].sahip!==t&&S.baskent[S.b[i].sahip]!==i);
+    return own;
+  }
+  if(m==='kesif') return S.b.map((b,i)=>i).filter(i=>S.b[i].sahip!==t&&REG[i].komsu.some(k=>S.b[k].sahip===t));
+  return [];
+}
+function hedefAday(k){
+  const t=S.ui.takim,m=S.ui.mod;
+  if(m==='saldir') return REG[k].komsu.filter(j=>S.b[j].sahip!==t&&!(S.b[j].sahip!=null&&muttefik(t,S.b[j].sahip))&&!(S.firtina&&bogazMi(k,j)));
+  if(m==='tasi') return REG[k].komsu.filter(j=>S.b[j].sahip===t);
+  return [];
+}
+function bolgeTik(i){
+  ses('tik');
+  const t=S.ui.takim, m=S.ui.mod, b=S.b[i];
+  if(t==null){bilgiGoster(i);return}
+  if(!m){bilgiGoster(i);return}
+  const ok=secilebilir().includes(i);
+  const T=takim(t);
+  if(m==='baskent'){
+    if(!ok) return bildir('Buraya başkent kurulamaz (dolu ya da başka başkente komşu)');
+    islem(()=>{b.sahip=t;S.baskent[t]=i;yeniler.add('s'+i);gunluk(T.ad+' başkentini '+REG[i].ad+' olarak ilan etti');});
+    ses('gong');S.ui.mod=null;S.ui.takim=sonrakiBaskentsiz();if(S.ui.takim!=null)S.ui.mod='baskent';ciz();return;
+  }
+  if(m==='toprak'){
+    if(T.toprakHak<=0) return bildir(T.ad+' için toprak hakkı kalmadı');
+    if(bosBolgeler().length<=AYAR.bosBirak) return bildir('Kalan '+AYAR.bosBirak+' bölge boş kalacak (bağımsız beylikler)');
+    if(!ok) return bildir('Kendi topraklarına komşu boş bir bölge seç');
+    islem(()=>{b.sahip=t;T.toprakHak--;yeniler.add('k'+i);gunluk(T.ad+' '+REG[i].ad+' bölgesini aldı');});
+    flas(i);if(T.toprakHak<=0){S.ui.mod=null;ciz()}return;
+  }
+  if(m==='satinal'){
+    if(T.altin<AYAR.bolgeFiyat) return bildir('Yeterli altın yok ('+AYAR.bolgeFiyat+' gerekli)');
+    if(bosBolgeler().length<=AYAR.bosBirak) return bildir('Satılık bölge kalmadı');
+    if(!ok) return bildir('Kendi topraklarına komşu boş bir bölge seç');
+    islem(()=>{b.sahip=t;T.altin-=AYAR.bolgeFiyat;yeniler.add('k'+i);gunluk(T.ad+' '+REG[i].ad+' bölgesini '+AYAR.bolgeFiyat+' altına satın aldı');});
+    ses('para');flas(i);S.ui.mod=null;ciz();return;
+  }
+  if(m==='konuslandir'){
+    if(!ok) return bildir('Sadece kendi topraklarına asker koyabilirsin');
+    const n=S.ui.adet==='hepsi'?T.askerHak:Math.min(S.ui.adet,T.askerHak);
+    if(n<=0) return bildir('Dağıtılacak asker kalmadı');
+    islem(()=>{b.asker+=n;T.askerHak-=n;yeniler.add('k'+i);});
+    if(T.askerHak<=0){S.ui.mod=null;ciz()} return;
+  }
+  if(!ok) return bildir('Bu bölge seçilemez');
+  if(m==='saldir'||m==='tasi'){
+    if(S.ui.kaynak==null){ if(m==='saldir'&&b.asker<2) return bildir('Saldırmak için bölgede en az 2 asker olmalı'); S.ui.kaynak=i; ciz(); return; }
+    return;
+  }
+  if(m==='kesif') return kesifYap(i);
+  if(m==='sandik') return sandikAc(i);
+  if(m==='insa') return insaPerde(i);
+  if(m==='askeral') return askerAlPerde(i);
+  if(m==='isyan') return isyanYap(i);
+}
+// hedef tıklaması (kaynak seçiliyken)
+function hedefTik(i){
+  const k=S.ui.kaynak;
+  if(i===k){S.ui.kaynak=null;ciz();return true}
+  if(!hedefAday(k).includes(i)) return false;
+  if(S.ui.mod==='saldir') saldiriPerde(k,i); else tasiPerde(k,i);
+  return true;
+}
+function sonrakiBaskentsiz(){const t=aktifTakimlar().find(t=>S.baskent[t.id]==null);return t?t.id:null}
+function bilgiGoster(i){const r=REG[i],b=S.b[i];bildir(`${r.ad} · ${ARAZI[r.arazi].ad} (${ARAZI[r.arazi].not.split(':')[1].trim()}) · ${GRUP[r.grup]}${b.sahip!=null?' · '+takim(b.sahip).ad:''}`)}
+
+/* ---------------- PERDE ---------------- */
+function perde(html){$('#perde-icerik').innerHTML=html;$('#perde').classList.add('acik')}
+function perdeKapat(){$('#perde').classList.remove('acik');katman.ok.innerHTML='';clearInterval(sayacId)}
+
+/* ---------------- YARIŞMA ---------------- */
+let sayacId=null;
+const KAT_AD={toprak:'Toprak Yarışması',asker:'Asker Yarışması',kaynak:'Kaynak Yarışması'};
+function sorular(kat){return S.sorular[kat].split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const [q,a]=s.split('|');return {q:q.trim(),a:(a||'').trim()}})}
+function odulMetni(kat){const A=AYAR;if(kat==='toprak')return `Doğru: ${A.toprak.dogru} toprak · En hızlı: ${A.toprak.hizli} toprak · Yanlış: ${A.toprak.yanlisAltin} altın`;if(kat==='asker')return `Doğru: ${A.asker.dogru} asker · En hızlı: ${A.asker.hizli} asker · Yanlış: ${A.asker.yanlis} asker`;return `Doğru: ${A.kaynak.dogru[0]} altın + ${A.kaynak.dogru[1]} gıda · En hızlı: ${A.kaynak.hizli[0]} + ${A.kaynak.hizli[1]} · Yanlış: ${A.kaynak.yanlis[0]} + ${A.kaynak.yanlis[1]}`}
+function soruAc(kat){
+  const liste=sorular(kat); const i=S.qi[kat];
+  if(i>=liste.length) return bildir('Bu kategoride soru kalmadı. Ayarlardan soru ekleyebilirsin.');
+  S.quiz={kat,i,isaret:{}}; kaydet();
+  const q=liste[i]; let kalan=AYAR.sure;
+  perde(`<button class="kapat" onclick="perdeKapat()">✕</button>
+   <div class="satir" style="justify-content:space-between;padding-right:44px"><h2 style="color:var(--altin)">${KAT_AD[kat]} · Soru ${i+1}/${liste.length}</h2><span class="ipucu">${odulMetni(kat)}</span></div>
+   <div class="soru">${q.q}</div>
+   <div class="sayac" id="sayac">${kalan}</div>
+   <div class="satir" id="cevap-btn" style="justify-content:center;margin-top:10px"><button onclick="cevapGoster()">Süreyi bitir · Cevabı göster</button></div>
+   <div id="cevap-alan"></div>`);
+  ses('gong');
+  clearInterval(sayacId);
+  sayacId=setInterval(()=>{kalan--;const s=$('#sayac');if(!s)return clearInterval(sayacId);s.textContent=Math.max(0,kalan);s.classList.toggle('az',kalan<=5);if(kalan<=5&&kalan>0)ses('tik');if(kalan<=0){clearInterval(sayacId);cevapGoster()}},1000);
+}
+function cevapGoster(){
+  clearInterval(sayacId);const q=sorular(S.quiz.kat)[S.quiz.i];
+  const s=$('#sayac');if(s)s.remove();const cb=$('#cevap-btn');if(cb)cb.remove();
+  $('#cevap-alan').innerHTML=`<div class="cevap">✔ ${q.a}</div>
+   <div class="ipucu" style="margin-bottom:8px">Her takım için işaretle: <b>Doğru</b>, <b>En hızlı</b> (tek takım) ya da <b>Yanlış/Boş</b>.</div>
+   <div class="isaret-grid">${aktifTakimlar().map(t=>`<div class="isaret" data-t="${t.id}"><span class="ren" style="width:12px;height:12px;background:${t.renk};border:1px solid #000"></span><span class="ad">${t.ad}</span>
+    <button class="s-d" onclick="isaretle(${t.id},'d')">Doğru</button><button class="s-h" onclick="isaretle(${t.id},'h')">⚡ Hızlı</button><button class="s-y" onclick="isaretle(${t.id},'y')">Yanlış</button></div>`).join('')}</div>
+   <div class="satir" style="justify-content:flex-end;margin-top:14px"><button onclick="tumYanlis()">Boşları yanlış say</button><button class="ana" onclick="odulDagit()">Ödülleri dağıt ▶</button></div>`;
+}
+function isaretle(t,v){
+  if(v==='h') for(const k in S.quiz.isaret) if(S.quiz.isaret[k]==='h') S.quiz.isaret[k]='d';
+  S.quiz.isaret[t]=v;
+  document.querySelectorAll('.isaret').forEach(d=>{const id=+d.dataset.t;['d','h','y'].forEach(x=>d.querySelector('.s-'+x).classList.toggle('aktif',S.quiz.isaret[id]===x))});
+}
+function tumYanlis(){aktifTakimlar().forEach(t=>{if(!S.quiz.isaret[t.id])S.quiz.isaret[t.id]='y'});isaretle(-1,'x')}
+function odulDagit(){
+  const {kat,isaret}=S.quiz;
+  const eksik=aktifTakimlar().filter(t=>!isaret[t.id]);
+  if(eksik.length) return bildir(eksik.length+' takım işaretlenmedi');
+  islem(()=>{
+    const ozet=[];
+    aktifTakimlar().forEach(t=>{const v=isaret[t.id];
+      if(kat==='toprak'){if(v==='y'){t.altin+=AYAR.toprak.yanlisAltin}else t.toprakHak+=v==='h'?AYAR.toprak.hizli:AYAR.toprak.dogru}
+      if(kat==='asker'){t.askerHak+=v==='h'?AYAR.asker.hizli:v==='d'?AYAR.asker.dogru:AYAR.asker.yanlis}
+      if(kat==='kaynak'){const o=v==='h'?AYAR.kaynak.hizli:v==='d'?AYAR.kaynak.dogru:AYAR.kaynak.yanlis;t.altin+=o[0];t.gida+=o[1]}
+      if(v==='h')ozet.push('⚡ '+t.ad);
+    });
+    gunluk(KAT_AD[kat]+' soru '+(S.quiz.i+1)+' dağıtıldı'+(ozet.length?' ('+ozet.join(', ')+')':''));
+    S.qi[kat]++; S.quiz=null;
+  });
+  ses('para');perdeKapat();
+  if(kat==='toprak')bildir('Toprak hakları verildi: takımı seç, haritada bölge seç');
+  if(kat==='asker')bildir('Asker hakları verildi: takımı seç, kendi bölgesine yerleştir');
+}
+
+/* ---------------- OYUN AKSİYONLARI ---------------- */
+function gidaMaliyet(n){return Math.ceil(n/10)}
+function saldiriPerde(k,h){
+  const t=S.ui.takim,T=takim(t),src=S.b[k];
+  if((S.saldiri[t]||0)>=AYAR.turSaldiri) return bildir('Bu tur saldırı hakkın bitti ('+AYAR.turSaldiri+')');
+  okCiz(k,h);
+  const max=src.asker-1, hb=S.b[h], ar=ARAZI[REG[h].arazi];
+  const hedefAd=hb.sahip!=null?takim(hb.sahip).ad:'Bağımsız Beylik';
+  perde(`<button class="kapat" onclick="perdeKapat()">✕</button>
+   <h2 style="color:var(--altin)">⚔ Sefer: ${REG[k].ad} → ${REG[h].ad}</h2>
+   <p class="ipucu">Hedef: <b>${hedefAd}</b> · Arazi: <b>${ar.ad}</b> — ${ar.not}${hb.kale?' · 🏰 Kale var (savunma ×1,5)':''}${bogazMi(k,h)?' · ⚓ Boğaz geçişi (saldıran ×0,8)':''}${S.baskent[hb.sahip]===h?' · 👑 BAŞKENT':''}</p>
+   <p class="ipucu">Senin istihbaratın: <b>${S.intel[t]?.[h]?.metin||'yok (önce keşif yapabilirsin)'}</b></p>
+   <div style="margin:18px 0"><label>Gönderilecek asker: <b id="n-yaz">${Math.ceil(max/2)}</b> / ${max}</label><br>
+   <input type="range" min="1" max="${max}" value="${Math.ceil(max/2)}" id="n" style="width:100%" oninput="$('#n-yaz').textContent=this.value;$('#g-yaz').textContent=Math.ceil(this.value/10)"></div>
+   <p>Erzak gideri: <b id="g-yaz">${gidaMaliyet(Math.ceil(max/2))}</b> gıda (her 10 asker 1 gıda) · Elindeki gıda: ${T.gida}</p>
+   <div class="carpan"><b>⚔ Fiziksel komutan düellosu</b> (isteğe bağlı): iki komutan ortaya çıkar, kazanan tarafın gücü ×1,25.<br>
+   <select id="duello"><option value="">Düello yok</option>${DUELLO.map((d,j)=>`<option value="${j}">${d}</option>`).join('')}</select></div>
+   <div class="satir" style="justify-content:flex-end;margin-top:12px"><button onclick="perdeKapat()">Vazgeç</button><button class="ana" onclick="saldirHazirla(${k},${h},+$('#n').value,$('#duello').value)">SALDIR!</button></div>`);
+}
+const DUELLO=['Taş-kâğıt-makas (3\'te 2)','Bilek güreşi','Refleks: ilk alkışlayan','Bilmece: ilk bilen','Göz göze: ilk gülen kaybeder'];
+function saldirHazirla(k,h,n,d){
+  const T=takim(S.ui.takim);if(T.gida<gidaMaliyet(n)) return bildir('Yeterli gıda yok! ('+gidaMaliyet(n)+' gerekli)');
+  if(d==='') return saldir(k,h,n,null);
+  const hb=S.b[h];const savAd=hb.sahip!=null?takim(hb.sahip).ad:'Bağımsız Beylik (moderatör seçer)';
+  perde(`<div style="text-align:center"><h2 style="color:var(--altin);font-size:34px">⚔ Komutanlar ortaya!</h2><p style="font-size:26px;margin:10px 0 20px">${DUELLO[+d]}</p>
+   <div class="savas"><div class="taraf" style="border-color:${T.renk}">${armaSVG(T.id,70)}<div style="font-weight:800;margin-top:6px">${T.ad}</div><div class="alt">saldıran komutan</div></div><div class="kilic">🤺</div>
+   <div class="taraf" style="border-color:${hb.sahip!=null?takim(hb.sahip).renk:'#6b6253'}">${hb.sahip!=null?armaSVG(hb.sahip,70):'<img src="'+A.kule+'" width="70">'}<div style="font-weight:800;margin-top:6px">${savAd}</div><div class="alt">savunan komutan</div></div></div>
+   <p class="ipucu" style="margin-top:14px">Düello bitince kazananı seç:</p>
+   <div class="satir" style="justify-content:center"><button class="ana" onclick="saldir(${k},${h},${n},'a')">Saldıran kazandı</button><button class="ana" onclick="saldir(${k},${h},${n},'d')">Savunan kazandı</button><button onclick="saldir(${k},${h},${n},null)">Berabere / iptal</button></div></div>`);
+  ses('gong');
+}
+function saldir(k,h,n,duel){
+  const t=S.ui.takim,T=takim(t);
+  if(T.gida<gidaMaliyet(n)) return bildir('Yeterli gıda yok! ('+gidaMaliyet(n)+' gerekli)');
+  GECMIS.push(JSON.stringify(S));
+  const hb=S.b[h], ar=ARAZI[REG[h].arazi];
+  const D=mevcutAsker(h), savunan=hb.sahip;
+  const savK=ar.k*(hb.kale?1.5:1)*(duel==='d'?1.25:1), salK=(bogazMi(k,h)?0.8:1)*(duel==='a'?1.25:1);
+  const zA=+(0.85+Math.random()*0.3).toFixed(2), zD=+(0.85+Math.random()*0.3).toFixed(2);
+  const gA=n*salK*zA, gD=D*savK*zD;
+  const kazandi=gA>gD;
+  let kalanA,kalanD;
+  if(kazandi){kalanA=Math.max(1,Math.round(n*(1-Math.pow(gD/gA,1.5))));kalanD=0}
+  else{kalanA=0;kalanD=Math.max(D>0?1:0,Math.round(D*(1-Math.pow(gA/gD,1.5))))}
+  const savRenk=savunan!=null?takim(savunan).renk:'#6b6253', savAd=savunan!=null?takim(savunan).ad:'Bağımsız Beylik';
+  perdeKapat(); S.ui.kaynak=null; ciz();
+  haritaSavas(k,h,n,D,kazandi,savunan).then(()=>{
+  perde(`<h2 style="text-align:center;color:var(--altin);margin-bottom:16px">⚔ ${REG[k].ad} → ${REG[h].ad} ⚔</h2>
+   <div class="savas">
+    <div class="taraf" style="border-color:${T.renk}">${armaSVG(T.id,46)}<div style="font-weight:800">${T.ad}</div><div class="sayi">${n}</div><div class="alt">saldıran asker</div><div class="zar" id="zA">🎲</div></div>
+    <div><img src="${A.sovalye}" width="54" class="kilic" style="display:inline-block"><img src="${A.sovalye2}" width="54" class="kilic" style="display:inline-block;transform:scaleX(-1)"></div>
+    <div class="taraf" style="border-color:${savRenk}">${savunan!=null?armaSVG(savunan,46):'<img src="'+A.kule+'" width="46">'}<div style="font-weight:800">${savAd}</div><div class="sayi">${D}</div><div class="alt">savunan asker</div><div class="zar" id="zD">🎲</div></div>
+   </div>
+   <div class="carpan">🏔 ${ar.not}${hb.kale?'<br>🏰 Kale: savunma ×1,5':''}${bogazMi(k,h)?'<br>⚓ Boğaz geçişi: saldıran ×0,8':''}${duel?'<br>🤺 Düello galibi: '+(duel==='a'?'saldıran':'savunan')+' ×1,25':''}<br>Savunmanın gücü: <b>${D} × ${savK.toFixed(2)}</b> · Saldırının gücü: <b>${n} × ${salK.toFixed(2)}</b></div>
+   <div id="savas-sonuc"></div>`);
+  ses('davul');
+  setTimeout(()=>{
+    $('#zA').outerHTML=`<div style="font:800 28px Cinzel;color:var(--altin)">şans ×${zA}</div>`;
+    $('#zD').outerHTML=`<div style="font:800 28px Cinzel;color:var(--altin)">şans ×${zD}</div>`;
+  },1300);
+  setTimeout(()=>{
+    // uygula
+    T.gida-=gidaMaliyet(n); S.saldiri[t]=(S.saldiri[t]||0)+1;
+    S.b[k].asker-=n;
+    let ek='';
+    if(kazandi){
+      const eskiB=savunan!=null&&S.baskent[savunan]===h;
+      hb.sahip=t;hb.asker=kalanA;hb.notr=null;
+      if(eskiB){const V=takim(savunan);const yag=Math.floor(V.altin/2);V.altin-=yag;T.altin+=yag;S.baskent[savunan]=null;ek=`<div class="odul" style="font-size:30px">👑 BAŞKENT DÜŞTÜ! ${yag} altın yağmalandı</div>`;gunluk('👑 '+T.ad+', '+V.ad+' başkentini düşürdü ('+yag+' altın)')}
+      gunluk(T.ad+' '+REG[h].ad+' bölgesini fethetti ('+n+' vs '+D+')');
+      if(savunan!=null&&topraklar(savunan).length===0){takim(savunan).elendi=true;ek+=`<div class="odul" style="font-size:26px;color:#ffb3a8">${takim(savunan).ad} tarihten silindi!</div>`;gunluk('💀 '+takim(savunan).ad+' elendi')}
+      yeniler.add('k'+h);
+    } else {
+      hb.sahip==null?hb.notr=kalanD:hb.asker=kalanD;
+      gunluk(T.ad+' '+REG[h].ad+' seferinde yenildi ('+n+' vs '+D+')');
+    }
+    // savunanın istihbaratı tazele
+    if(S.intel[t]) delete S.intel[t][h];
+    kaydet();
+    $('#savas-sonuc').innerHTML=`<div class="sonuc" style="color:${kazandi?'var(--yesil)':'var(--kirmizi)'}">${kazandi?'🏆 ZAFER! '+REG[h].ad+' fethedildi':'🛡 Savunma kazandı'}</div>
+      <p style="text-align:center">${kazandi?'Sağ kalan asker: <b>'+kalanA+'</b> (bölgeye yerleşti)':'Savunmada kalan: gizli'}</p>${ek}
+      <div class="satir" style="justify-content:center"><button class="ana" onclick="perdeKapat()">Haritaya dön</button></div>`;
+    ses(kazandi?'zafer':'yenilgi');
+    S.ui.kaynak=null; ciz(); flas(h);
+  },2600);
+  });
+}
+function tasiPerde(k,h){
+  const src=S.b[k];const t=S.ui.takim;
+  if(S.tasima[t]) return bildir('Bu tur asker taşıma hakkın kullanıldı');
+  if(src.asker<2) return bildir('Taşınacak asker yok');
+  okCiz(k,h);
+  perde(`<button class="kapat" onclick="perdeKapat()">✕</button><h2 style="color:var(--altin)">🚶 Asker taşı: ${REG[k].ad} → ${REG[h].ad}</h2>
+  <p class="ipucu">Tur başına 1 taşıma hakkı. Kaynakta en az 1 asker kalır.</p>
+  <p>Taşınacak: <b id="t-yaz">${src.asker-1}</b></p><input type="range" min="1" max="${src.asker-1}" value="${src.asker-1}" id="tn" style="width:100%" oninput="$('#t-yaz').textContent=this.value">
+  <div class="satir" style="justify-content:flex-end;margin-top:12px"><button onclick="perdeKapat()">Vazgeç</button><button class="ana" onclick="tasi(${k},${h},+$('#tn').value)">Taşı</button></div>`);
+}
+function tasi(k,h,n){islem(()=>{S.b[k].asker-=n;S.b[h].asker+=n;S.tasima[S.ui.takim]=true;S.ui.kaynak=null;yeniler.add('k'+h)});perdeKapat()}
+function kesifYap(i){
+  const t=S.ui.takim,T=takim(t);
+  const yanimdaki=REG[i].komsu.filter(k=>S.b[k].sahip===t).sort((a,b)=>S.b[b].asker-S.b[a].asker)[0];
+  if(T.altin<AYAR.kesif.altin) return bildir('Keşif için '+AYAR.kesif.altin+' altın gerekli');
+  if(S.b[yanimdaki].asker<=AYAR.kesif.asker) return bildir(REG[yanimdaki].ad+' bölgesinde keşfe gönderecek '+AYAR.kesif.asker+' asker yok');
+  let metin;
+  islem(()=>{T.altin-=AYAR.kesif.altin;S.b[yanimdaki].asker-=AYAR.kesif.asker;metin=istihbarat(t,i,false);gunluk(T.ad+' '+REG[i].ad+' bölgesine keşif gönderdi')});
+  perde(`<h2 style="color:var(--altin)">🔍 Keşif raporu · ${REG[i].ad}</h2>
+   <div class="gizli-not" style="margin:12px 0">⚠ Bu ekranı sadece <b>${T.ad}</b> görsün. Diğer takımlar arkasını dönsün!</div>
+   <div class="sandik" style="animation:none;font-size:80px">🧭</div>
+   <div id="kesif-sonuc" class="ipucu" style="text-align:center;font-size:18px">Gözcüler yola çıktı…</div>
+   <div class="satir" style="justify-content:center;margin-top:16px"><button class="ana" onclick="perdeKapat()">Raporu kapat</button></div>`);
+  setTimeout(()=>{const e=$('#kesif-sonuc');if(e)e.innerHTML=`Gözcülerin tahmini: <div class="odul">${metin} asker</div><p>${ARAZI[REG[i].arazi].not}${S.b[i].kale?' · 🏰 Kale var':''}</p><p class="ipucu">Gerçek sayı bu aralıkta. Risk alıp az askerle mi gideceksin, garantiye mi alacaksın?</p>`},1200);
+}
+function sandikAc(i){
+  const t=S.ui.takim,T=takim(t);
+  if(T.altin<AYAR.sandik) return bildir('Sandık keşfi '+AYAR.sandik+' altın');
+  GECMIS.push(JSON.stringify(S));
+  T.altin-=AYAR.sandik;S.b[i].sandik=true;
+  const top=SANDIK.reduce((s,x)=>s+x.w,0);let r=Math.random()*top,od=SANDIK[0];for(const x of SANDIK){r-=x.w;if(r<=0){od=x;break}}
+  const ekSonuc=od.f(T,i);const ekBilgi=typeof ekSonuc==="string"?ekSonuc:null;
+  gunluk(T.ad+' '+REG[i].ad+' sandığını açtı: '+od.ad);
+  kaydet();
+  perde(`<h2 style="color:var(--altin);text-align:center">🗝 ${REG[i].ad} topraklarında gizli sandık</h2><div class="sandik" id="sandik">🧰</div><div id="sandik-sonuc"></div>`);
+  ses('davul');
+  setTimeout(()=>{$('#sandik').outerHTML=`<div class="sandik" style="animation:pop .5s">${od.ikon}</div>`;$('#sandik-sonuc').innerHTML=`<div class="odul">${od.ad}</div>${ekBilgi?`<div class="gizli-not" style="margin-top:10px">🤫 ${ekBilgi} (sadece ${T.ad} görsün)</div>`:''}<div class="satir" style="justify-content:center;margin-top:14px"><button class="ana" onclick="perdeKapat()">Tamam</button></div>`;ses(od.w<=7&&od.ad.startsWith('Tuzak')?'yenilgi':'para');ciz()},1500);
+}
+const BINA={kale:{ad:'Kale / Sur',ikon:'🏰',acik:'Savunma ×1,5'},pazar:{ad:'Pazar',ikon:'🪙',acik:'+30 altın/tur'},ciftlik:{ad:'Çiftlik',ikon:'🌾',acik:'+15 gıda/tur'},kisla:{ad:'Kışla',ikon:'⚔️',acik:'+10 asker/tur (bu bölgeye)'}};
+function insaPerde(i){
+  const T=takim(S.ui.takim),b=S.b[i];
+  perde(`<button class="kapat" onclick="perdeKapat()">✕</button><h2 style="color:var(--altin)">🏗 ${REG[i].ad} · İnşaat</h2><p class="ipucu">Hazine: ${T.altin} altın</p>
+   <div class="dukkan" style="grid-template-columns:1fr 1fr">${Object.entries(BINA).map(([k,v])=>`<button ${b[k]||T.altin<AYAR.fiyat[k]?'disabled':''} onclick="insa(${i},'${k}')"><span style="font-size:22px">${v.ikon}</span> ${v.ad}<b>${AYAR.fiyat[k]} altın · ${v.acik}${b[k]?' · VAR':''}</b></button>`).join('')}</div>`);
+}
+function insa(i,k){const T=takim(S.ui.takim);islem(()=>{T.altin-=AYAR.fiyat[k];S.b[i][k]=true;yeniler.add('b'+i);gunluk(T.ad+' '+REG[i].ad+' bölgesine '+BINA[k].ad+' kurdu')});ses('para');perdeKapat();flas(i)}
+function askerFiyat(){return Math.round(AYAR.fiyat.asker10*(S.indirim?.5:1))}
+function askerAlPerde(i){
+  const T=takim(S.ui.takim);
+  perde(`<button class="kapat" onclick="perdeKapat()">✕</button><h2 style="color:var(--altin)">🛡 ${REG[i].ad} · Asker topla</h2>
+   <p class="ipucu">10 asker = ${askerFiyat()} altın${S.indirim?' (Gezgin Tüccar indirimi!)':''} · Hazine: ${T.altin}</p>
+   <div class="satir">${[1,2,5,10].map(x=>`<button ${T.altin<x*askerFiyat()?'disabled':''} onclick="askerAl(${i},${x})">+${x*10} asker · ${x*askerFiyat()} altın</button>`).join('')}
+   ${S.parali?`<button class="aktif" ${T.altin<40?'disabled':''} onclick="askerAl(${i},'p')">🗡 Paralı: +20 asker · 40 altın</button>`:''}</div>`);
+}
+function askerAl(i,x){const T=takim(S.ui.takim);islem(()=>{if(x==='p'){T.altin-=40;S.b[i].asker+=20}else{T.altin-=x*askerFiyat();S.b[i].asker+=x*10}yeniler.add('k'+i)});ses('para');perdeKapat()}
+function isyanYap(i){
+  const T=takim(S.ui.takim);if(T.altin<AYAR.fiyat.isyan) return bildir(AYAR.fiyat.isyan+' altın gerekli');
+  const basari=Math.random()<.6;let kayip=0;
+  islem(()=>{T.altin-=AYAR.fiyat.isyan;if(basari){kayip=Math.round(S.b[i].asker*.3);S.b[i].asker-=kayip}gunluk('🔥 '+REG[i].ad+' bölgesinde '+(basari?'isyan çıktı!':'isyan girişimi bastırıldı'))});
+  flas(i);S.ui.mod=null;ciz();
+  perde(`<h2 style="color:var(--altin)">🔥 Gizli kışkırtma · ${REG[i].ad}</h2><div class="odul" style="font-size:34px">${basari?'İsyan çıktı! Bölge askerinin %30\'u dağıldı.':'Başarısız: kışkırtıcılar yakalandı.'}</div><p class="ipucu" style="text-align:center">Kimin yaptığı açıklanmaz. 🤫</p><div class="satir" style="justify-content:center"><button class="ana" onclick="perdeKapat()">Tamam</button></div>`);
+}
+function casusPerde(){
+  const t=S.ui.takim;
+  perde(`<button class="kapat" onclick="perdeKapat()">✕</button><h2 style="color:var(--altin)">🕵 Casus gönder (${AYAR.fiyat.casus} altın)</h2><p class="ipucu">Seçtiğin krallığın toplam askerini, gıdasını ve ittifaklarını öğrenirsin. Sadece sen görürsün.</p>
+   <div class="satir">${aktifTakimlar().filter(x=>x.id!==t).map(x=>`<button onclick="casus(${x.id})" style="border-left:6px solid ${x.renk}">${x.ad}</button>`).join('')}</div>`);
+}
+function casus(h){
+  const T=takim(S.ui.takim),H=takim(h);if(T.altin<AYAR.fiyat.casus)return bildir('Yeterli altın yok');
+  islem(()=>{T.altin-=AYAR.fiyat.casus;gunluk('🕵 Bir casus yakalanmadan sızdı…')});
+  const itt=S.ittifak.filter(p=>p.includes(h)).map(p=>takim(p[0]===h?p[1]:p[0]).ad);
+  perde(`<h2 style="color:var(--altin)">🕵 Casus raporu: ${H.ad}</h2><div class="gizli-not" style="margin:10px 0">⚠ Sadece <b>${T.ad}</b> görsün!</div>
+   <div class="carpan" style="font-size:20px">Toplam asker: <b>${toplamAsker(h)}</b><br>Gıda: <b>${H.gida}</b><br>Bölge: <b>${topraklar(h).length}</b><br>İttifaklar: <b>${itt.join(', ')||'yok'}</b><br>En kalabalık bölgesi: <b>${(()=>{const o=topraklar(h).sort((a,b)=>S.b[b].asker-S.b[a].asker)[0];return o!=null?REG[o].ad+' ('+S.b[o].asker+')':'-'})()}</b></div>
+   <div class="satir" style="justify-content:center;margin-top:12px"><button class="ana" onclick="perdeKapat()">Kapat</button></div>`);
+}
+function sabotajPerde(){
+  const t=S.ui.takim;
+  perde(`<button class="kapat" onclick="perdeKapat()">✕</button><h2 style="color:var(--altin)">🔥 Ambar sabotajı (${AYAR.fiyat.sabotaj} altın)</h2><p class="ipucu">%55 ihtimalle hedefin 20 gıdası yanar. Kim yaptığı açıklanmaz.</p>
+   <div class="satir">${aktifTakimlar().filter(x=>x.id!==t).map(x=>`<button onclick="sabotaj(${x.id})" style="border-left:6px solid ${x.renk}">${x.ad}</button>`).join('')}</div>`);
+}
+function sabotaj(h){
+  const T=takim(S.ui.takim),H=takim(h);if(T.altin<AYAR.fiyat.sabotaj)return bildir('Yeterli altın yok');
+  const ok=Math.random()<.55;
+  islem(()=>{T.altin-=AYAR.fiyat.sabotaj;if(ok)H.gida=Math.max(0,H.gida-20);gunluk('🔥 '+H.ad+' ambarında '+(ok?'yangın! 20 gıda yandı':'sabotaj girişimi fark edildi'))});
+  perde(`<h2 style="color:var(--altin)">🔥 Sabotaj</h2><div class="odul" style="font-size:32px">${ok?H.ad+' ambarı yandı! −20 gıda':'Sabotaj başarısız oldu'}</div><div class="satir" style="justify-content:center;margin-top:12px"><button class="ana" onclick="perdeKapat()">Tamam</button></div>`);
+}
+function diplomasiPerde(){
+  const ts=aktifTakimlar();
+  perde(`<button class="kapat" onclick="perdeKapat()">✕</button><h2 style="color:var(--altin)">🤝 Diplomasi</h2>
+   <p class="ipucu">İttifak: iki krallık birbirine saldıramaz, haritada yeşil çizgiyle görünür. Bozmak serbesttir ama herkes görür.<br>Birleşme: ikinci krallık birinciye katılır; tüm toprak, asker, altın ve gıda birleşir (geri alınamaz, ancak Geri Al ile).</p>
+   <div class="satir" style="margin:10px 0"><select id="d1">${ts.map(t=>`<option value="${t.id}">${t.ad}</option>`).join('')}</select> ile <select id="d2">${ts.map((t,i)=>`<option value="${t.id}" ${i===1?'selected':''}>${t.ad}</option>`).join('')}</select></div>
+   <div class="satir"><button onclick="ittifak(+$('#d1').value,+$('#d2').value)">🤝 İttifak kur</button><button class="tehlike" onclick="ittifakBoz(+$('#d1').value,+$('#d2').value)">💔 İttifakı boz</button><button class="tehlike" onclick="birlestir(+$('#d1').value,+$('#d2').value)">👑 Birleştir (2. → 1.)</button></div>
+   <h3 style="margin-top:16px;font-size:14px">Mevcut ittifaklar</h3><div class="ipucu">${S.ittifak.map(([a,b])=>takim(a).ad+' 🤝 '+takim(b).ad).join('<br>')||'yok'}</div>
+   <h3 style="margin-top:16px;font-size:14px">Altın / gıda gönder (ticaret, haraç, rüşvet)</h3>
+   <div class="satir"><input id="dm" type="number" value="50" style="width:90px"><select id="dt"><option value="altin">altın</option><option value="gida">gıda</option></select><button onclick="gonder(+$('#d1').value,+$('#d2').value,+$('#dm').value,$('#dt').value)">1. → 2. gönder</button></div>`);
+}
+function ittifak(a,b){if(a===b||muttefik(a,b))return bildir('Geçersiz');islem(()=>{S.ittifak.push([a,b]);gunluk('🤝 '+takim(a).ad+' ve '+takim(b).ad+' ittifak kurdu')});ses('zafer');diplomasiPerde()}
+function ittifakBoz(a,b){if(!muttefik(a,b))return bildir('İttifak yok');islem(()=>{S.ittifak=S.ittifak.filter(([x,y])=>!((x===a&&y===b)||(x===b&&y===a)));gunluk('💔 '+takim(a).ad+' ile '+takim(b).ad+' ittifakı bozuldu!')});ses('yenilgi');diplomasiPerde()}
+function birlestir(a,b){if(a===b)return;const A=takim(a),B=takim(b);islem(()=>{topraklar(b).forEach(i=>S.b[i].sahip=a);A.altin+=B.altin;A.gida+=B.gida;B.altin=0;B.gida=0;B.elendi=true;S.baskent[b]=null;S.ittifak=S.ittifak.filter(p=>!p.includes(b));A.ad=A.ad+' & '+B.ad.split(' ')[0];gunluk('👑 '+B.ad+' krallığı '+A.ad+' ile birleşti')});ses('gong');perdeKapat()}
+function gonder(a,b,m,tur){const A=takim(a),B=takim(b);if(a===b||m<=0||A[tur]<m)return bildir('Yetersiz '+tur);islem(()=>{A[tur]-=m;B[tur]+=m;gunluk(A.ad+' → '+B.ad+': '+m+' '+tur)});ses('para');bildir('Gönderildi');diplomasiPerde()}
+
+/* ---------------- TUR AKIŞI ---------------- */
+function oyunBaslat(){
+  islem(()=>{
+    S.faz='oyun';S.tur=0;
+    bosBolgeler().forEach(i=>{const k=ARAZI[REG[i].arazi].k;S.b[i].notr=Math.round((60+Math.random()*90)/10)*10;S.b[i].kale=Math.random()<.2;});
+    aktifTakimlar().forEach(t=>{if(t.askerHak>0){const bk=S.baskent[t.id]??topraklar(t.id)[0];if(bk!=null)S.b[bk].asker+=t.askerHak;t.askerHak=0}});
+    gunluk('Bağımsız beylikler sınırlarını kapattı. Savaş başlıyor!');
+  });
+  yeniTur();
+}
+function gelirHesap(t){
+  const ts=topraklar(t.id);let altin=0,gida=0;
+  ts.forEach(i=>{const b=S.b[i];altin+=AYAR.gelir.bolge;gida+=AYAR.gelir.gida;if(b.pazar)altin+=AYAR.gelir.pazar;if(b.ciftlik)gida+=AYAR.gelir.ciftlik});
+  if(S.baskent[t.id]!=null)altin+=AYAR.gelir.baskent;
+  const setler=Object.keys(GRUP).filter(g=>REG.every((r,i)=>r.grup!==g||S.b[i].sahip===t.id));
+  setler.forEach(g=>altin+=GRUP_SAY[g]*15);
+  return {altin,gida,setler};
+}
+function yeniTur(){
+  if(S.tur>=AYAR.turSayisi) return oyunBitir();
+  let olay;
+  islem(()=>{
+    S.tur++;S.sira=0;S.saldiri={};S.tasima={};S.indirim=false;S.firtina=false;S.parali=false;
+    aktifTakimlar().forEach(t=>{const g=gelirHesap(t);t.altin+=g.altin;t.gida+=g.gida;topraklar(t.id).forEach(i=>{if(S.b[i].kisla)S.b[i].asker+=AYAR.gelir.kisla})});
+    olay=rastgele(OLAYLAR);const ek=olay.uygula();S.sonOlay={...olay,ek};
+    gunluk('— '+S.tur+'. TUR — Olay: '+olay.ad+(ek?' · '+ek:''));
+    S.ui.takim=aktifTakimlar()[0]?.id??null;S.ui.mod=null;S.ui.kaynak=null;
+  });
+  ses('gong');
+  perde(`<div style="text-align:center"><h2 style="font-size:40px;color:var(--altin)">${S.tur}. TUR</h2><p class="ipucu">Gelirler dağıtıldı: her bölge +${AYAR.gelir.bolge} altın, +${AYAR.gelir.gida} gıda · başkent +${AYAR.gelir.baskent} · tam bölge seti ekstra</p>
+   <div style="font-size:100px;animation:pop .6s">${olay.ikon}</div><h2 style="font-size:34px">${olay.ad}</h2><p style="font-size:22px">${olay.metin}</p>${S.sonOlay.ek?`<p style="font-size:20px;color:var(--altin)">${S.sonOlay.ek}</p>`:''}
+   <button class="ana" onclick="perdeKapat()" style="margin-top:12px;font-size:18px">Tura başla ▶</button></div>`);
+}
+function siradaki(){
+  const ts=aktifTakimlar();
+  islem(()=>{S.sira++;S.ui.mod=null;S.ui.kaynak=null;if(S.sira<ts.length)S.ui.takim=ts[S.sira].id});
+  if(S.sira>=ts.length) yeniTur();
+}
+function puan(t){
+  const ts=topraklar(t.id);let p=ts.length*10;if(S.baskent[t.id]!=null)p+=30;
+  ts.forEach(i=>{const b=S.b[i];p+=(b.kale?5:0)+(b.pazar?5:0)+(b.ciftlik?5:0)+(b.kisla?5:0)});
+  p+=Math.floor(t.altin/20)+Math.floor(toplamAsker(t.id)/10);
+  return p;
+}
+function oyunBitir(){
+  islem(()=>{S.faz='bitti';S.ui.mod=null;gunluk('Oyun bitti!')});
+  sonucGoster();
+}
+function sonucGoster(){
+  const sira=aktifTakimlar().map(t=>({t,p:puan(t)})).sort((a,b)=>b.p-a.p);
+  const [a,b,c]=sira;
+  ses('zafer');
+  perde(`<button class="kapat" onclick="perdeKapat()">✕</button><h2 style="text-align:center;font-size:38px;color:var(--altin)">👑 Anadolu'nun Yeni Hükümdarı</h2>
+   <div class="podyum">
+    ${b?`<div style="height:140px;background:${b.t.renk};animation-delay:.4s">${armaSVG(b.t.id,40)}<br>🥈 ${b.t.ad}<br>${b.p}</div>`:''}
+    ${a?`<div style="height:200px;background:${a.t.renk};animation-delay:.9s;font-size:20px">${armaSVG(a.t.id,56)}<br>👑 ${a.t.ad}<br>${a.p}</div>`:''}
+    ${c?`<div style="height:100px;background:${c.t.renk}">${armaSVG(c.t.id,32)}<br>🥉 ${c.t.ad}<br>${c.p}</div>`:''}
+   </div>
+   <table class="puan"><tr><th>Krallık</th><th>Bölge</th><th>Başkent</th><th>Asker</th><th>Altın</th><th>Puan</th></tr>
+   ${sira.map(({t,p})=>`<tr><td><span style="display:inline-block;width:10px;height:10px;background:${t.renk}"></span> ${t.ad}</td><td>${topraklar(t.id).length}</td><td>${S.baskent[t.id]!=null?'✔':'—'}</td><td>${toplamAsker(t.id)}</td><td>${t.altin}</td><td><b>${p}</b></td></tr>`).join('')}</table>
+   <p class="ipucu">Puan: bölge ×10 · başkent +30 · her bina +5 · her 20 altın +1 · her 10 asker +1</p>`);
+}
+
+/* ---------------- YAN PANEL ---------------- */
+const FAZ_AD={kurulum:'Hazırlık',baskent:'1 · Başkent Seçimi',toprak:'2 · Toprak Yarışması',asker:'3 · Asker Yarışması',kaynak:'4 · Kaynak Yarışması',oyun:'Savaş Çağı',bitti:'Oyun Bitti'};
+const FAZ_SIRA=['kurulum','baskent','toprak','asker','kaynak','oyun','bitti'];
+function modSec(m){S.ui.mod=S.ui.mod===m?null:m;S.ui.kaynak=null;ciz()}
+function takimSec(id){S.ui.takim=S.ui.takim===id&&S.faz!=='oyun'?null:id;S.ui.kaynak=null;if(S.faz==='baskent'&&S.ui.takim!=null&&S.baskent[id]==null)S.ui.mod='baskent';ciz()}
+function fazGec(f){
+  if(f==='oyun') return oyunBaslat();
+  islem(()=>{S.faz=f;S.ui.mod=null;S.ui.kaynak=null;if(f==='baskent'){S.ui.takim=sonrakiBaskentsiz();S.ui.mod='baskent'}gunluk('Aşama: '+FAZ_AD[f])});
+}
+function cizYan(){
+  const y=$('#yan'),t=S.ui.takim!=null?takim(S.ui.takim):null;
+  let h='';
+  if(S.faz==='kurulum'){
+    h+=`<div class="kutu"><h3>Hoş geldin, Oyun Yöneticisi</h3><p class="ipucu">60 kişi · 10–12 krallık · her krallıkta 5–6 kişi. Ekranı projeksiyona yansıt; bütün işlemleri buradan sen yaparsın. İnternet gerekmez, oyun her adımda kendini kaydeder.</p>
+     <div class="satir"><label>Krallık sayısı</label><select id="ts" onchange="kurulumYenile(+this.value)">${[4,5,6,7,8,9,10,11,12].map(n=>`<option ${n===S.takimlar.length?'selected':''}>${n}</option>`).join('')}</select></div></div>
+     <div class="kutu"><h3>Krallık adları</h3>${S.takimlar.map(x=>`<div class="satir" style="margin-bottom:4px"><span style="width:14px;height:14px;background:${x.renk};border:1px solid #000"></span><input value="${x.ad}" onchange="S.takimlar[${x.id}].ad=this.value;kaydet()" style="flex:1"></div>`).join('')}</div>
+     <div class="kutu"><h3>Ayarlar</h3><div class="ipucu">Boş bırakılacak bölge (bağımsız beylik): <input type="number" value="${AYAR.bosBirak}" style="width:60px" onchange="AYAR.bosBirak=+this.value;kaydet()"><br>Savaş turu sayısı: <input type="number" value="${AYAR.turSayisi}" style="width:60px" onchange="AYAR.turSayisi=+this.value;kaydet()"><br>Tur başı saldırı hakkı: <input type="number" value="${AYAR.turSaldiri}" style="width:60px" onchange="AYAR.turSaldiri=+this.value;kaydet()"><br>Soru süresi (sn): <input type="number" value="${AYAR.sure}" style="width:60px" onchange="AYAR.sure=+this.value;kaydet()"></div>
+     <button style="margin-top:8px" onclick="soruDuzen()">✎ Soruları düzenle</button></div>
+     <div class="kutu"><h3>Fiziksel hazırlık</h3><p class="ipucu">Oyunun bir kısmı salonda oynanır: her oyuncunun rol kartı var, ${S.hazine.length} hazine sandığı binaya saklanır, ittifaklar imzalı fermanla gelir, savaşlarda komutanlar düelloya çıkar, her tur turnuva yapılır.</p>
+     <button onclick="basilacaklar()">🖨 Basılacakları aç (rol kartı, sandık kodları, ferman, bayrak)</button></div>
+     <button onclick="simulasyon()" style="border-color:var(--altin)">🎬 Simülasyonu izle (oyun nasıl oynanır?)</button>
+     <button class="ana" onclick="fazGec('baskent')">Oyunu başlat ▶</button>`;
+  }
+  if(S.faz==='baskent'){
+    h+=`<div class="kutu"><h3>Başkent seçimi</h3><p class="ipucu">Sorgu yok: kim önce isterse o seçer. Krallığı listeden seç, haritada boş bir bölgeye tıkla. Başkentler birbirine komşu olamaz. Her başkent toprak sayılır.</p>
+     ${t?`<p>Seçen: <b style="color:${t.renk}">${t.ad}</b> ${S.baskent[t.id]!=null?'(zaten var)':''}</p>`:''}</div>`;
+    if(aktifTakimlar().every(x=>S.baskent[x.id]!=null)) h+=`<button class="ana" onclick="fazGec('toprak')">Toprak yarışmasına geç ▶</button>`;
+    else h+=`<p class="ipucu">${aktifTakimlar().filter(x=>S.baskent[x.id]==null).length} krallık daha seçecek.</p>`;
+  }
+  if(['toprak','asker','kaynak'].includes(S.faz)){
+    const kat=S.faz, liste=sorular(kat);
+    h+=`<div class="kutu"><h3>${KAT_AD[kat]}</h3><p class="ipucu">${odulMetni(kat)}</p><p class="ipucu">Soru ${Math.min(S.qi[kat]+1,liste.length)} / ${liste.length}</p>
+      <button class="ana" onclick="soruAc('${kat}')" ${S.qi[kat]>=liste.length?'disabled':''}>Sıradaki soruyu aç ▶</button></div>`;
+    if(kat==='toprak'){
+      const bos=bosBolgeler().length;
+      h+=`<div class="kutu"><h3>Toprak seçimi</h3><p class="ipucu">Boş bölge: ${bos} (son ${AYAR.bosBirak} tanesi bağımsız beylik olarak kalacak).<br>Takımı seç → “Toprak seç” → haritada kendi sınırına komşu boş bölgeye tıkla.</p>
+       ${t?`<p><b style="color:${t.renk}">${t.ad}</b>: ${t.toprakHak} toprak hakkı · ${t.altin} altın</p>
+       <div class="satir"><button class="${S.ui.mod==='toprak'?'aktif':''}" ${t.toprakHak<=0?'disabled':''} onclick="modSec('toprak')">🏳 Toprak seç (${t.toprakHak})</button>
+       <button class="${S.ui.mod==='satinal'?'aktif':''}" ${t.altin<AYAR.bolgeFiyat?'disabled':''} onclick="modSec('satinal')">🪙 ${AYAR.bolgeFiyat} altına bölge al</button></div>`:'<p class="ipucu">Önce aşağıdan bir krallık seç.</p>'}</div>
+       <button onclick="fazGec('asker')">Asker yarışmasına geç ▶</button>`;
+    }
+    if(kat==='asker'){
+      h+=`<div class="kutu"><h3>Asker yerleştirme</h3><p class="ipucu">Takımı seç → “Yerleştir” → kendi bölgene tıkla. Sayılar haritada <b>gizli</b> görünür (?). Takım kendi sayısını “👁 Gizli bak” ile görür.</p>
+       ${t?`<p><b style="color:${t.renk}">${t.ad}</b>: dağıtılacak ${t.askerHak} asker</p>
+       <div class="satir">${[5,10,25,'hepsi'].map(a=>`<button class="${S.ui.adet===a?'aktif':''}" onclick="S.ui.adet=${typeof a==='number'?a:"'hepsi'"};ciz()">${a==='hepsi'?'Hepsi':'+'+a}</button>`).join('')}</div>
+       <div class="satir" style="margin-top:6px"><button class="${S.ui.mod==='konuslandir'?'aktif':''}" ${t.askerHak<=0?'disabled':''} onclick="modSec('konuslandir')">🛡 Yerleştir</button></div>`:'<p class="ipucu">Önce bir krallık seç.</p>'}</div>
+       <button onclick="fazGec('kaynak')">Kaynak yarışmasına geç ▶</button>`;
+    }
+    h+=`<div class="kutu"><div class="satir"><button onclick="hazinePerde()">🗝 Hazine kodu gir</button><span class="ipucu">Kâşifler binadaki sandıkları her aşamada getirebilir.</span></div></div>`;
+    if(kat==='kaynak') h+=`<div class="kutu"><p class="ipucu">Dağıtılmamış asker kalırsa savaş başlarken başkente gider. Boş kalan bölgelere 60–150 arası gizli bağımsız asker yerleşir.</p></div><button class="ana" onclick="fazGec('oyun')">⚔ Savaş Çağını başlat ▶</button>`;
+  }
+  if(S.faz==='oyun'){
+    const ts=aktifTakimlar(), sirada=ts[S.sira];
+    h+=`<div class="kutu"><h3>${S.tur}. tur · ${S.sonOlay?S.sonOlay.ikon+' '+S.sonOlay.ad:''}</h3>
+     <p>Sıra: <b style="color:${sirada?.renk}">${sirada?.ad||'-'}</b> ${t&&sirada&&t.id!==sirada.id?`<span class="rozet">işlem yapan: ${t.ad}</span>`:''}</p>
+     ${t?`<p class="ipucu">🪙 ${t.altin} altın · 🌾 ${t.gida} gıda · saldırı ${(S.saldiri[t.id]||0)}/${AYAR.turSaldiri} · taşıma ${S.tasima[t.id]?'1/1':'0/1'}</p>`:''}
+     <button class="ana" onclick="siradaki()" style="width:100%">Sıradaki krallık ▶</button></div>`;
+    if(t){
+      const M=(m,et)=>`<button class="${S.ui.mod===m?'aktif':''}" onclick="modSec('${m}')">${et}</button>`;
+      h+=`<div class="kutu"><h3>Hamleler</h3><div class="dukkan">
+        ${M('saldir','⚔ Saldır<b>kaynak → komşu hedef</b>')}
+        ${M('kesif','🔍 Keşif<b>'+AYAR.kesif.asker+' asker + '+AYAR.kesif.altin+' altın</b>')}
+        ${M('tasi','🚶 Asker taşı<b>tur başına 1</b>')}
+        ${M('sandik','🗝 Sandık aç<b>'+AYAR.sandik+' altın · kendi toprağın</b>')}
+        </div>${S.ui.mod?`<p class="ipucu" style="margin-top:8px">${modIpucu()}</p>`:''}</div>
+       <div class="kutu"><h3>Dükkân</h3><div class="dukkan">
+        ${M('askeral','🛡 Asker topla<b>10 asker = '+askerFiyat()+' altın</b>')}
+        ${M('insa','🏗 Bina kur<b>kale 100 · pazar 80 · çiftlik 60 · kışla 120</b>')}
+        ${S.baskent[t.id]==null&&topraklar(t.id).length?`<button onclick="yeniBaskent()">👑 Yeni başkent<b>${AYAR.fiyat.baskent} altın</b></button>`:''}
+       </div></div>
+       <div class="kutu"><h3>Entrika ve diplomasi</h3><div class="dukkan">
+        <button onclick="casusPerde()">🕵 Casus<b>${AYAR.fiyat.casus} altın</b></button>
+        <button onclick="sabotajPerde()">🔥 Ambar sabotajı<b>${AYAR.fiyat.sabotaj} altın</b></button>
+        ${M('isyan','✊ İsyan kışkırt<b>'+AYAR.fiyat.isyan+' altın · %60</b>')}
+        <button onclick="diplomasiPerde()">🤝 İttifak / Birleşme<b>ticaret, haraç</b></button>
+       </div></div>`;
+    }
+    h+=`<div class="kutu"><h3>Fiziksel bölüm</h3><div class="dukkan">
+       <button onclick="hazinePerde()">🗝 Hazine kodu gir<b>kâşifin bulduğu kart</b></button>
+       <button onclick="turnuvaPerde()">🏆 Turnuva<b>mini oyun · 100 altın</b></button></div></div>`;
+    if(false){
+    }
+    h+=`<button onclick="if(confirmBitir())oyunBitir()" class="tehlike">Oyunu şimdi bitir</button>`;
+  }
+  if(S.faz==='bitti') h+=`<div class="kutu"><h3>Oyun bitti</h3><button class="ana" onclick="sonucGoster()">🏆 Sonuçları göster</button></div>`;
+
+  // takımlar
+  h+=`<div class="kutu"><h3>Krallıklar</h3>${S.takimlar.map(x=>{const g=S.faz==='oyun'?gelirHesap(x):null;return `<div class="takim ${S.ui.takim===x.id?'secili':''} ${x.elendi?'elendi':''}" onclick="takimSec(${x.id})">
+     <span>${armaSVG(x.id,14)}</span><span class="ad">${S.baskent[x.id]!=null?'👑 ':''}${x.ad}${g&&g.setler.length?`<span class="rozet">${g.setler.map(s=>GRUP[s]).join(', ')}</span>`:''}</span>
+     <span class="say">🏳${topraklar(x.id).length} · 🪙${x.altin} · 🌾${x.gida}${x.toprakHak?' · +'+x.toprakHak+'🏳':''}${x.askerHak?' · +'+x.askerHak+'🛡':''}</span></div>`}).join('')}</div>`;
+  h+=`<div class="kutu"><div class="satir"><button id="goz" title="Basılı tut: seçili krallığın asker sayıları görünür">👁 Gizli bak (basılı tut)</button><button onclick="geriAl()">↶ Geri al</button><button onclick="sesAcik=!sesAcik;ciz()">${sesAcik?'🔊':'🔇'}</button></div>
+     <div class="satir" style="margin-top:6px"><button onclick="S.ui.hepsi=!S.ui.hepsi;ciz()" class="${S.ui.hepsi?'aktif':''}">Tüm sayıları aç</button><button onclick="yedekAl()">💾 Yedek</button><button onclick="basilacaklar()">🖨</button><button onclick="simulasyon()" title="Simülasyon">🎬</button><button onclick="$('#yedekDosya').click()">📂 Yükle</button><button class="tehlike" onclick="sifirla()">Sıfırla</button></div>
+     <input type="file" id="yedekDosya" accept=".json" style="display:none" onchange="yedekYukle(this)"></div>`;
+  h+=`<div class="kutu"><h3>Kroniği</h3><div id="gunluk">${S.log.map(l=>`<div>${l}</div>`).join('')}</div></div>`;
+  h+=`<div class="kutu ipucu" style="font-size:11px">Harita: Uwe Dedering / NordNordWest, Wikimedia Commons (CC BY-SA 3.0) · Görseller: Kenney.nl (CC0) · Armalar: game-icons.net (CC BY 3.0)</div>`;
+  h+=`<div class="kutu ipucu"><b>Arazi:</b> Ova 1:1 · Orman 5:4 · Tepelik 7:5 · Dağlık 5:3 · Kale ×1,5 · Boğaz geçişi ×0,8<br><b>Bölge seti:</b> bir coğrafi bölgenin tamamına sahip olan, her tur bölge sayısı ×15 altın ekstra alır.</div>`;
+  y.innerHTML=h;
+  const goz=$('#goz');
+  const ac=e=>{e.preventDefault();if(S.ui.takim==null)return bildir('Önce bir krallık seç');S.ui.goster=true;cizHarita()},kp=()=>{if(S.ui.goster){S.ui.goster=false;cizHarita()}};
+  goz.addEventListener('mousedown',ac);goz.addEventListener('touchstart',ac);['mouseup','mouseleave','touchend'].forEach(ev=>goz.addEventListener(ev,kp));
+}
+function confirmBitir(){return window.confirm?confirm('Oyun bitirilsin ve sonuçlar açıklansın mı?'):true}
+function modIpucu(){const m=S.ui.mod;return {saldir:S.ui.kaynak==null?'Saldıracağın kendi bölgeni seç (en az 2 asker).':'Şimdi sarı çizgili komşu hedefe tıkla. Kaynağa tekrar tıklarsan iptal.',tasi:S.ui.kaynak==null?'Askerleri çıkaracağın bölgeyi seç.':'Komşu kendi bölgene tıkla.',kesif:'Sınırındaki bir yabancı bölgeye tıkla.',sandik:'Henüz açılmamış kendi bölgene tıkla.',askeral:'Askerlerin toplanacağı kendi bölgene tıkla.',insa:'Bina kurulacak kendi bölgene tıkla.',isyan:'Kışkırtılacak düşman bölgesine tıkla (başkent olamaz).'}[m]||''}
+function yeniBaskent(){const T=takim(S.ui.takim);if(T.altin<AYAR.fiyat.baskent)return bildir('Yeterli altın yok');const i=topraklar(T.id).sort((a,b)=>S.b[b].asker-S.b[a].asker)[0];islem(()=>{T.altin-=AYAR.fiyat.baskent;S.baskent[T.id]=i;yeniler.add('s'+i);gunluk('👑 '+T.ad+' yeni başkentini '+REG[i].ad+' bölgesinde kurdu')});ses('gong')}
+function kurulumYenile(n){const adlar=S.takimlar.map(t=>t.ad);S=yeniDurum(n,adlar.concat(AD_ONERI.slice(adlar.length)));kaydet();ciz()}
+function soruDuzen(){
+  perde(`<button class="kapat" onclick="perdeKapat()">✕</button><h2 style="color:var(--altin)">✎ Sorular</h2><p class="ipucu">Her satır bir soru: <code>Soru metni | Cevap</code>. Yurda özel soruları buraya ekle.</p>
+   ${['toprak','asker','kaynak'].map(k=>`<h3 style="margin:12px 0 6px;font-size:14px">${KAT_AD[k]}</h3><textarea id="sq-${k}" rows="8" style="width:100%">${S.sorular[k]}</textarea>`).join('')}
+   <div class="satir" style="justify-content:flex-end;margin-top:10px"><button class="ana" onclick="['toprak','asker','kaynak'].forEach(k=>S.sorular[k]=$('#sq-'+k).value);kaydet();perdeKapat();ciz();bildir('Sorular kaydedildi')">Kaydet</button></div>`);
+}
+const ROLLER=[
+  {ad:'Hükümdar',ikon:'👑',kisi:'1 kişi',is:['Krallığın son sözü sende: saldırı, ittifak, birleşme kararlarını verirsin.','Sıra krallığına gelince Oyun Yöneticisi masasına gelip hamleleri sen söylersin.','İttifak fermanını sen imzalarsın; ferman ancak iki hükümdar birlikte gelirse geçerlidir.']},
+  {ad:'Vezir · Hazinedar',ikon:'💰',kisi:'1 kişi',is:['Altın ve gıdanın hesabını tutarsın (ekranda görünür, sen planlarsın).','Dükkândan ne alınacağını (asker, kale, pazar, çiftlik, kışla) hesaplar, hükümdara önerirsin.','Başka krallıkla altın/gıda ticaretini ve haraç pazarlığını yaparsın.']},
+  {ad:'Komutan',ikon:'⚔️',kisi:'1 kişi',is:['Askerlerin hangi bölgede duracağını planlarsın.','Savaşlarda fiziksel düelloya sen çıkarsın: kazanırsan ordunun gücü ×1,25 olur.','Krallar turnuvasında krallığını temsil edebilirsin.']},
+  {ad:'Elçi',ikon:'🕊️',kisi:'1–2 kişi',is:['Diğer krallıkların odasına/masasına gidip yüz yüze pazarlık yaparsın.','İttifak, saldırmazlık, ortak saldırı, birleşme tekliflerini götürür getirirsin.','Söz bağlayıcı değildir; sadece imzalı ve tescilli ferman bağlayıcıdır.']},
+  {ad:'Casus',ikon:'🕵️',kisi:'1 kişi',is:['Koridorda kulak misafiri ol, kim kiminle anlaşıyor öğren.','Sahte mektup yazabilirsin (mühürsüz mektuba güvenilmez!).','Dükkândaki casus, sabotaj ve isyan hamlelerini planlayıp hükümdara önerirsin.']},
+  {ad:'Kâşif',ikon:'🧭',kisi:'1–2 kişi',is:['Binaya saklanmış hazine sandığı kartlarını ararsın.','Bulduğun kartı hemen Oyun Yöneticisi masasına getir: koddaki ödül krallığına yazılır.','Her kart bir kez kullanılır; ilk getiren alır. Kartı başkasına satmak serbest!']},
+];
+function basilacaklar(){
+  const w=window.open('','_blank');if(!w) return bildir('Açılır pencere engellendi, izin ver');
+  const ts=S.takimlar;
+  const kart=(t,icerik,ek='')=>`<div class="kart" style="border-color:${t.renk};${ek}">${icerik}</div>`;
+  const rolKart=(t,r)=>kart(t,`<div class="kb" style="background:${t.renk}">${armaSVG(t.id,30)}<span>${t.ad}</span></div><h2>${r.ikon} ${r.ad}</h2><div class="kisi">${r.kisi}</div><ul>${r.is.map(x=>`<li>${x}</li>`).join('')}</ul>`);
+  const sayfa=html=>`<section class="sayfa">${html}</section>`;
+  let h='';
+  h+=sayfa(`<h1>⚜ Anadolu Tahtı · Kurallar (Krallık kopyası)</h1>
+   <ol class="kural">
+   <li><b>Başkent:</b> İsteyen krallık önce seçer. Başkent düşerse altınının yarısı yağmalanır.</li>
+   <li><b>Toprak yarışması:</b> Doğru 1 bölge, en hızlı 2 bölge, yanlış 15 altın. Bölge 50 altına da alınır. Yeni bölge kendi sınırına komşu olmalı.</li>
+   <li><b>Asker yarışması:</b> Doğru 40, en hızlı 50, yanlış 30 asker. Askerleri kendi bölgelerine dağıtırsınız. Sayılar gizlidir.</li>
+   <li><b>Kaynak yarışması:</b> Altın ve gıda. Boş kalan bölgeler bağımsız beylik olur (60–150 gizli asker).</li>
+   <li><b>Savaş turları:</b> Sıra krallığınıza gelince hükümdar masaya gelir: saldırı (tur başına 2), keşif, asker taşıma, sandık, dükkân, entrika.</li>
+   <li><b>Arazi:</b> Ova 1:1 · Orman 5 saldıran = 4 savunan · Tepelik 7 = 5 · Dağlık 5 = 3. Kale savunmayı ×1,5 yapar. Boğaz geçişinde saldıran ×0,8.</li>
+   <li><b>Erzak:</b> Her 10 asker sefere 1 gıda yer. Gıdasız ordu yürümez.</li>
+   <li><b>Keşif:</b> 10 asker + 50 altın. Kesin sayı değil, aralık öğrenirsiniz. Risk sizin!</li>
+   <li><b>Düello:</b> Saldırıda komutanlar fiziksel düelloya çıkabilir. Kazanan taraf ×1,25.</li>
+   <li><b>Hazine sandıkları:</b> Binada ${S.hazine.length} sandık kartı saklı. Kâşif bulup masaya getirir; ilk getiren alır.</li>
+   <li><b>Diplomasi:</b> Söz bağlamaz. Sadece iki hükümdarın imzaladığı ve masada tescil edilen ferman bağlar. İttifaklar birbirine saldıramaz. İki krallık birleşebilir.</li>
+   <li><b>Entrika:</b> Sahte mektup serbest. Casus, sabotaj ve isyan gizlidir.</li>
+   <li><b>Yasaklar:</b> Koşmak, odalara izinsiz girmek, başkasının kartını zorla almak, gerçek kırgınlık. Oyunda yalan serbest, oyun dışında yok.</li>
+   <li><b>Kazanan:</b> Bölge ×10 · başkent +30 · bina +5 · her 20 altın +1 · her 10 asker +1.</li></ol>`);
+  ts.forEach(t=>{h+=sayfa(`<div class="bayrak" style="background:${t.renk}">${armaSVG(t.id,330)}<div class="bad">${t.ad}</div><div class="balt">Krallık Sancağı · Kapınıza asın</div></div>`)});
+  ts.forEach(t=>{h+=sayfa(`<div class="grid">${ROLLER.map(r=>rolKart(t,r)).join('')}</div>`)});
+  const hk=S.hazine.map(x=>`<div class="kart sandik"><div style="font-size:40px">🗝</div><h2>Kayıp Hazine</h2><div class="kod">${x.kod}</div><p>Bu kartı bulan Kâşif hemen <b>Oyun Yöneticisi</b> masasına getirsin. İlk getiren alır. Satmak serbest.</p></div>`);
+  for(let i=0;i<hk.length;i+=6) h+=sayfa(`<div class="grid">${hk.slice(i,i+6).join('')}</div>`);
+  const ferman=`<div class="kart ferman"><h2>📜 Ferman</h2><p>Biz, aşağıda mühürleri bulunan krallıklar, işbu fermanla</p><p>☐ İttifak &nbsp; ☐ Saldırmazlık &nbsp; ☐ Birleşme &nbsp; ☐ Ticaret: ____________</p><p>Şartlar: ____________________________________<br>____________________________________________</p><div class="imza"><div>1. Krallık: __________<br>Hükümdar imzası</div><div>2. Krallık: __________<br>Hükümdar imzası</div></div><div class="kucuk">Masada tescil edilmeyen ferman geçersizdir.</div></div>`;
+  for(let i=0;i<2;i++) h+=sayfa(`<div class="grid g4">${ferman.repeat(4)}</div>`);
+  const mektup=`<div class="kart mektup"><h2>✉ Mektup</h2><p>Kimden: ______________ &nbsp; Kime: ______________</p><div class="cizgi"></div><div class="cizgi"></div><div class="cizgi"></div><div class="cizgi"></div><div class="cizgi"></div><div class="kucuk">Mühürsüz mektup sahte olabilir!</div></div>`;
+  for(let i=0;i<3;i++) h+=sayfa(`<div class="grid g4">${mektup.repeat(4)}</div>`);
+  h+=sayfa(`<h1>Moderatör için: Turnuva ve düello listesi</h1><h2>Turnuva (her tur 1 tane)</h2><ul>${TURNUVA.map(t=>`<li><b>${t.ad}:</b> ${t.acik}</li>`).join('')}</ul><h2>Hazine kodları (GİZLİ — sadece moderatör)</h2><table border="1" cellpadding="4" style="border-collapse:collapse">${S.hazine.map(x=>`<tr><td><b>${x.kod}</b></td><td>${HAZINE_ODUL[x.odul].ad}</td></tr>`).join('')}</table><h2>Komutan düelloları</h2><ul>${DUELLO.map(d=>`<li>${d}</li>`).join('')}</ul><h2>Malzeme</h2><ul><li>Projeksiyon + bu bilgisayar</li><li>Her krallığa A4 yazı tahtası + kalem (yarışma)</li><li>~60 plastik bardak, 15 küçük nesne, kâğıt (turnuva)</li><li>Hazine kartları (yukarıda) — oyundan önce binaya saklanır</li><li>Rol kartları için boyun kordonu</li></ul>`);
+  w.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Anadolu Tahtı · Basılacaklar</title><style>
+   body{font-family:Georgia,serif;margin:0;color:#1a1206;background:#ddd}
+   .sayfa{width:210mm;min-height:297mm;padding:12mm;margin:8mm auto;background:#fffaf0;box-sizing:border-box;page-break-after:always}
+   h1{font-size:24px;border-bottom:3px double #8a6d2b;padding-bottom:6px}
+   .kural li{margin:7px 0;font-size:15px;line-height:1.4}
+   .grid{display:grid;grid-template-columns:1fr 1fr;gap:6mm}.g4{grid-template-columns:1fr 1fr}
+   .kart{border:3px solid;padding:5mm;min-height:85mm;box-sizing:border-box;position:relative;background:#fff}
+   .kb{display:flex;align-items:center;gap:6px;color:#fff;font-weight:bold;margin:-5mm -5mm 4mm;padding:3mm 5mm;text-shadow:0 1px 2px #000}
+   .kart h2{margin:2mm 0;font-size:20px}.kisi{color:#7a5c22;font-style:italic;margin-bottom:2mm}.kart li{margin:2mm 0;font-size:13px}
+   .sandik{text-align:center;border:3px dashed #8a6d2b}.kod{font:bold 46px monospace;letter-spacing:10px;margin:4mm 0;color:#7a1f12}
+   .kucuk{font-size:10px;color:#777;position:absolute;bottom:3mm;left:5mm;right:5mm}
+   .ferman p,.mektup p{font-size:13px}.imza{display:flex;justify-content:space-between;margin-top:10mm;font-size:12px;text-align:center}
+   .cizgi{border-bottom:1px solid #aaa;height:9mm}
+   .bayrak{height:270mm;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-shadow:0 3px 6px #000}
+   .bad{font-size:60px;font-weight:bold;margin-top:10mm;text-align:center}.balt{font-size:18px;margin-top:4mm}
+   @media print{body{background:#fff}.sayfa{margin:0}}
+   @page{size:A4;margin:0}
+  </style></head><body>${h}<script>setTimeout(()=>print(),600)<\/script></body></html>`);
+  w.document.close();
+}
+function yedekAl(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({S,AYAR})],{type:'application/json'}));a.download='anadolu-tahti-yedek-'+new Date().toISOString().slice(0,16).replace(':','-')+'.json';a.click()}
+function yedekYukle(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{const v=JSON.parse(t);GECMIS.push(JSON.stringify(S));S=v.S;AYAR={...AYAR_VARSAYILAN,...v.AYAR};kaydet();ciz();bildir('Yedek yüklendi')})}
+function sifirla(){if(!confirm('Tüm oyun silinsin ve baştan başlansın mı?'))return;GECMIS.push(JSON.stringify(S));S=yeniDurum(AYAR.takimSayisi);kaydet();ciz()}
+
+function cizUst(){
+  $('#faz-ad').textContent=FAZ_AD[S.faz];
+  $('#tur-ad').textContent=S.faz==='oyun'?`Tur ${S.tur}/${AYAR.turSayisi}`:'';
+  const t=S.ui.takim!=null?takim(S.ui.takim):null;
+  $('#sira').innerHTML=t?`${armaSVG(t.id,22)}${t.ad}${S.ui.mod?` · <span style="color:var(--altin)">${{baskent:'başkent seçiyor',toprak:'toprak seçiyor',satinal:'bölge satın alıyor',konuslandir:'asker yerleştiriyor',saldir:'saldırı',tasi:'asker taşıyor',kesif:'keşif',sandik:'sandık',insa:'inşaat',askeral:'asker topluyor',isyan:'isyan'}[S.ui.mod]}</span>`:''}`:'';
+}
+function ciz(){cizUst();cizHarita();cizYan()}
+
+// hedef tıklamasını yakala
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){S.ui.mod=null;S.ui.kaynak=null;perdeKapat();ciz()}if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();geriAl()}});
+
+AYAR={...AYAR_VARSAYILAN};
+if(!yukle()) S=yeniDurum(AYAR.takimSayisi);
+haritaKur();
+// tıklama yönlendirme: kaynak seçiliyse hedef tıklaması
+const eskiTik=bolgeTik;
+bolgeTik=function(i){if(S.ui.kaynak!=null&&(S.ui.mod==='saldir'||S.ui.mod==='tasi')){if(hedefTik(i))return;return bildir('Sarı çizgili komşu bölgelerden birini seç')}return eskiTik(i)};
+ciz();
+</script>
+</body>
+</html>

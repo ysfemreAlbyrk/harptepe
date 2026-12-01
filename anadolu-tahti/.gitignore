@@ -1,0 +1,8 @@
+node_modules/
+canli/oyun-kayit.json
+canli/.adres*
+3d-kaynak/katalog/
+3d-kaynak/sprite/
+3d-kaynak/*.json
+3d-kaynak/*.stl
+3d-kaynak/*.pdf

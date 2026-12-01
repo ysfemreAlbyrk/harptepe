@@ -1,0 +1,66 @@
+import puppeteer from 'puppeteer-core';
+const out = process.env.OUT;
+const b = await puppeteer.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless:'new', args:['--no-sandbox']});
+const p = await b.newPage(); await p.setViewport({width:1600,height:900});
+const hatalar=[]; p.on('pageerror',e=>hatalar.push(e.message)); p.on('console',m=>{if(m.type()==='error')hatalar.push(m.text())});
+await p.goto('file:///Users/ridvan/code/canli-krallik/Anadolu-Tahti.html',{waitUntil:'domcontentloaded'});
+await p.evaluate(()=>{localStorage.clear()}); await p.reload({waitUntil:'domcontentloaded'}); await new Promise(r=>setTimeout(r,800));
+await p.screenshot({path:out+'/1-kurulum.png'});
+const run = async (f, ms=300) => { await p.evaluate(f); await new Promise(r=>setTimeout(r,ms)); };
+await run(()=>{window.confirm=()=>true; fazGec('baskent');});
+const caps=['İstanbul','Ankara','İzmir','Antalya','Trabzon','Erzurum','Diyarbakır','Konya','Samsun','Van'];
+for(const c of caps) await run(`bolgeTik(REG.findIndex(r=>r.ad==='${c}'))`,150);
+await new Promise(r=>setTimeout(r,800));
+await p.screenshot({path:out+'/2-baskent.png'});
+await run(()=>fazGec('toprak'));
+await run(()=>soruAc('toprak'),400);
+await p.screenshot({path:out+'/3-soru.png'});
+await run(()=>{cevapGoster();aktifTakimlar().forEach((t,i)=>isaretle(t.id,i===0?'h':i%3===0?'y':'d'))},300);
+await p.screenshot({path:out+'/4-isaret.png'});
+await run(()=>odulDagit());
+// toprak dağıt: her takım haklarını kullansın, 3 tur
+for(let k=0;k<3;k++){
+ await run(()=>{ if(k=0){} },10);
+ await run(()=>{aktifTakimlar().forEach(t=>{t.toprakHak+=1})});
+ await run(()=>{for(const t of aktifTakimlar()){S.ui.takim=t.id;S.ui.mod='toprak';while(takim(t.id).toprakHak>0){const c=secilebilir();if(!c.length||bosBolgeler().length<=AYAR.bosBirak)break;bolgeTik(c[0]); if(S.ui.mod!=='toprak'&&takim(t.id).toprakHak>0)S.ui.mod='toprak';}}},200);
+}
+await run(()=>fazGec('asker'));
+await run(()=>{aktifTakimlar().forEach(t=>t.askerHak=120);for(const t of aktifTakimlar()){S.ui.takim=t.id;S.ui.adet=10;for(const i of topraklar(t.id)){S.ui.mod='konuslandir';S.ui.adet=Math.floor(120/topraklar(t.id).length);bolgeTik(i)}}});
+await run(()=>fazGec('kaynak'));
+await run(()=>{aktifTakimlar().forEach(t=>{t.altin+=300;t.gida+=40})});
+await run(()=>fazGec('oyun'),600);
+await p.screenshot({path:out+'/5-olay.png'});
+await run(()=>perdeKapat());
+// birkaç bina, ittifak
+await run(()=>{const t=S.ui.takim;S.ui.mod='insa';const i=topraklar(t)[1];insa(i,'kale');insa(topraklar(t)[0],'pazar');ittifak(1,2);perdeKapat()});
+// saldırı
+await run(()=>{const t=S.ui.takim;S.ui.mod='saldir';const own=topraklar(t).sort((a,b)=>S.b[b].asker-S.b[a].asker);for(const k of own){S.ui.kaynak=k;const h=hedefAday(k);if(h.length){window.__s=[k,h[0]];break}}okCiz(...window.__s);saldiriPerde(...window.__s)},400);
+await p.screenshot({path:out+'/6-sefer.png'});
+await run(()=>saldirHazirla(...window.__s, S.b[window.__s[0]].asker-1,'0'),500);
+await p.screenshot({path:out+'/6b-duello.png'});
+await run(()=>saldir(...window.__s, S.b[window.__s[0]].asker-1,'a'),1000);
+await p.screenshot({path:out+'/7-savas.png'});
+await new Promise(r=>setTimeout(r,2200));
+await p.screenshot({path:out+'/8-sonuc.png'});
+await run(()=>{perdeKapat();S.ui.mod='kesif';const c=secilebilir();kesifYap(c[0])},1600);
+await p.screenshot({path:out+'/9-kesif.png'});
+await run(()=>{perdeKapat();S.ui.mod='sandik';sandikAc(secilebilir()[0])},1800);
+await p.screenshot({path:out+'/10-sandik.png'});
+await run(()=>{perdeKapat();hazinePerde();$('#hkod').value=S.hazine[10].kod;hazineAc()},1800);
+await p.screenshot({path:out+'/10b-hazine.png'});
+await run(()=>{perdeKapat();turnuvaPerde()},300);
+await p.screenshot({path:out+'/10c-turnuva.png'});
+await run(()=>{turnuvaOdul(2,3)},300);
+const yeniSayfa=new Promise(r=>b.once('targetcreated',t=>r(t.page())));
+await run(()=>{perdeKapat();window.print=()=>{};basilacaklar()},300);
+const bp=await yeniSayfa; await bp.setViewport({width:900,height:1200}); await new Promise(r=>setTimeout(r,800));
+await bp.screenshot({path:out+'/13-basilacak.png',fullPage:false});
+await bp.evaluate(()=>window.scrollTo(0,document.querySelectorAll('.sayfa')[12].offsetTop)); await bp.screenshot({path:out+'/14-rol.png'});
+await bp.evaluate(()=>window.scrollTo(0,document.querySelectorAll('.sayfa')[1].offsetTop)); await bp.screenshot({path:out+'/15-bayrak.png'});
+await bp.evaluate(()=>window.scrollTo(0,document.querySelectorAll('.sayfa')[22].offsetTop)); await bp.screenshot({path:out+'/16-sandik.png'});
+await run(()=>{S.ui.mod=null;S.ui.hepsi=true;ciz()},400);
+await p.screenshot({path:out+'/11-harita.png'});
+await run(()=>{S.ui.hepsi=false;oyunBitir()},2000);
+await p.screenshot({path:out+'/12-final.png'});
+console.log('HATALAR:', hatalar.length? hatalar : 'yok');
+await b.close();
