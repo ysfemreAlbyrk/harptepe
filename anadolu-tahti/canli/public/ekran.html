@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="ortak.css"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9A%9C%3C/text%3E%3C/svg%3E">
 <style>
 body{height:100vh;overflow:hidden}
-#ekran{display:grid;grid-template-columns:1fr 330px;grid-template-rows:64px 1fr 44px;height:100vh}
+#ekran{display:grid;grid-template-columns:1fr 360px;grid-template-rows:64px 1fr 44px;height:100vh}
 #ust{grid-column:1/3;display:flex;align-items:center;gap:20px;padding:0 20px;background:linear-gradient(#20263a,#171b28);border-bottom:2px solid #3a3020}
 #ust h1{font-size:26px;color:var(--altin)}
 #faz{font:800 18px Cinzel,serif;padding:6px 14px;border:1px solid #5a4a2a;background:#2a2316;color:#f3d48a}
@@ -14,6 +14,14 @@ body{height:100vh;overflow:hidden}
 @keyframes nabiz2{50%{opacity:.5}}
 #harita-kutu{position:relative;overflow:hidden}
 #yan{background:var(--panel);border-left:2px solid #3a3020;padding:12px;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+#savaslar{display:none;flex-direction:column;gap:10px;max-height:60%;overflow:auto;padding-right:2px;flex:0 0 auto}
+#savaslar.acik{display:flex}
+.sv{background:linear-gradient(180deg,#242b3f,#171c2a);border:1px solid #57452a;border-radius:12px;padding:7px;box-shadow:0 8px 24px #0007;flex:0 0 auto}
+.sv-ust{display:flex;align-items:center;gap:7px;font-size:13px;color:#f4e3af}.sv-ust b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sv-sure{font:800 15px Cinzel;color:var(--altin)}
+.sv-alt{font-size:11.5px;color:var(--soluk);margin:2px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv-bar{height:6px;background:#3a4356;border-radius:99px;overflow:hidden;margin-bottom:5px}.sv-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--kirmizi),var(--altin));border-radius:99px}
+.sv-cam{height:96px;border-radius:10px;overflow:hidden;border:1px solid #34415c;background:#93bdd9;box-shadow:inset 0 0 0 1px #0004}
+.sv-cam svg{width:100%;height:100%;display:block}.sv-cam .etiket,.sv-cam .deniz-ad{display:none}
 .tk{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;padding:5px 6px;font-size:15px;border-bottom:1px solid #26304a}
 .tk .ad{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tk .s{font-size:12px;color:var(--soluk);white-space:nowrap}
@@ -54,7 +62,7 @@ body{height:100vh;overflow:hidden}
     <div id="soru"></div><div id="perde"><div class="k" id="perde-k"></div></div>
     <div id="lobi"><img src="qr.svg" alt="QR"><div><h2>Krallığına katıl!</h2><p>1. Karekodu okut</p><p>2. Takım şifreni yaz</p><p>3. Rolünü seç</p><p id="lobi-adres" style="color:var(--altin);font-weight:800"></p><div id="lobi-takim" style="margin-top:16px;font-size:18px"></div></div></div>
   </main>
-  <aside id="yan"><h3 style="color:var(--altin)">Krallıklar</h3><div id="takimlar"></div><h3 style="color:var(--altin)">Kronik</h3><div id="haber"></div></aside>
+  <aside id="yan"><div id="savaslar"></div><h3 style="color:var(--altin)">Krallıklar</h3><div id="takimlar"></div><h3 style="color:var(--altin)">Kronik</h3><div id="haber"></div></aside>
   <div id="kayan"><span id="kayan-y">Anadolu Tahtı</span></div>
 </div>
 <div class="bildirimler" id="bildirim"></div>
@@ -63,6 +71,17 @@ body{height:100vh;overflow:hidden}
 const FAZ_AD={lobi:'Lobi · Katılım',baskent:'Başkent Seçimi',toprak:'Toprak Yarışması',asker:'Asker Yarışması',kaynak:'Kaynak Yarışması',baris:'🕊 Barış Çağı',savas:'⚔ Savaş Çağı',taht:'👑 Taht Kavgası',bitti:'Oyun Bitti'};
 const h=new Harita(document.getElementById('harita'),{mod:'ekran'});
 let D=null,ws,AC,zamanFark=0;
+const miniler=new Map();
+const tkAd=i=>i!=null&&D?.takimlar[i]?D.takimlar[i].ad:'Bağımsız beylik';
+function orduXY(o,z){const A=h.REG[o.a],B=h.REG[o.b??o.hedef];if(!A||!B)return null;let p=o.p;if(o.hopBas&&!o.bekliyor)p=Math.max(0,Math.min(1,(z-o.hopBas)/(o.hopBit-o.hopBas)));if(!isFinite(p))p=o.p||0;const x=A.x+(B.x-A.x)*p,y=A.y+(B.y-A.y)*p;return isFinite(x)&&isFinite(y)?{x,y}:null}
+function operasyonlar(){const savHedef=new Set(D.savaslar.map(v=>v.bolge));const cepheler=D.savaslar.map(v=>({id:'s'+v.id,tur:'cephe',v,hedef:v.bolge}));const yuruyen=D.ordular.filter(o=>['saldiri','yardim'].includes(o.tip)&&!savHedef.has(o.hedef)).map(o=>({id:'o'+o.id,tur:o.tip,ordu:o,hedef:o.hedef}));return [...cepheler,...yuruyen].slice(0,4)}
+function kartOlustur(op){const e=document.createElement('section');e.className='sv';e.innerHTML='<div class="sv-ust"><span class="sv-ikon"></span><b class="sv-baslik"></b><span class="sv-sure"></span></div><div class="sv-alt"></div><div class="sv-bar"><i></i></div><div class="sv-cam"><svg class="harita" preserveAspectRatio="xMidYMid slice"></svg></div>';document.getElementById('savaslar').appendChild(e);const r={el:e,op,hazir:false,mh:null};miniler.set(op.id,r);const mh=new Harita(e.querySelector('svg'),{mod:'ekran'});r.mh=mh;mh.kur().then(()=>{if(miniler.get(op.id)!==r)return;r.hazir=true;if(D)mh.ciz(D,null)});return r}
+function kartGuncelle(r){const op=r.op,z=sunucuSimdi(),$=q=>r.el.querySelector(q);let ikon='⚔',baslik='',alt='',sure='',oran=0;
+ if(op.ordu){const o=op.ordu,kalan=o.varis?Math.max(0,Math.ceil((o.varis-z)/1000)):null;ikon=o.tip==='yardim'?'🤝':'⚔';baslik=tkAd(o.takim)+' → '+h.REG[o.hedef].ad;alt=(h.REG[o.kaynak??o.a]?.ad||'Yolda')+' → '+h.REG[o.hedef].ad+(o.top?' · 💣 top var':'');sure=o.bekliyor?'⏸':(kalan!=null?kalan+' sn':'');oran=o.bekliyor?92:(o.varis&&o.t0?Math.max(4,Math.min(98,(z-o.t0)/(o.varis-o.t0)*100)):55)}
+ else{const v=op.v,kalan=Math.max(0,v.bit-z);baslik=tkAd(v.saldiran)+' → '+h.REG[v.bolge].ad;alt=tkAd(v.savunan)+' savunuyor · üstünlük %'+Math.round(v.u*100)+(v.top?' · 💣':'');sure=Math.floor(kalan/60000)+':'+String(Math.floor(kalan/1000)%60).padStart(2,'0');oran=v.u*100}
+ $('.sv-ikon').textContent=ikon;$('.sv-baslik').textContent=baslik;$('.sv-alt').textContent=alt;$('.sv-sure').textContent=sure;$('.sv-bar i').style.width=Math.max(2,Math.min(100,oran))+'%'}
+function savasPanelCiz(){const wrap=document.getElementById('savaslar'),ops=operasyonlar(),aktif=new Set(ops.map(o=>o.id));wrap.classList.toggle('acik',ops.length>0);for(const op of ops){const r=miniler.get(op.id)||kartOlustur(op);r.op=op;kartGuncelle(r);if(r.hazir)r.mh.ciz(D,null)}for(const [id,r] of [...miniler])if(!aktif.has(id)){r.mh?.yokEt();r.el.remove();miniler.delete(id)}}
+function miniKameraGuncelle(){if(!D)return;const z=sunucuSimdi();for(const r of miniler.values()){if(!r.hazir)continue;const op=r.op;let o=op.ordu,x,y,w=120;if(op.v){o=D.ordular.filter(q=>q.hedef===op.v.bolge&&(q.takim===op.v.saldiran||q.takim===op.v.savunan)&&!q.bekliyor).sort((a,b)=>(a.varis||Infinity)-(b.varis||Infinity))[0];w=150}if(o){const p=orduXY(o,z);if(p){x=p.x;y=p.y;w=op.ordu?135:138}}if(x==null){const q=h.REG[op.hedef];if(!q)continue;x=q.x;y=q.y}r.mh.kameraAninda(x,y,w)}}
 const sunucuSimdi=()=>Date.now()+zamanFark;
 function ses(tip){try{AC=AC||new AudioContext();const t=AC.currentTime;const n=(f,d,w='sine',v=.15,g=0)=>{const o=AC.createOscillator(),a=AC.createGain();o.type=w;o.frequency.setValueAtTime(f,t+g);a.gain.setValueAtTime(v,t+g);a.gain.exponentialRampToValueAtTime(.001,t+g+d);o.connect(a).connect(AC.destination);o.start(t+g);o.stop(t+g+d)};
  if(tip==='zafer')[523,659,784,1047].forEach((f,i)=>n(f,.35,'triangle',.14,i*.12));if(tip==='davul')for(let i=0;i<6;i++)n(90,.12,'square',.12,i*.18);if(tip==='gong')n(140,1.4,'sine',.25);if(tip==='yenilgi')[392,330,262].forEach((f,i)=>n(f,.4,'sawtooth',.08,i*.15));}catch(e){}}
@@ -91,7 +110,7 @@ function ciz(){
   document.getElementById('lobi').classList.toggle('acik',D.faz==='lobi');
   document.getElementById('lobi-takim').innerHTML=D.takimlar.map(t=>`<span style="display:inline-block;margin:4px 10px">${armaSVG(t.id,t.renk,20)} ${t.ad}: <b>${t.oyuncular.length}</b> kişi</span>`).join('');
   document.getElementById('qr').style.display=D.faz==='lobi'?'none':'block';
-  h.ciz(D,null);
+  h.ciz(D,null);savasPanelCiz();
   document.getElementById('takimlar').innerHTML=D.takimlar.map(t=>`<div class="tk ${t.elendi?'elendi':''}"><span>${armaSVG(t.id,t.renk,22)}</span><span class="ad">${t.ad}${t.korkak?' 🐔'.repeat(Math.min(3,t.korkak)):''}${t.ihanet?' 🗡'.repeat(Math.min(3,t.ihanet)):''}</span><span class="s">${t.bolge} il${D.faz==='bitti'?' · <b>'+t.puan+' puan</b>':''} · ${t.oyuncular.length} kişi${t.bot?' 🤖':''}</span></div>`).join('');
   document.getElementById('haber').innerHTML=D.haber.map(x=>`<div class="${x.tur}">${x.m}</div>`).join('');
   const k=D.haber.slice(0,6).map(x=>x.m).join('   ◆   ');const ky=document.getElementById('kayan-y');if(ky.textContent!==k)ky.textContent=k||'Anadolu Tahtı';
@@ -101,7 +120,7 @@ function ciz(){
 }
 setInterval(()=>{if(!D)return;const now=sunucuSimdi();
   const st=document.getElementById('saat');if(D.fazBit){const k=Math.max(0,D.fazBit-now);st.textContent=Math.floor(k/60000)+':'+String(Math.floor(k/1000)%60).padStart(2,'0');st.classList.toggle('az',k<60000)}else st.textContent='';
-  const qs=document.getElementById('qs');if(qs&&D.quiz){const k=Math.max(0,D.quiz.bit-now);qs.textContent=D.quiz.durum==='acik'?Math.ceil(k/1000):'⏹'}},250);
+  const qs=document.getElementById('qs');if(qs&&D.quiz){const k=Math.max(0,D.quiz.bit-now);qs.textContent=D.quiz.durum==='acik'?Math.ceil(k/1000):'⏹'}miniKameraGuncelle()},250);
 fetch('adres').then(r=>r.json()).then(a=>{document.getElementById('adres').textContent=a.adres.replace(/^https?:\/\//,'');document.getElementById('lobi-adres').textContent=a.adres.replace(/^https?:\/\//,'')});
 h.kur().then(baglan);
 

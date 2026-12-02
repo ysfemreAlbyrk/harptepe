@@ -18,7 +18,7 @@ const topSVG = (x, y, s, ust) => { const im = el('image', { href: IMG.top, x: x 
 const eskiTopSVG = (x, y, s, ust) => { const g = el('g', { transform: `translate(${x},${y}) scale(${s})`, class: 'sprite' }, ust); el('rect', { x: -7, y: -3, width: 13, height: 5, rx: 2, fill: '#2b2b2b', transform: 'rotate(-18)' }, g); el('circle', { cx: -3, cy: 3, r: 3.2, fill: '#6b4a24', stroke: '#2a1a08', 'stroke-width': .8 }, g); el('circle', { cx: 3, cy: 3, r: 3.2, fill: '#6b4a24', stroke: '#2a1a08', 'stroke-width': .8 }, g); return g; };
 
 class Harita {
-  constructor(svg, { mod = 'ekran', onTik } = {}) { this.svg = svg; this.mod = mod; this.onTik = onTik; this.secili = new Set(); this.hedefler = new Set(); this.kaynak = null; this.fark = 0; this.kam = null; }
+  constructor(svg, { mod = 'ekran', onTik } = {}) { this.svg = svg; this.mod = mod; this.onTik = onTik; this.secili = new Set(); this.hedefler = new Set(); this.kaynak = null; this.fark = 0; this.kam = null; this.aktif = true; }
   async kur() {
     this.MAP = await (await fetch('map.json')).json(); this.REG = this.MAP.regions; await armalarYukle();
     const svg = this.svg, Rm = this.MAP.resim; this.tam = [Rm.x, Rm.y, Rm.w, Rm.h]; svg.setAttribute('viewBox', this.tam.join(' '));
@@ -34,7 +34,7 @@ class Harita {
     this.REG.forEach((r, i) => { const p = el('path', { d: r.d, class: 'bolge', 'data-i': i }, this.kBolge); p.addEventListener('click', ev => { if (this._surukledi) return; this.onTik && this.onTik(i, ev); }); });
     el('path', { d: this.MAP.outline, fill: 'none', stroke: '#3b2a14', 'stroke-width': 1.4, 'pointer-events': 'none' }, svg);
     this.kArazi = el('g', { 'pointer-events': 'none' }, svg);
-    this.REG.forEach(r => { const h = { dag: IMG.kaya, orman: IMG.agac, tepe: IMG.tepe }[r.arazi]; if (h) this.img(this.kArazi, h, r.x + 17, r.y + 11, 12); });
+    this.REG.forEach(r => { const h = { dag: IMG.kaya, orman: IMG.agac, tepe: IMG.tepe }[r.arazi]; if (h) this.img(this.kArazi, h, r.x + 17, r.y + 11, this.mod === 'oyuncu' ? 19 : 16); });
     this.kIttifak = el('g', { 'pointer-events': 'none' }, svg);
     this.kUst = el('g', { 'pointer-events': 'none' }, svg);
     this.kSavas = el('g', { 'pointer-events': 'none' }, svg);
@@ -114,6 +114,7 @@ class Harita {
     }
   }
   animasyon() {
+    if (!this.aktif) return;
     const z = Date.now() + this.fark, t = performance.now() / 1000;
     if (this.D) {
       for (const s of this.savasEl || []) {
@@ -192,5 +193,7 @@ class Harita {
   }
   yakinlas(k) { const v = (this.kam || this.tam).slice(); const s = Math.max(.15, Math.min(1, v[2] * k / this.tam[2])); const w = this.tam[2] * s, h = this.tam[3] * s; const cx = v[0] + v[2] / 2, cy = v[1] + v[3] / 2; this.kam = [cx - w / 2, cy - h / 2, w, h]; this.svg.setAttribute('viewBox', this.kam.join(' ')); }
   odakla(i, w = 300) { const r = this.REG[i]; this.kameraGit(r.x, r.y, w); }
+  kameraAninda(x, y, w) { const r = this.svg.getBoundingClientRect(), oran = r.width && r.height ? r.height / r.width : this.tam[3] / this.tam[2]; this.kamHedef = null; this.kam = [x - w / 2, y - w * oran / 2, w, w * oran]; this.svg.setAttribute('viewBox', this.kam.join(' ')); }
+  yokEt() { this.aktif = false; }
 }
 window.Harita = Harita; window.armaSVG = armaSVG; window.ARAZI_AD = ARAZI_AD; window.ARAZI_NOT = ARAZI_NOT;

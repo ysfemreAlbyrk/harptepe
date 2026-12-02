@@ -28,9 +28,9 @@ body{touch-action:manipulation}
 #durum span:empty{display:none}
 #zoom{position:fixed;right:10px;top:calc(116px + env(safe-area-inset-top));z-index:24;display:flex;flex-direction:column;gap:7px}
 #zoom button{width:42px;height:42px;padding:0;font-size:21px;border-radius:50%;background:rgba(19,24,36,.72);border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 20px rgba(0,0,0,.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-#panel-wrap{position:fixed;z-index:28;left:9px;right:9px;bottom:calc(78px + env(safe-area-inset-bottom));max-height:min(57vh,560px);display:flex;flex-direction:column;border-radius:26px;background:linear-gradient(180deg,rgba(31,37,54,.9),rgba(15,19,29,.95));border:1px solid rgba(232,184,74,.25);box-shadow:0 -18px 50px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(18px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15);transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s;overflow:hidden}
+#panel-wrap{position:fixed;z-index:28;left:9px;right:9px;bottom:calc(66px + env(safe-area-inset-bottom));max-height:min(57vh,560px);display:flex;flex-direction:column;border-radius:26px;background:linear-gradient(180deg,rgba(31,37,54,.9),rgba(15,19,29,.95));border:1px solid rgba(232,184,74,.25);box-shadow:0 -18px 50px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(18px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15);transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s;overflow:hidden}
 #panel-wrap.kapali{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
-#panel-tut{height:25px;border:0;background:transparent;padding:0;position:relative;flex:0 0 auto}
+#panel-tut{height:30px;border:0;background:transparent;padding:0;position:relative;flex:0 0 auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 #panel-tut:before{content:'';position:absolute;left:50%;top:9px;width:48px;height:5px;border-radius:99px;transform:translateX(-50%);background:rgba(232,184,74,.42)}
 #panel-bas{display:flex;align-items:center;justify-content:space-between;padding:0 12px 7px;border-bottom:1px solid rgba(255,255,255,.06)}
 #panel-baslik{font:800 15px Cinzel,serif;color:var(--altin)}
@@ -86,7 +86,7 @@ input[type=range]{width:100%;accent-color:var(--altin);height:30px}
   <div id="durum"><span id="d-faz"></span><span id="d-gelir"></span><span id="d-saat"></span></div>
   <div id="zoom"><button onclick="h.yakinlas(.7)">＋</button><button onclick="h.yakinlas(1.4)">－</button><button onclick="h.kameraGit()" style="font-size:14px">⤢</button></div>
   <div id="panel-wrap">
-    <button id="panel-tut" onclick="panelKapa()" aria-label="Paneli kapat"></button>
+    <button id="panel-tut" aria-label="Paneli kapat"></button>
     <div id="panel-bas"><span id="panel-baslik">📍 Bölge</span><button id="panel-kapa" onclick="panelKapa()">⌄</button></div>
     <div id="icerik"></div>
   </div>
@@ -136,6 +136,12 @@ function panelSync(){const p=$('#panel-wrap');if(p)p.classList.toggle('kapali',!
 function panelAc(){panelAcikmi=true;panelSync()}
 function panelKapa(){panelAcikmi=false;panelSync()}
 document.querySelectorAll('#sekmeler button').forEach(b=>b.onclick=()=>{sekme=b.dataset.s;panelAc();ciz()});
+(()=>{const t=$('#panel-tut'),p=$('#panel-wrap');let y0=null,dy=0;
+ t.addEventListener('pointerdown',e=>{y0=e.clientY;dy=0;t.setPointerCapture(e.pointerId);t.style.cursor='grabbing'});
+ t.addEventListener('pointermove',e=>{if(y0==null)return;dy=e.clientY-y0;if(dy>0){p.style.transition='none';p.style.transform='translateY('+dy+'px)'}});
+ const bitir=e=>{if(y0==null)return;try{t.releasePointerCapture(e.pointerId)}catch(x){};t.style.cursor='';p.style.transition='';p.style.transform='';if(dy>64||Math.abs(dy)<8)panelKapa();y0=null;dy=0};
+ t.addEventListener('pointerup',bitir);t.addEventListener('pointercancel',bitir);
+})();
 const ben=()=>D.takimlar[BEN.takim];
 const yetki=ne=>D.K.yetki[ne].includes(BEN.rol);
 const oyunFaz=()=>['baris','savas','taht'].includes(D.faz);
