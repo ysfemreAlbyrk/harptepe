@@ -73,7 +73,8 @@ input[type=range]{width:100%;accent-color:var(--altin);height:30px}
 const ROL_ACIK=Object.fromEntries(ROLLER.map(r=>[r.ad,r.unvan]));
 const ROL_IKON=Object.fromEntries(ROLLER.map(r=>[r.ad,r.ikon]));
 const FAZ_AD={lobi:'Lobi: oyun başlamadı',baskent:'Başkent seçimi',toprak:'Toprak yarışması',asker:'Asker yarışması',kaynak:'Kaynak yarışması',baris:'🕊 Barış çağı',savas:'⚔ Savaş çağı',taht:'👑 Taht kavgası',bitti:'Oyun bitti'};
-let odakBekle=false,ws,D=null,BEN=null,secRol=(ROLLER.some(r=>r.ad===localStorage.getItem('at_rol'))&&localStorage.getItem('at_rol'))||'Serasker',sekme='bolge',secili=null,mod=null,no=1,AC;
+let odakBekle=false,ws,D=null,BEN=null,secRol=(ROLLER.some(r=>r.ad===localStorage.getItem('at_rol'))&&localStorage.getItem('at_rol'))||'Serasker',sekme='bolge',secili=null,mod=null,no=1,AC,KX=null,zamanFark=0;
+const sunucuSimdi=()=>Date.now()+zamanFark;
 const $=s=>document.querySelector(s);
 const h=new Harita($('#harita'),{mod:'oyuncu',onTik:bolgeTik});
 document.getElementById('g-rol').innerHTML=Object.keys(ROL_ACIK).map(r=>`<button data-r="${r}" onclick="rolSec('${r}')">${ROL_IKON[r]} ${r}<small>${ROL_ACIK[r]}</small></button>`).join('');
@@ -89,8 +90,9 @@ function baglan(){
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
   ws.onopen=()=>{if(localStorage.getItem('at_girdi')&&localStorage.getItem('at_sifre'))gonder({t:'giris',ad:localStorage.getItem('at_ad'),sifre:localStorage.getItem('at_sifre'),rol:localStorage.getItem('at_rol')})};
   ws.onmessage=e=>{const m=JSON.parse(e.data);
+    if(m.t==='sabit'){KX=m.K;if(D)D.K=KX}
     if(m.t==='girdi'){const ilk=!BEN;BEN=m;localStorage.setItem('at_girdi','1');$('#giris').style.display='none';$('#oyun').style.display='flex';if(ilk)odakBekle=true}
-    if(m.t==='durum'){D=m;if(BEN){ciz();if(odakBekle){odakBekle=false;const t=D.takimlar[BEN.takim];const i=t.baskent??D.b.findIndex(x=>x.s===BEN.takim);if(i>=0)h.odakla(i,520)}}}
+    if(m.t==='durum'){zamanFark=m.z-Date.now();if(!m.K&&KX)m.K=KX;D=m;if(BEN){ciz();if(odakBekle){odakBekle=false;const t=D.takimlar[BEN.takim];const i=t.baskent??D.b.findIndex(x=>x.s===BEN.takim);if(i>=0)h.odakla(i,520)}}}
     if(m.t==='hata'){bildir(m.m,'hata');if(!BEN)localStorage.removeItem('at_girdi')}
     if(m.t==='tamam'){if(m.m&&m.m!=='Tamam')bildir(m.m);ses('para')}
     if(m.t==='alarm'){bildir(m.m,m.siren?'siren':'');if(m.siren){ses('siren');navigator.vibrate&&navigator.vibrate([300,120,300,120,500])}else navigator.vibrate&&navigator.vibrate(120);if(m.bolge!=null&&m.siren){h.odakla(m.bolge,260)}}
@@ -106,6 +108,7 @@ document.querySelectorAll('#sekmeler button').forEach(b=>b.onclick=()=>{sekme=b.
 const ben=()=>D.takimlar[BEN.takim];
 const yetki=ne=>D.K.yetki[ne].includes(BEN.rol);
 const oyunFaz=()=>['baris','savas','taht'].includes(D.faz);
+const indirim=()=>D.indirimBit>sunucuSimdi();
 const REG=()=>h.REG;
 function yolBul(k,hd){const N=REG().length,onc=Array(N).fill(-1),gor=Array(N).fill(false),q=[k];gor[k]=true;while(q.length){const u=q.shift();if(u===hd)break;if(u!==k&&D.b[u].s!==BEN.takim)continue;for(const v of REG()[u].komsu)if(!gor[v]){gor[v]=true;onc[v]=u;q.push(v)}}if(!gor[hd])return null;const p=[];for(let v=hd;v!==-1;v=onc[v])p.unshift(v);return p}
 function yolSure(p,top){let t=0;for(let i=1;i<p.length;i++){const bog=h.MAP.bogaz.some(([x,y])=>(x===p[i-1]&&y===p[i])||(x===p[i]&&y===p[i-1]));t+=(D.K.yuruyus[REG()[p[i]].arazi]+(bog?D.K.bogazEk:0))*(top?D.K.topYavas:1)}return Math.round(t)}
@@ -143,7 +146,7 @@ function sBolge(){
       const isB=t.baskent===i,uret=isB||b.ks;
       x+=`<div class="kart"><h3>Hamleler</h3><div class="btnlar">
         <button ${yetki('ordu')&&b.a>0?'':'disabled'} onclick="orduBasla(${i})">🚩 Ordu gönder<b>⚔ Serasker · ${b.a} ordu hazır</b></button>
-        ${uret?`<button ${yetki('satinAsker')?'':'disabled'} onclick="askerPerde(${i})">🛡 Asker al<b>💰 Defterdar · 10 = ${D.K.fiyat.asker10}${D.indirimBit>D.z?' (yarı fiyat!)':''}</b></button>`:`<button disabled>🛡 Asker al<b>sadece başkent/kışla</b></button>`}
+        ${uret?`<button ${yetki('satinAsker')?'':'disabled'} onclick="askerPerde(${i})">🛡 Asker al<b>💰 Defterdar · 10 = ${D.K.fiyat.asker10}${indirim()?' (yarı fiyat!)':''}</b></button>`:`<button disabled>🛡 Asker al<b>sadece başkent/kışla</b></button>`}
         ${uret?`<button ${yetki('satinAsker')?'':'disabled'} onclick="al('top',${i})">💣 Top al<b>💰 Defterdar · ${D.K.fiyat.top} · saldırı</b></button>`:''}
         <button ${yetki('satinYapi')&&!b.sur?'':'disabled'} onclick="al('sur',${i})">🧱 Sur kur<b>⚖ Kazasker · ${D.K.fiyat.sur} · savunma ×1,5</b></button>
         <button ${yetki('satinYapi')&&!b.cf?'':'disabled'} onclick="al('ciftlik',${i})">🌾 Çiftlik kur<b>⚖ Kazasker · ${D.K.fiyat.ciftlik} · +${D.K.gida.ciftlik} gıda/dk</b></button>
@@ -168,7 +171,7 @@ function sDukkan(){
   const t=ben(),f=D.K.fiyat;if(!oyunFaz())return `<div class="kart"><p class="ipucu">Dükkân Barış Çağı ile açılır.</p></div>`;
   const bk=t.baskent;
   const g=D.gelir||{};return `<div class="kart"><h3>🛒 Dükkân · 💰 Defterdar</h3><p class="ipucu">Asker ve top <b>${bk!=null?REG()[bk].ad:'kışlanda'}</b> doğar; Serasker cepheye yürütür.</p>
-   <div class="btnlar">${[1,2,5,10].map(n=>`<button ${yetki('satinAsker')&&t.altin>=n*f.asker10*(D.indirimBit>D.z?.5:1)?'':'disabled'} onclick="eylem({tur:'satin',ne:'asker',adet:${n}})">🛡 +${n*10} asker<b>${Math.round(n*f.asker10*(D.indirimBit>D.z?.5:1))} altın · ${n} gıda/dk yer</b></button>`).join('')}
+   <div class="btnlar">${[1,2,5,10].map(n=>`<button ${yetki('satinAsker')&&t.altin>=n*f.asker10*(indirim() ? .5 : 1)?'':'disabled'} onclick="eylem({tur:'satin',ne:'asker',adet:${n}})">🛡 +${n*10} asker<b>${Math.round(n*f.asker10*(indirim() ? .5 : 1))} altın · ${n} gıda/dk yer</b></button>`).join('')}
    <button ${yetki('satinAsker')&&t.altin>=f.top?'':'disabled'} onclick="eylem({tur:'satin',ne:'top'})">💣 Top<b>${f.top} altın · sura karşı</b></button></div></div>
    <div class="kart"><h3>🌾 Ambar · ⚖ Kazasker</h3><p style="font-size:16px">Ambar: <b>${t.gida}</b> gıda · dakikada üretim <b>+${g.gidaUretim??0}</b>, yemek <b>−${g.yemek??0}</b> = <b style="color:${(g.gidaNet??0)<0?'var(--kirmizi)':'var(--yesil)'}">${(g.gidaNet??0)>=0?'+':''}${g.gidaNet??0}</b></p>${(g.gidaNet??0)<0?`<div class="uyari">Ambar ${Math.max(0,Math.floor(t.gida/Math.max(1,-(g.gidaNet))))} dakika sonra boşalır! Gıda al ya da çiftlik kur.</div>`:''}
    <div class="btnlar">${[1,3,5,10].map(n=>`<button ${yetki('gida')&&t.altin>=n*f.gida10?'':'disabled'} onclick="eylem({tur:'satin',ne:'gida',adet:${n}})">🌾 +${n*10} gıda<b>${n*f.gida10} altın</b></button>`).join('')}</div></div>
@@ -176,7 +179,7 @@ function sDukkan(){
 }
 function sOrdu(){
   const benimO=D.ordular.filter(o=>o.takim===BEN.takim),sav=D.savaslar.filter(v=>v.saldiran===BEN.takim||v.savunan===BEN.takim),gelen=D.ordular.filter(o=>o.takim!==BEN.takim&&D.b[o.hedef].s===BEN.takim&&o.tip==='saldiri');
-  const z=Date.now()+(D.z-Date.now());
+  const z=sunucuSimdi();
   let x=`<div class="kart"><h3>Cepheler (${D.cephe}/${D.K.cephe})</h3>`;
   if(!sav.length)x+='<p class="ipucu">Şu an savaş yok.</p>';
   for(const v of sav){const sal=v.saldiran===BEN.takim,kar=sal?(v.savunan!=null?D.takimlar[v.savunan].ad:'Bağımsız beylik'):D.takimlar[v.saldiran].ad,k=Math.max(0,v.bit-z),biz=sal?v.u:1-v.u;
@@ -191,7 +194,7 @@ function sOrdu(){
   return x;
 }
 function sDiplo(){
-  const t=ben(),z=Date.now()+(D.z-Date.now());let x='';
+  const t=ben(),z=sunucuSimdi();let x='';
   for(const hr of D.haraclar.filter(x=>x.hedefTakim===BEN.takim&&x.durum==='bekliyor'))x+=`<div class="kart" style="border-color:var(--kirmizi)"><h3>📜 Haraç talebi!</h3><p style="font-size:17px"><b>${D.takimlar[hr.isteyen].ad}</b> ${hr.miktar} altın istiyor${hr.bolge!=null?', yoksa <b>'+REG()[hr.bolge].ad+'</b> bölgesine girecekler':''}.</p><p class="ipucu">Cevap süresi: ${Math.max(0,Math.ceil((hr.son-z)/1000))} sn (cevapsız = hodri meydan)</p>
     <div class="btnlar"><button ${yetki('haracCevap')&&t.altin>=hr.miktar?'':'disabled'} onclick="eylem({tur:'haracCevap',harac:${hr.id},cevap:'ode'})">💰 Öde<b>5 dk saldıramazlar</b></button><button class="tehlike" ${yetki('haracCevap')?'':'disabled'} onclick="eylem({tur:'haracCevap',harac:${hr.id},cevap:'hodri'})">⚔ HODRİ MEYDAN!<b>saldırırsa +%10 savunma</b></button></div></div>`;
   for(const it of D.ittifakTeklif.filter(x=>x.kime===BEN.takim))x+=`<div class="kart"><h3>🤝 İttifak teklifi</h3><p>${D.takimlar[it.kimden].ad} ittifak istiyor.</p><div class="btnlar"><button class="ana" ${yetki('ittifakCevap')?'':'disabled'} onclick="eylem({tur:'ittifakCevap',kimden:${it.kimden},kabul:true})">Kabul</button><button ${yetki('ittifakCevap')?'':'disabled'} onclick="eylem({tur:'ittifakCevap',kimden:${it.kimden},kabul:false})">Reddet</button></div></div>`;
@@ -217,7 +220,7 @@ function perde(html){$('#perde-k').innerHTML=html+`<button style="width:100%;mar
 function perdeKapat(){$('#perde').classList.remove('acik')}
 $('#perde').addEventListener('click',e=>{if(e.target.id==='perde')perdeKapat()});
 function al(ne,i){eylem({tur:'satin',ne,bolge:i})}
-function askerPerde(i){const f=D.K.fiyat.asker10*(D.indirimBit>D.z?.5:1);perde(`<h3 style="color:var(--altin)">🛡 ${REG()[i].ad} · Asker al</h3><p class="ipucu">Hazine: ${ben().altin} altın. Askerler burada doğar.</p><div class="btnlar">${[1,2,4,6,10,20].map(n=>`<button ${ben().altin>=n*f?'':'disabled'} onclick="eylem({tur:'satin',ne:'asker',adet:${n},bolge:${i}});perdeKapat()">+${n*10} asker<b>${Math.round(n*f)} altın</b></button>`).join('')}</div>`)}
+function askerPerde(i){const f=D.K.fiyat.asker10*(indirim() ? .5 : 1);perde(`<h3 style="color:var(--altin)">🛡 ${REG()[i].ad} · Asker al</h3><p class="ipucu">Hazine: ${ben().altin} altın. Askerler burada doğar.</p><div class="btnlar">${[1,2,4,6,10,20].map(n=>`<button ${ben().altin>=n*f?'':'disabled'} onclick="eylem({tur:'satin',ne:'asker',adet:${n},bolge:${i}});perdeKapat()">+${n*10} asker<b>${Math.round(n*f)} altın</b></button>`).join('')}</div>`)}
 function orduBasla(k){mod={tur:'ordu',kaynak:k};h.kaynak=k;h.hedefler=new Set(REG().map((r,i)=>i).filter(i=>i!==k&&yolBul(k,i)&&!(D.faz==='baris'&&D.b[i].s!==BEN.takim)));bildir('Hedef bölgeye dokun (sarı çizgili)');ciz()}
 function orduPerde(k,hd){
   const p=yolBul(k,hd);if(!p)return bildir('Oraya yol yok','hata');const b=D.b[k],hb=D.b[hd],kendi=hb.s===BEN.takim;
@@ -226,8 +229,8 @@ function orduPerde(k,hd){
   perde(`<h3 style="color:var(--altin)">${kendi?'🚶 Asker taşı':'⚔ Sefer'}: ${REG()[k].ad} → ${REG()[hd].ad}</h3>
    ${kendi?'':`<p class="ipucu">Hedef: <b>${kar}</b> · ${ARAZI_AD[REG()[hd].arazi]} (${ARAZI_NOT[REG()[hd].arazi]})${hb.sur?' · 🧱 SUR var (top getirirsen yıkılır)':''}${hb.i!=null?' · 🕵 ~'+hb.i+' asker':''}</p><p class="ipucu">Savunmada o ilin ordusu + yerli askerleri birlikte savaşır. Yolda her 10 asker dakikada 2 gıda yer.</p>`}
    <p>Ordu: <b id="o-n">${Math.max(1,b.a)}</b> / ${b.a} <span class="ipucu">(🛡 ${b.y} yerli ilde kalır)</span></p><input type="range" id="o-r" min="1" max="${Math.max(1,b.a)}" value="${Math.max(1,b.a)}" oninput="$('#o-n').textContent=this.value">
-   ${b.top&&!kendi?`<label style="display:flex;gap:8px;align-items:center;margin:8px 0;font-size:16px"><input type="checkbox" id="o-top" checked onchange="sureYaz()" style="width:22px;height:22px"> 💣 Topları da götür (${b.top}) · sur yıkılır, saldırı +%25, yürüyüş yavaşlar</label>`:''}
-   <p>Yürüyüş: <b id="o-sure">${yolSure(p,b.top&&!kendi)}</b> saniye · yol: ${p.map(i=>REG()[i].ad).join(' → ')}</p>
+   ${b.top?`<label style="display:flex;gap:8px;align-items:center;margin:8px 0;font-size:16px"><input type="checkbox" id="o-top" checked onchange="sureYaz()" style="width:22px;height:22px"> 💣 Topları da götür (${b.top}) · ${kendi?'kendi bölgene taşı':'sur yıkılır, saldırı +%25'} · yürüyüş yavaşlar</label>`:''}
+   <p>Yürüyüş: <b id="o-sure">${yolSure(p,!!b.top)}</b> saniye · yol: ${p.map(i=>REG()[i].ad).join(' → ')}</p>
    <button class="ana" style="width:100%;font-size:18px;padding:14px" onclick="orduGonder()">${kendi?'Yola çıkar':'⚔ SALDIR!'}</button>`);
 }
 function sureYaz(){const o=window._o;$('#o-sure').textContent=yolSure(o.p,$('#o-top')?.checked)}
@@ -241,13 +244,13 @@ function altinPerde(tid){perde(`<h3 style="color:var(--altin)">💰 ${D.takimlar
 let sonSoru=null;
 function soruCiz(){const q=D.quiz,s=$('#soru');if(!q){s.classList.remove('acik');sonSoru=null;return}
   const anahtar=q.bas;if(sonSoru!==anahtar){sonSoru=anahtar;navigator.vibrate&&navigator.vibrate(200);s.innerHTML='';}
-  const kalan=Math.max(0,Math.ceil((q.bit-(Date.now()+(D.z-Date.now())))/1000));
+  const kalan=Math.max(0,Math.ceil((q.bit-sunucuSimdi())/1000));
   if(!s.innerHTML||s.dataset.d!==q.durum+(q.benim||'')){s.dataset.d=q.durum+(q.benim||'');
     s.innerHTML=`<div class="satir" style="justify-content:space-between"><b style="color:var(--altin)">${{toprak:'🏳 Toprak sorusu',asker:'🛡 Asker sorusu',kaynak:'🪙 Kaynak sorusu',altin:'⚡ ALTIN SORU'}[q.kat]}</b><b id="q-k" style="font:800 22px Cinzel;color:var(--altin)"></b></div><div class="q">${q.soru}</div>
      ${q.durum==='acik'&&!q.benim?`<div class="satir" style="flex-wrap:nowrap"><input id="q-c" placeholder="Cevabın (takım adına tek cevap)" autocomplete="off" onkeydown="if(event.key==='Enter')cevapla()"><button class="ana" onclick="cevapla()">Gönder</button></div>`:q.benim?`<p>Takımının cevabı: <b>${q.benim}</b> ✔ gönderildi</p>`:''}${q.cevap?`<p style="color:var(--yesil);font-weight:800;font-size:18px">Doğru cevap: ${q.cevap}</p>`:''}`;s.classList.add('acik')}
   const qk=$('#q-k');if(qk)qk.textContent=q.durum==='acik'?kalan:'';}
 function cevapla(){const v=$('#q-c').value.trim();if(!v)return;eylem({tur:'cevap',metin:v})}
-setInterval(()=>{if(!D||!BEN)return;const now=Date.now()+(D.z-Date.now());$('#d-saat').textContent=D.fazBit?'⏳ '+Math.floor(Math.max(0,D.fazBit-now)/60000)+':'+String(Math.floor(Math.max(0,D.fazBit-now)/1000)%60).padStart(2,'0'):'';const qk=$('#q-k');if(qk&&D.quiz&&D.quiz.durum==='acik')qk.textContent=Math.max(0,Math.ceil((D.quiz.bit-now)/1000));if(sekme==='ordu'){const ic=$('#icerik'),st=ic.scrollTop;ic.innerHTML=sOrdu();ic.scrollTop=st}},1000);
+setInterval(()=>{if(!D||!BEN)return;const now=sunucuSimdi();$('#d-saat').textContent=D.fazBit?'⏳ '+Math.floor(Math.max(0,D.fazBit-now)/60000)+':'+String(Math.floor(Math.max(0,D.fazBit-now)/1000)%60).padStart(2,'0'):'';const qk=$('#q-k');if(qk&&D.quiz&&D.quiz.durum==='acik')qk.textContent=Math.max(0,Math.ceil((D.quiz.bit-now)/1000));if(sekme==='ordu'){const ic=$('#icerik'),st=ic.scrollTop;ic.innerHTML=sOrdu();ic.scrollTop=st}},1000);
 h.kur().then(baglan);
 
 // Sunucu boşta uyumasın: 4 dakikada bir küçük istek

@@ -127,25 +127,39 @@ class Harita {
     requestAnimationFrame(() => this.animasyon());
   }
   orduCiz(z) {
-    const L = this.kOrdu; L.innerHTML = '';
+    const L = this.kOrdu, goruldu = new Set();
+    this.orduEl = this.orduEl || new Map();
     for (const o of this.D.ordular) {
       const A = this.REG[o.a], B = this.REG[o.b ?? o.hedef]; if (!A || !B) continue;
       let p = o.p; if (o.hopBas && !o.bekliyor) p = Math.max(0, Math.min(1, (z - o.hopBas) / (o.hopBit - o.hopBas)));
       if (!isFinite(p)) p = o.p || 0;
       const x = A.x + (B.x - A.x) * p, y = A.y + (B.y - A.y) * p; if (!isFinite(x) || !isFinite(y)) continue;
-      const renk = this.renk(o.takim);
-      const H = this.REG[o.hedef];
-      if (o.takim === this.benim || this.mod === 'ekran') el('line', { x1: x, y1: y, x2: H.x, y2: H.y, stroke: renk, 'stroke-width': 1.6, 'stroke-dasharray': '4 3', opacity: .75, 'marker-end': 'url(#okucu)' }, L);
-      const g = el('g', { transform: `translate(${x},${y})` }, L);
-      const yurume = Math.sin(z / 120) * 1.5;
-      this.img(g, askerImg(o.takim), -5, -5 + yurume, 15); this.img(g, askerImg(o.takim), 5, -5 - yurume, 15);
-      if (o.top) topSVG(0, 6, .9, g);
-      el('line', { x1: 0, y1: -10, x2: 0, y2: -28, stroke: '#2a1a08', 'stroke-width': 1.2 }, g);
-      el('path', { d: 'M0 -28h12l-3 3.5l3 3.5h-12z', fill: renk, stroke: '#1a1206', 'stroke-width': .7, class: 'bayrak' }, g);
-      if (o.asker != null) { const t = el('text', { x: 0, y: 14, class: 'sayac-yazi', style: 'font-size:7.5px' }, g); t.textContent = o.asker; }
-      if (o.varis && o.takim === this.benim) { const t = el('text', { x: 0, y: -31, class: 'sayac-yazi', style: 'font-size:7px' }, g); t.textContent = Math.max(0, Math.ceil((o.varis - z) / 1000)) + ' sn'; }
-      if (o.bekliyor) { const t = el('text', { x: 10, y: -12, class: 'ikon' }, g); t.textContent = '⏸'; }
+      const renk = this.renk(o.takim), H = this.REG[o.hedef], yurume = Math.sin(z / 120) * 1.5;
+      let r = this.orduEl.get(o.id);
+      if (r && (!!r.top !== !!o.top || r.takim !== o.takim)) { r.g.remove(); r.cizgi?.remove(); this.orduEl.delete(o.id); r = null; }
+      if (!r) {
+        const cizgi = (o.takim === this.benim || this.mod === 'ekran') ? el('line', { stroke: renk, 'stroke-width': 1.6, 'stroke-dasharray': '4 3', opacity: .75, 'marker-end': 'url(#okucu)' }, L) : null;
+        const g = el('g', {}, L);
+        const im1 = this.img(g, askerImg(o.takim), -5, -5, 15), im2 = this.img(g, askerImg(o.takim), 5, -5, 15);
+        const top = o.top ? topSVG(0, 6, .9, g) : null;
+        el('line', { x1: 0, y1: -10, x2: 0, y2: -28, stroke: '#2a1a08', 'stroke-width': 1.2 }, g);
+        el('path', { d: 'M0 -28h12l-3 3.5l3 3.5h-12z', fill: renk, stroke: '#1a1206', 'stroke-width': .7, class: 'bayrak' }, g);
+        const sayi = el('text', { x: 0, y: 14, class: 'sayac-yazi', style: 'font-size:7.5px' }, g);
+        const sure = el('text', { x: 0, y: -31, class: 'sayac-yazi', style: 'font-size:7px' }, g);
+        const bekle = el('text', { x: 10, y: -12, class: 'ikon' }, g); bekle.textContent = '⏸';
+        r = { g, cizgi, im1, im2, top, sayi, sure, bekle, takim: o.takim };
+        this.orduEl.set(o.id, r);
+      }
+      goruldu.add(o.id);
+      if (r.cizgi && H) { r.cizgi.setAttribute('x1', x); r.cizgi.setAttribute('y1', y); r.cizgi.setAttribute('x2', H.x); r.cizgi.setAttribute('y2', H.y); }
+      r.g.setAttribute('transform', `translate(${x},${y})`);
+      r.im1.setAttribute('x', -5 - 7.5); r.im1.setAttribute('y', -5 + yurume - 7.5);
+      r.im2.setAttribute('x', 5 - 7.5); r.im2.setAttribute('y', -5 - yurume - 7.5);
+      if (o.asker != null) { r.sayi.textContent = o.asker; r.sayi.removeAttribute('display'); } else r.sayi.setAttribute('display', 'none');
+      if (o.varis && o.takim === this.benim) { r.sure.textContent = Math.max(0, Math.ceil((o.varis - z) / 1000)) + ' sn'; r.sure.removeAttribute('display'); } else r.sure.setAttribute('display', 'none');
+      if (o.bekliyor) r.bekle.removeAttribute('display'); else r.bekle.setAttribute('display', 'none');
     }
+    for (const [id, r] of this.orduEl) if (!goruldu.has(id)) { r.g.remove(); r.cizgi?.remove(); this.orduEl.delete(id); }
   }
   efekt(tur, bolge, renk) {
     const r = this.REG[bolge]; if (!r) return; const L = this.kEfekt;

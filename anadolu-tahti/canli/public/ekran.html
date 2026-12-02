@@ -62,7 +62,8 @@ body{height:100vh;overflow:hidden}
 <script>
 const FAZ_AD={lobi:'Lobi · Katılım',baskent:'Başkent Seçimi',toprak:'Toprak Yarışması',asker:'Asker Yarışması',kaynak:'Kaynak Yarışması',baris:'🕊 Barış Çağı',savas:'⚔ Savaş Çağı',taht:'👑 Taht Kavgası',bitti:'Oyun Bitti'};
 const h=new Harita(document.getElementById('harita'),{mod:'ekran'});
-let D=null,ws,AC;
+let D=null,ws,AC,zamanFark=0;
+const sunucuSimdi=()=>Date.now()+zamanFark;
 function ses(tip){try{AC=AC||new AudioContext();const t=AC.currentTime;const n=(f,d,w='sine',v=.15,g=0)=>{const o=AC.createOscillator(),a=AC.createGain();o.type=w;o.frequency.setValueAtTime(f,t+g);a.gain.setValueAtTime(v,t+g);a.gain.exponentialRampToValueAtTime(.001,t+g+d);o.connect(a).connect(AC.destination);o.start(t+g);o.stop(t+g+d)};
  if(tip==='zafer')[523,659,784,1047].forEach((f,i)=>n(f,.35,'triangle',.14,i*.12));if(tip==='davul')for(let i=0;i<6;i++)n(90,.12,'square',.12,i*.18);if(tip==='gong')n(140,1.4,'sine',.25);if(tip==='yenilgi')[392,330,262].forEach((f,i)=>n(f,.4,'sawtooth',.08,i*.15));}catch(e){}}
 function perde(ikon,baslik,alt,ms=3500){const p=document.getElementById('perde');document.getElementById('perde-k').innerHTML=`<div class="ikon2">${ikon}</div><h2>${baslik}</h2>${alt?`<p>${alt}</p>`:''}`;p.classList.add('acik');clearTimeout(perde.t);perde.t=setTimeout(()=>p.classList.remove('acik'),ms)}
@@ -70,7 +71,7 @@ function baglan(){
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
   ws.onopen=()=>ws.send(JSON.stringify({t:'ekran'}));
   ws.onmessage=e=>{const m=JSON.parse(e.data);
-    if(m.t==='durum'){D=m;ciz()}
+    if(m.t==='durum'){zamanFark=m.z-Date.now();D=m;ciz()}
     if(m.t==='yenile')location.reload();
     if(m.t==='olay'){
       if(m.tur==='fetih'){h.efekt('fetih',m.bolge,m.renk);ses('zafer')}
@@ -94,11 +95,11 @@ function ciz(){
   document.getElementById('takimlar').innerHTML=D.takimlar.map(t=>`<div class="tk ${t.elendi?'elendi':''}"><span>${armaSVG(t.id,t.renk,22)}</span><span class="ad">${t.ad}${t.korkak?' 🐔'.repeat(Math.min(3,t.korkak)):''}${t.ihanet?' 🗡'.repeat(Math.min(3,t.ihanet)):''}</span><span class="s">${t.bolge} il${D.faz==='bitti'?' · <b>'+t.puan+' puan</b>':''} · ${t.oyuncular.length} kişi${t.bot?' 🤖':''}</span></div>`).join('');
   document.getElementById('haber').innerHTML=D.haber.map(x=>`<div class="${x.tur}">${x.m}</div>`).join('');
   const k=D.haber.slice(0,6).map(x=>x.m).join('   ◆   ');const ky=document.getElementById('kayan-y');if(ky.textContent!==k)ky.textContent=k||'Anadolu Tahtı';
-  document.getElementById('ek').textContent=D.indirimBit>D.z?'🐪 Kara pazar: asker yarı fiyatına!':(D.faz==='taht'?'İstanbul ve Ankara çift puan!':'');
+  document.getElementById('ek').textContent=D.indirimBit>sunucuSimdi()?'🐪 Kara pazar: asker yarı fiyatına!':(D.faz==='taht'?'İstanbul ve Ankara çift puan!':'');
   const q=D.quiz,s=document.getElementById('soru');
   if(q){s.classList.add('acik');s.innerHTML=`<div class="alt"><span>${{toprak:'🏳 Toprak sorusu',asker:'🛡 Asker sorusu',kaynak:'🪙 Kaynak sorusu',altin:'⚡ ALTIN SORU · ilk doğru 100 altın'}[q.kat]}</span><span class="sure" id="qs"></span></div><div class="q">${q.soru}</div><div class="alt"><span>📱 Telefondan cevaplayın · ${q.cevapSay} krallık cevap verdi</span>${q.cevap?`<span style="color:var(--yesil);font-size:26px;font-weight:800">✔ ${q.cevap}</span>`:''}</div>`}else s.classList.remove('acik');
 }
-setInterval(()=>{if(!D)return;const z=Date.now()+(D.z-Date.now()+0);const fark=D.z-Date.now();const now=Date.now()+fark;
+setInterval(()=>{if(!D)return;const now=sunucuSimdi();
   const st=document.getElementById('saat');if(D.fazBit){const k=Math.max(0,D.fazBit-now);st.textContent=Math.floor(k/60000)+':'+String(Math.floor(k/1000)%60).padStart(2,'0');st.classList.toggle('az',k<60000)}else st.textContent='';
   const qs=document.getElementById('qs');if(qs&&D.quiz){const k=Math.max(0,D.quiz.bit-now);qs.textContent=D.quiz.durum==='acik'?Math.ceil(k/1000):'⏹'}},250);
 fetch('adres').then(r=>r.json()).then(a=>{document.getElementById('adres').textContent=a.adres.replace(/^https?:\/\//,'');document.getElementById('lobi-adres').textContent=a.adres.replace(/^https?:\/\//,'')});

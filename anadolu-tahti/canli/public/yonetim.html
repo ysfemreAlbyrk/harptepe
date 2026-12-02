@@ -22,21 +22,22 @@ td input{width:120px;padding:4px}
 <div class="bildirimler" id="bildirim"></div>
 <script src="harita.js"></script>
 <script>
-const $=s=>document.querySelector(s);let ws,D,no=1;
+const $=s=>document.querySelector(s);let ws,D,no=1,KX=null,zamanFark=0;
+const sunucuSimdi=()=>Date.now()+zamanFark;
 const FAZLAR=[['lobi','Lobi'],['baskent','1 Başkent'],['toprak','2 Toprak'],['asker','3 Asker'],['kaynak','4 Kaynak'],['baris','🕊 Barış'],['savas','⚔ Savaş'],['taht','👑 Taht'],['bitti','Bitir']];
 function bildir(m,c=''){const d=document.createElement('div');d.textContent=m;d.className=c;$('#bildirim').appendChild(d);setTimeout(()=>d.remove(),3000)}
 function k(o){ws.send(JSON.stringify({t:'komut',...o,no:no++}))}
 function gir(){localStorage.setItem('at_ys',$('#sifre').value.trim());ws.send(JSON.stringify({t:'yonetim',sifre:$('#sifre').value.trim()}))}
 function baglan(){ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
   ws.onopen=()=>{const s=localStorage.getItem('at_ys');if(s){$('#sifre').value=s;gir()}};
-  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.t==='girdi'){$('#giris').style.display='none';$('#panel').style.display='block'}if(m.t==='durum'){D=m;ciz()}if(m.t==='hata')bildir(m.m,'hata');if(m.t==='tamam'&&m.m)bildir(m.m)};
+  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.t==='sabit'){KX=m.K;if(D)D.K=KX}if(m.t==='girdi'){$('#giris').style.display='none';$('#panel').style.display='block'}if(m.t==='durum'){zamanFark=m.z-Date.now();if(!m.K&&KX)m.K=KX;D=m;ciz()}if(m.t==='hata')bildir(m.m,'hata');if(m.t==='tamam'&&m.m)bildir(m.m)};
   ws.onclose=()=>setTimeout(baglan,1500)}
 let adres='';fetch('adres').then(r=>r.json()).then(a=>adres=a.adres);
 function ciz(){
   const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&$('#panel').contains(ae))return;
-  const q=D.quiz,now=Date.now()+(D.z-Date.now());
+  const q=D.quiz,now=sunucuSimdi(),fazIndex=FAZLAR.findIndex(([f])=>f===D.faz);
   $('#panel').innerHTML=`<h1>⚜ Anadolu Tahtı · Yönetim</h1>
-  <div class="kart" style="margin-bottom:12px"><div class="satir"><b>Aşama:</b>${FAZLAR.map(([f,a])=>`<button class="${D.faz===f?'aktif':''}" onclick="if(confirm('${a} aşamasına geçilsin mi?'))k({komut:'faz',faz:'${f}'})">${a}</button>`).join('')}
+  <div class="kart" style="margin-bottom:12px"><div class="satir"><b>Aşama:</b><button class="ana" ${D.faz==='bitti'?'disabled':''} onclick="k({komut:'sonrakiFaz'})">Sıradaki aşama ▶</button>${FAZLAR.map(([f,a],i)=>`<button class="${D.faz===f?'aktif':''}" ${i<fazIndex?'disabled title="Aşama sırası geriye dönmez"':''} onclick="if(confirm('${a} aşamasına geçilsin mi?'))k({komut:'faz',faz:'${f}'})">${a}</button>`).join('')}
    ${D.fazBit?`<span style="margin-left:auto;font:800 22px Cinzel;color:var(--altin)">⏳ ${Math.floor(Math.max(0,D.fazBit-now)/60000)}:${String(Math.floor(Math.max(0,D.fazBit-now)/1000)%60).padStart(2,'0')}</span><button onclick="k({komut:'sure',dk:2})">+2 dk</button><button onclick="k({komut:'sure',dk:-2})">−2 dk</button>`:''}</div>
    <div class="satir ipucu">Oyuncu adresi: <b style="color:var(--altin)">${adres}</b> · Ekran: ${adres}/ekran · Barış ${D.K.fazSure.baris} dk, Savaş ${D.K.fazSure.savas} dk, Taht ${D.K.fazSure.taht} dk
    <button onclick="const b=prompt('Barış/Savaş/Taht dakika (örn. 10,25,10)','${D.K.fazSure.baris},${D.K.fazSure.savas},${D.K.fazSure.taht}');if(b){const [x,y,z]=b.split(',').map(Number);k({komut:'fazSure',fazSure:{baris:x,savas:y,taht:z}})}">Süreleri değiştir</button></div></div>

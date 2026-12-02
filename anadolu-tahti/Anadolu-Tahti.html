@@ -239,7 +239,7 @@ function istihbarat(tid,rid,kesin){S.intel[tid]=S.intel[tid]||{};const g=mevcutA
 
 function yeniDurum(n, adlar){
   return {
-    faz:'kurulum', tur:0, sira:0, ittifak:[], intel:{}, log:[], saldiri:{}, tasima:{},
+    faz:'kurulum', tur:0, sira:0, siraListe:[], ittifak:[], intel:{}, log:[], saldiri:{}, tasima:{},
     takimlar:Array.from({length:n},(_,i)=>({id:i,ad:adlar?.[i]||AD_ONERI[i],renk:RENK[i][1],altin:0,gida:0,toprakHak:0,askerHak:0,elendi:false})),
     b:REG.map(()=>({sahip:null,asker:0,kale:false,pazar:false,ciftlik:false,kisla:false,notr:null,sandik:false})),
     baskent:{}, quiz:null, hazine:hazineUret(12), turnuvaNo:0, sorular:{...SORU_VARSAYILAN}, qi:{toprak:0,asker:0,kaynak:0},
@@ -302,7 +302,7 @@ function turnuvaOdul(a,b){
   ses('zafer');perde(`<div style="text-align:center">${armaSVG(a,90)}<div class="odul">${takim(a).ad} turnuvayı kazandı!</div><button class="ana" onclick="perdeKapat()">Tamam</button></div>`);
 }
 function kaydet(){if(SIM)return;try{localStorage.setItem(ANAHTAR,JSON.stringify({S,AYAR}))}catch(e){}}
-function yukle(){try{const v=JSON.parse(localStorage.getItem(ANAHTAR));if(v&&v.S){S=v.S;AYAR={...AYAR_VARSAYILAN,...v.AYAR};S.ui.goster=false;S.hazine=S.hazine||hazineUret(12);S.turnuvaNo=S.turnuvaNo||0;return true}}catch(e){}return false}
+function yukle(){try{const v=JSON.parse(localStorage.getItem(ANAHTAR));if(v&&v.S){S=v.S;AYAR={...AYAR_VARSAYILAN,...v.AYAR};S.ui.goster=false;S.hazine=S.hazine||hazineUret(12);S.turnuvaNo=S.turnuvaNo||0;S.siraListe=S.siraListe||(S.faz==='oyun'?aktifTakimlar().map(t=>t.id):[]);return true}}catch(e){}return false}
 function islem(fn){if(!SIM)GECMIS.push(JSON.stringify(S));if(GECMIS.length>60)GECMIS.shift();const r=fn();kaydet();ciz();return r}
 function geriAl(){const s=GECMIS.pop();if(!s)return bildir('Geri alınacak bir şey yok');S=JSON.parse(s);kaydet();ciz();bildir('Son işlem geri alındı')}
 function gunluk(m){S.log.unshift((S.tur?'T'+S.tur+' · ':'')+m);S.log=S.log.slice(0,80)}
@@ -951,11 +951,11 @@ function yeniTur(){
   if(S.tur>=AYAR.turSayisi) return oyunBitir();
   let olay;
   islem(()=>{
-    S.tur++;S.sira=0;S.saldiri={};S.tasima={};S.indirim=false;S.firtina=false;S.parali=false;
+    S.tur++;S.sira=0;S.siraListe=aktifTakimlar().map(t=>t.id);S.saldiri={};S.tasima={};S.indirim=false;S.firtina=false;S.parali=false;
     aktifTakimlar().forEach(t=>{const g=gelirHesap(t);t.altin+=g.altin;t.gida+=g.gida;topraklar(t.id).forEach(i=>{if(S.b[i].kisla)S.b[i].asker+=AYAR.gelir.kisla})});
     olay=rastgele(OLAYLAR);const ek=olay.uygula();S.sonOlay={...olay,ek};
     gunluk('— '+S.tur+'. TUR — Olay: '+olay.ad+(ek?' · '+ek:''));
-    S.ui.takim=aktifTakimlar()[0]?.id??null;S.ui.mod=null;S.ui.kaynak=null;
+    S.ui.takim=S.siraListe[0]??null;S.ui.mod=null;S.ui.kaynak=null;
   });
   ses('gong');
   perde(`<div style="text-align:center"><h2 style="font-size:40px;color:var(--altin)">${S.tur}. TUR</h2><p class="ipucu">Gelirler dağıtıldı: her bölge +${AYAR.gelir.bolge} altın, +${AYAR.gelir.gida} gıda · başkent +${AYAR.gelir.baskent} · tam bölge seti ekstra</p>
@@ -963,9 +963,17 @@ function yeniTur(){
    <button class="ana" onclick="perdeKapat()" style="margin-top:12px;font-size:18px">Tura başla ▶</button></div>`);
 }
 function siradaki(){
-  const ts=aktifTakimlar();
-  islem(()=>{S.sira++;S.ui.mod=null;S.ui.kaynak=null;if(S.sira<ts.length)S.ui.takim=ts[S.sira].id});
-  if(S.sira>=ts.length) yeniTur();
+  let sonraki=null;
+  islem(()=>{
+    S.ui.mod=null;S.ui.kaynak=null;
+    while(S.sira+1<(S.siraListe||[]).length){
+      S.sira++;
+      const id=S.siraListe[S.sira];
+      if(takim(id)&&!takim(id).elendi){sonraki=id;break}
+    }
+    S.ui.takim=sonraki;
+  });
+  if(sonraki==null)yeniTur();
 }
 function puan(t){
   const ts=topraklar(t.id);let p=ts.length*10;if(S.baskent[t.id]!=null)p+=30;
@@ -1044,7 +1052,7 @@ function cizYan(){
     if(kat==='kaynak') h+=`<div class="kutu"><p class="ipucu">Dağıtılmamış asker kalırsa savaş başlarken başkente gider. Boş kalan bölgelere 60–150 arası gizli bağımsız asker yerleşir.</p></div><button class="ana" onclick="fazGec('oyun')">⚔ Savaş Çağını başlat ▶</button>`;
   }
   if(S.faz==='oyun'){
-    const ts=aktifTakimlar(), sirada=ts[S.sira];
+    const sirada=takim((S.siraListe||[])[S.sira])||aktifTakimlar()[0];
     h+=`<div class="kutu"><h3>${S.tur}. tur · ${S.sonOlay?S.sonOlay.ikon+' '+S.sonOlay.ad:''}</h3>
      <p>Sıra: <b style="color:${sirada?.renk}">${sirada?.ad||'-'}</b> ${t&&sirada&&t.id!==sirada.id?`<span class="rozet">işlem yapan: ${t.ad}</span>`:''}</p>
      ${t?`<p class="ipucu">🪙 ${t.altin} altın · 🌾 ${t.gida} gıda · saldırı ${(S.saldiri[t.id]||0)}/${AYAR.turSaldiri} · taşıma ${S.tasima[t.id]?'1/1':'0/1'}</p>`:''}
