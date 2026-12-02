@@ -65,6 +65,24 @@ const HAZINE_ODUL = [['150 Altın', t => t.altin += 150], ['100 Altın', t => t.
 let S;
 const simdi = () => Date.now();
 const metinTemiz = (s, en = 20) => String(s ?? '').replace(/[<>&"']/g, '').trim().slice(0, en);
+const soruTemiz = (s, en = 180) => String(s ?? '').replace(/<[^>]*>/g, '').replace(/[<>]/g, '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, en);
+const soruKopya = () => JSON.parse(JSON.stringify(SORULAR));
+function soruBankasiDuzelt(h) {
+  const cik = {};
+  for (const kat of Object.keys(SORULAR)) {
+    const liste = (Array.isArray(h?.[kat]) ? h[kat] : [])
+      .map(x => Array.isArray(x) ? [soruTemiz(x[0], 180), soruTemiz(x[1], 80)] : null)
+      .filter(x => x?.[0] && x?.[1]);
+    cik[kat] = liste.length ? liste : soruKopya()[kat];
+  }
+  return cik;
+}
+function soruGirdi(kat, soru, cevap) {
+  if (!SORULAR[kat]) hata('Kategori yok');
+  const q = soruTemiz(soru, 180), a = soruTemiz(cevap, 80);
+  if (!q || !a) hata('Soru ve cevap gerekli');
+  return [q, a];
+}
 const rnd = (a, b) => a + Math.random() * (b - a);
 const rastgele = a => a.length ? a[Math.floor(Math.random() * a.length)] : null;
 const kod4 = () => String(Math.floor(1000 + Math.random() * 9000));
@@ -78,12 +96,12 @@ function yeniDurum(n = 10) {
     takimlar: Array.from({ length: n }, (_, i) => ({ id: i, ad: RENK[i][0], renk: RENK[i][1], sifre: sifre(), altin: 0, gida: K.gida.baslangic, toprakHak: 0, bot: false, elendi: false, korkak: 0, ihanet: 0 })),
     b: REG.map(() => ({ sahip: null, asker: 0, yerli: 0, sur: false, pazar: false, kisla: false, ciftlik: false, top: 0, kilit: 0 })),
     baskent: {}, ordular: [], savaslar: [], haraclar: [], ittifak: [], ittifakTeklif: [], intel: {},
-    quiz: null, qi: { toprak: 0, asker: 0, kaynak: 0, altin: 0 },
+    quiz: null, qi: { toprak: 0, asker: 0, kaynak: 0, altin: 0 }, sorular: soruKopya(),
     hazine: Array.from({ length: 12 }, (_, i) => { let k; do { k = Array.from({ length: 4 }, () => KOD_HARF[Math.floor(Math.random() * KOD_HARF.length)]).join(''); } while (kodlar.has(k)); kodlar.add(k); return { kod: k, odul: i, kim: null }; }),
     haber: [], sonGelir: simdi(), sonOlay: simdi(), indirimBit: 0, oid: 1,
   };
 }
-function yukle() { try { S = JSON.parse(fs.readFileSync(KAYIT, 'utf8')); S.b.forEach(b => { b.yerli ??= 0; b.ciftlik ??= false; }); S.takimlar.forEach(t => { t.gida ??= K.gida.baslangic; }); console.log('Kayıtlı oyun yüklendi.'); } catch { S = yeniDurum(); } }
+function yukle() { try { S = JSON.parse(fs.readFileSync(KAYIT, 'utf8')); S.b.forEach(b => { b.yerli ??= 0; b.ciftlik ??= false; }); S.takimlar.forEach(t => { t.gida ??= K.gida.baslangic; }); S.sorular = soruBankasiDuzelt(S.sorular); console.log('Kayıtlı oyun yüklendi.'); } catch { S = yeniDurum(); } }
 let kirli = false;
 function kaydet() { kirli = true; }
 setInterval(() => {
@@ -356,7 +374,7 @@ const OLAYLAR = [
   { ad: 'İsyan', ikon: '✊', f: () => { const z = aktif().sort((a, b) => topraklar(b.id).length - topraklar(a.id).length)[0]; if (!z) return ''; const i = rastgele(topraklar(z.id).filter(i => S.baskent[z.id] !== i)); if (i == null) return 'Halk sakin'; S.b[i].asker = Math.round(S.b[i].asker * .7); return `En büyük krallık ${z.ad}: ${REG[i].ad} bölgesinde isyan, askerlerin %30'u dağıldı`; } },
   { ad: 'Altın Soru', ikon: '⚡', f: () => { altinSoru(); return 'İlk doğru cevap veren 100 altın kazanır! Telefonlara bakın!'; } },
 ];
-function altinSoru() { const L = SORULAR.altin; const [q, a] = L[S.qi.altin % L.length]; S.qi.altin++; S.quiz = { kat: 'altin', soru: q, cevap: a, bas: simdi(), bit: simdi() + 45000, durum: 'acik', cevaplar: {} }; }
+function altinSoru() { const L = S.sorular.altin; const [q, a] = L[S.qi.altin % L.length]; S.qi.altin++; S.quiz = { kat: 'altin', soru: q, cevap: a, bas: simdi(), bit: simdi() + 45000, durum: 'acik', cevaplar: {} }; }
 function tik() {
   const z = simdi(); let degisti = false;
   for (const o of [...S.ordular]) if (z >= o.varis) { o.bekliyor = false; varis(o); degisti = true; }
@@ -413,13 +431,17 @@ function puan(t) {
 /* ---------------- YÖNETİM KOMUTLARI ---------------- */
 function yonetim(k) {
   switch (k.komut) {
-    case 'yeniOyun': { const ys = S.yonetimSifre; S = yeniDurum(Math.max(2, Math.min(12, k.takimSayisi | 0 || 10))); S.yonetimSifre = ys; haber('Yeni oyun kuruldu'); tumune({ t: 'yenile' }); return 'Yeni oyun kuruldu'; }
+    case 'yeniOyun': { const ys = S.yonetimSifre, sorular = S.sorular; S = yeniDurum(Math.max(2, Math.min(12, k.takimSayisi | 0 || 10))); S.yonetimSifre = ys; S.sorular = sorular || soruKopya(); haber('Yeni oyun kuruldu'); tumune({ t: 'yenile' }); return 'Yeni oyun kuruldu'; }
     case 'faz': return fazGec(k.faz, !!k.zorla);
     case 'sonrakiFaz': { const i = FAZ_SIRA.indexOf(S.faz); if (i < 0 || i === FAZ_SIRA.length - 1) hata('Sonraki aşama yok'); return fazGec(FAZ_SIRA[i + 1]); }
     case 'takimAd': { const t = T(k.takim); if (!t) hata('Takım yok'); const ad = metinTemiz(k.ad, 24); if (!ad) hata('Ad boş olamaz'); t.ad = ad; return 'Ad değişti'; }
     case 'bot': T(k.takim).bot = !!k.acik; return 'Tamam';
     case 'tumBot': S.takimlar.forEach(t => { if (!baglilar(t.id)) t.bot = !!k.acik; }); return 'Bağlı olmayan takımlar bota verildi';
-    case 'soru': { const L = SORULAR[k.kat]; if (!L) hata('Kategori yok'); const [q, a] = k.soru ? [metinTemiz(k.soru, 180), metinTemiz(k.cevap, 80)] : L[S.qi[k.kat] % L.length]; if (!q || !a) hata('Soru ve cevap gerekli'); if (!k.soru) S.qi[k.kat]++; const sure = Math.max(5, Math.min(180, +k.sure || 30)); S.quiz = { kat: k.kat, soru: q, cevap: a, bas: simdi(), bit: simdi() + sure * 1000, durum: 'acik', cevaplar: {} }; tumune({ t: 'olay', tur: 'soru' }); return 'Soru açıldı'; }
+    case 'soru': { const L = S.sorular[k.kat]; if (!L) hata('Kategori yok'); const [q, a] = k.soru ? soruGirdi(k.kat, k.soru, k.cevap) : L[S.qi[k.kat] % L.length]; if (!k.soru) S.qi[k.kat]++; const sure = Math.max(5, Math.min(180, +k.sure || 30)); S.quiz = { kat: k.kat, soru: q, cevap: a, bas: simdi(), bit: simdi() + sure * 1000, durum: 'acik', cevaplar: {} }; tumune({ t: 'olay', tur: 'soru' }); return 'Soru açıldı'; }
+    case 'soruEkle': { const [q, a] = soruGirdi(k.kat, k.soru, k.cevap); S.sorular[k.kat].push([q, a]); return 'Soru havuza eklendi'; }
+    case 'soruDuzenle': { const [q, a] = soruGirdi(k.kat, k.soru, k.cevap); const L = S.sorular[k.kat], i = k.index | 0; if (!L[i]) hata('Soru bulunamadı'); L[i] = [q, a]; return 'Soru güncellendi'; }
+    case 'soruSil': { const L = S.sorular[k.kat]; if (!L) hata('Kategori yok'); const i = k.index | 0; if (!L[i]) hata('Soru bulunamadı'); if (L.length <= 1) hata('Kategoride en az bir soru kalmalı'); L.splice(i, 1); return 'Soru silindi'; }
+    case 'soruSifirla': { if (k.kat) { if (!SORULAR[k.kat]) hata('Kategori yok'); S.sorular[k.kat] = soruKopya()[k.kat]; } else S.sorular = soruKopya(); return 'Sorular özgün listeye döndürüldü'; }
     case 'soruKapat': if (S.quiz) { S.quiz.durum = 'kapali'; S.quiz.bit = simdi(); } return 'Soru kapandı';
     case 'soruIptal': S.quiz = null; return 'Soru iptal';
     case 'isaret': if (S.quiz?.cevaplar[k.takim]) S.quiz.cevaplar[k.takim].dogru = !!k.dogru; else if (S.quiz) S.quiz.cevaplar[k.takim] = { metin: '(sözlü)', ms: 1e9, dogru: !!k.dogru, oyuncu: 'moderatör' }; return 'İşaretlendi';
@@ -525,7 +547,7 @@ function gorunum(kim, z = simdi()) {
     ittifakTeklif: S.ittifakTeklif.filter(x => yon || x.kime === tid || x.kimden === tid),
     quiz: S.quiz ? { kat: S.quiz.kat, soru: S.quiz.soru, bas: S.quiz.bas, bit: S.quiz.bit, durum: S.quiz.durum, kazanan: S.quiz.kazanan, cevapSay: Object.keys(S.quiz.cevaplar).length, ...(S.quiz.durum !== 'acik' || yon ? { cevap: S.quiz.cevap } : {}), ...(yon ? { cevaplar: S.quiz.cevaplar } : tid != null && S.quiz.cevaplar[tid] ? { benim: S.quiz.cevaplar[tid].metin } : {}) } : null,
     ...(tid != null ? { gelir: gelir(tid), cephe: cepheSay(tid), intel: S.intel[tid] || {} } : {}),
-    ...(yon ? { hazine: S.hazine.map(h => ({ kod: h.kod, odul: HAZINE_ODUL[h.odul % HAZINE_ODUL.length][0], kim: h.kim })), yonetimSifre: S.yonetimSifre } : {}),
+    ...(yon ? { hazine: S.hazine.map(h => ({ kod: h.kod, odul: HAZINE_ODUL[h.odul % HAZINE_ODUL.length][0], kim: h.kim })), yonetimSifre: S.yonetimSifre, sorular: S.sorular } : {}),
   };
 }
 

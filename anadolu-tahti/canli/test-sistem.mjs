@@ -86,6 +86,23 @@ try {
   r = await komut(admin, { komut: 'faz', faz: 'olmayan' });
   assert(r.t === 'hata', 'geçersiz aşama kabul edildi');
 
+  assert(admin.durumlar.at(-1).sorular?.toprak?.length > 0, 'yönetim durumunda soru havuzu yok');
+  r = await komut(admin, { komut: 'soruDuzenle', kat: 'toprak', index: 0, soru: 'Havuz test sorusu?', cevap: '42' });
+  assert(r.t === 'tamam', 'soru düzenlenemedi: ' + r.m);
+  await bekleSart(() => admin.durumlar.at(-1).sorular?.toprak?.[0]?.[0] === 'Havuz test sorusu?', 'düzenlenen soru durumda görünmedi');
+  r = await komut(admin, { komut: 'soruEkle', kat: 'toprak', soru: 'Eklenen <b>test</b> sorusu?', cevap: 'evet' });
+  assert(r.t === 'tamam', 'soru eklenemedi: ' + r.m);
+  await bekleSart(() => admin.durumlar.at(-1).sorular?.toprak?.some(x => x[0].includes('Eklenen test')), 'eklenen soru durumda görünmedi');
+  assert(!admin.durumlar.at(-1).sorular.toprak.some(x => x[0].includes('<b>')), 'soru metni HTML temizlenmedi');
+  r = await komut(admin, { komut: 'soru', kat: 'toprak', sure: 5 });
+  assert(r.t === 'tamam', 'havuzdan soru açılamadı: ' + r.m);
+  await bekleSart(() => admin.durumlar.at(-1).quiz?.soru === 'Havuz test sorusu?', 'otomatik soru özelleştirilmiş havuzdan gelmedi');
+  r = await komut(admin, { komut: 'soruIptal' });
+  assert(r.t === 'tamam', 'test sorusu iptal edilemedi');
+  const eklenenIndex = admin.durumlar.at(-1).sorular.toprak.findIndex(x => x[0].includes('Eklenen test'));
+  r = await komut(admin, { komut: 'soruSil', kat: 'toprak', index: eklenenIndex });
+  assert(r.t === 'tamam', 'eklenen soru silinemedi: ' + r.m);
+
   r = await eylem(oyuncu, { tur: 'baskent', bolge: 0 });
   assert(r.t === 'tamam', 'başkent kurulamadı: ' + r.m);
   r = await komut(admin, { komut: 'faz', faz: 'baris' });
@@ -106,6 +123,18 @@ try {
     const d = admin.durumlar.at(-1);
     return d.b[0].top === 1 && d.ordular.length === 1;
   }, 'negatif top sayısı kaynak bölgede top üretti veya ordu oluşmadı');
+
+  r = await komut(admin, { komut: 'soruEkle', kat: 'altin', soru: 'Kalıcı özel soru?', cevap: 'evet' });
+  assert(r.t === 'tamam', 'kalıcılık test sorusu eklenemedi');
+  await bekleSart(() => admin.durumlar.at(-1).sorular?.altin?.some(x => x[0] === 'Kalıcı özel soru?'), 'kalıcılık test sorusu görünmedi');
+  r = await komut(admin, { komut: 'yeniOyun', takimSayisi: 4 });
+  assert(r.t === 'tamam', 'yeni oyun kurulamadı: ' + r.m);
+  await bekleSart(() => {
+    const d = admin.durumlar.at(-1);
+    return d.faz === 'lobi' && d.takimlar.length === 4 && d.sorular?.altin?.some(x => x[0] === 'Kalıcı özel soru?');
+  }, 'özel sorular yeni oyuna taşınmadı');
+  await beklems(3400);
+  assert(fs.readFileSync(KAYIT, 'utf8').includes('Kalıcı özel soru?'), 'özel sorular kayıt dosyasına yazılmadı');
 
   console.log('✔ sistem testleri geçti');
 } finally {
