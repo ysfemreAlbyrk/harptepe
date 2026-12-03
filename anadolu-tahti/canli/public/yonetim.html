@@ -21,15 +21,25 @@ td input{width:120px;padding:4px}
 .sh-ust h3{margin:0}
 .sh-katlar{display:flex;gap:6px;flex-wrap:wrap}
 .soru-liste{max-height:390px;overflow:auto;padding-right:4px}
-.soru-satir{display:grid;grid-template-columns:34px minmax(220px,1fr) minmax(120px,190px) auto;gap:8px;align-items:center;padding:8px;margin:7px 0;border:1px solid #3c3324;background:rgba(10,14,24,.46)}
-.soru-no{width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--line);color:var(--altin);font-weight:800}
-.soru-satir textarea{min-height:48px;resize:vertical;padding:8px;font-size:14px}
-.soru-satir input{padding:8px;font-size:14px}
+.soru-satir{padding:8px;margin:7px 0;border:1px solid #3c3324;background:rgba(10,14,24,.46);border-radius:6px}
+.ss-ust{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:start}
+.soru-no{width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--line);color:var(--altin);font-weight:800;margin-top:6px}
+.soru-satir textarea,.soru-ekle textarea{min-height:44px;resize:vertical;padding:8px;font-size:14px;width:100%}
 .soru-aks{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
-.soru-ekle{display:grid;grid-template-columns:minmax(220px,1fr) minmax(120px,190px) auto;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #4a3b20}
-.soru-ekle textarea{min-height:44px;resize:vertical;padding:8px}
-.soru-ekle input{padding:8px}
-@media(max-width:760px){.soru-satir,.soru-ekle{grid-template-columns:1fr}.soru-no{display:none}.soru-aks{justify-content:flex-start}}
+.ss-siklar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+.ss-sik{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:8px;border-left:4px solid;background:rgba(255,255,255,.03)}
+.ss-sik.ss0{border-left-color:#e63552}.ss-sik.ss1{border-left-color:#2c7ce0}.ss-sik.ss2{border-left-color:#f2a815}.ss-sik.ss3{border-left-color:#2aad5c}
+.ss-sik input[type=radio]{width:17px;height:17px;accent-color:#4fb06a;flex:0 0 auto;cursor:pointer}
+.ss-sik .ss-metin{flex:1;min-width:0;padding:6px;font-size:13.5px}
+.ss-sik:has(input[type=radio]:checked){background:rgba(79,176,106,.14);box-shadow:inset 0 0 0 1px rgba(79,176,106,.5)}
+.soru-ekle{margin-top:12px;padding-top:10px;border-top:1px solid #4a3b20}
+.soru-ekle .ss-siklar{margin-top:8px}
+.sik-rozet{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:6px;color:#fff;font-size:11.5px;font-weight:800;vertical-align:-5px;margin-right:3px}
+.sik-rozet.s0{background:#b81f3c}.sik-rozet.s1{background:#1457b0}.sik-rozet.s2{background:#cf8406}.sik-rozet.s3{background:#1a8045}
+.sik-rozet.bos{background:#444d5f}
+.qsik{display:inline-block;padding:3px 8px;margin:2px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+.qsik.d{border-color:var(--yesil);color:#9fe8b5;font-weight:700}
+@media(max-width:760px){.ss-ust{grid-template-columns:1fr}.soru-no{display:none}.soru-aks{justify-content:flex-start}.ss-siklar{grid-template-columns:1fr}}
 </style></head><body>
 <div id="giris"><h1>⚜ Yönetim</h1><p class="ipucu">Sunucu penceresinde yazan yönetim şifresini gir.</p><input id="sifre" style="width:100%;font-size:22px;text-align:center" onkeydown="if(event.key==='Enter')gir()"><button class="ana" style="width:100%;margin-top:10px" onclick="gir()">Gir</button></div>
 <div id="panel" style="display:none"></div>
@@ -50,18 +60,21 @@ function baglan(){ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://
   ws.onclose=()=>setTimeout(baglan,1500)}
 let adres='';fetch('adres').then(r=>r.json()).then(a=>adres=a.adres);
 function soruKatSec(kat){soruKat=kat;ciz()}
-function soruKaydet(i){const q=$('#sq-'+i),c=$('#sc-'+i);if(!q||!c)return;k({komut:'soruDuzenle',kat:soruKat,index:i,soru:q.value,cevap:c.value})}
-function soruHemen(i){const q=$('#sq-'+i),c=$('#sc-'+i);if(!q||!c)return;k({komut:'soru',kat:soruKat,soru:q.value,cevap:c.value,sure:30})}
-function soruEkle(){const q=$('#yeni-soru'),c=$('#yeni-cevap');if(!q.value.trim()||!c.value.trim())return bildir('Yeni soru ve cevabını yaz','hata');k({komut:'soruEkle',kat:soruKat,soru:q.value,cevap:c.value})}
+function soruOku(i){const q=$('#sq-'+i);if(!q)return null;const siklar=[0,1,2,3].map(j=>($('#ss-'+i+'-'+j)?.value||'').trim());const secili=document.querySelector('input[name=sd-'+i+']:checked');return {soru:q.value,siklar,dogru:secili?+secili.value:0}}
+function soruKaydet(i){const v=soruOku(i);if(!v)return;k({komut:'soruDuzenle',kat:soruKat,index:i,...v})}
+function soruHemen(i){const v=soruOku(i);if(!v)return;k({komut:'soru',kat:soruKat,sure:30,...v})}
+function yeniSoruOku(){const q=$('#yeni-soru');const siklar=[0,1,2,3].map(j=>($('#yeni-sik-'+j)?.value||'').trim());const secili=document.querySelector('input[name=yeni-dogru]:checked');return {soru:q.value,siklar,dogru:secili?+secili.value:0}}
+function soruEkle(){const v=yeniSoruOku();if(!v.soru.trim()||v.siklar.some(x=>!x))return bildir('Soruyu ve 4 şıkkı yaz, doğruyu işaretle','hata');k({komut:'soruEkle',kat:soruKat,...v})}
+function soruOzelHemen(){const v=yeniSoruOku();if(!v.soru.trim()||v.siklar.some(x=>!x))return bildir('Soruyu ve 4 şıkkı yaz, doğruyu işaretle','hata');k({komut:'soru',kat:soruKat,sure:30,...v})}
 function soruSil(i){if(confirm((i+1)+'. soru silinsin mi?'))k({komut:'soruSil',kat:soruKat,index:i})}
 function soruSifirla(kat){if(confirm(kat?'Bu kategorideki sorular özgün listeye dönsün mü?':'TÜM sorular özgün listeye dönsün mü?'))k({komut:'soruSifirla',kat})}
 function soruKart(){
   const bank=D.sorular||{};if(!bank[soruKat])soruKat='toprak';const liste=bank[soruKat]||[];
   return `<div class="kart soru-havuzu"><div class="sh-ust"><h3>📚 Soru havuzu</h3><div class="sh-katlar">${SORU_KAT.map(([kat,ad])=>`<button class="${soruKat===kat?'aktif':''}" onclick="soruKatSec('${kat}')">${ad} (${(bank[kat]||[]).length})</button>`).join('')}</div>
    <div class="satir"><button onclick="soruSifirla(soruKat)">Kategoriyi sıfırla</button><button class="tehlike" onclick="soruSifirla()">Tümünü sıfırla</button></div></div>
-  <p class="ipucu" style="margin-top:0">Yarışma düğmeleri sıradaki soruyu bu havuzdan seçer. Bir satırı değiştirince alandan çıktığında otomatik kaydedilir; <b>▶ Sor</b> ile o soruyu hemen açabilirsin.</p>
-  <div class="soru-liste">${liste.map(([s,c],i)=>`<div class="soru-satir"><div class="soru-no">${i+1}</div><textarea id="sq-${i}" maxlength="180" onchange="soruKaydet(${i})">${HTML(s)}</textarea><input id="sc-${i}" maxlength="80" value="${HTML(c)}" onchange="soruKaydet(${i})"><div class="soru-aks"><button class="ana" onclick="soruHemen(${i})">▶ Sor</button><button onclick="soruKaydet(${i})">Kaydet</button><button class="tehlike" ${liste.length<=1?'disabled':''} onclick="soruSil(${i})">Sil</button></div></div>`).join('')}</div>
-  <div class="soru-ekle"><textarea id="yeni-soru" maxlength="180" placeholder="Yeni soru yaz..."></textarea><input id="yeni-cevap" maxlength="80" placeholder="Cevabı"><button class="ana" onclick="soruEkle()">+ Havuza ekle</button></div></div>`;
+  <p class="ipucu" style="margin-top:0">Her soru 4 şıklı; <b>◉ işaretli şık doğru cevap</b>. Şıklar oyunculara her seferinde karışık gelir (ilk şık hep aynı yerde olmaz). Yarışma düğmeleri sıradaki soruyu havuzdan seçer; <b>▶ Sor</b> o soruyu hemen açar.</p>
+  <div class="soru-liste">${liste.map((x,i)=>`<div class="soru-satir"><div class="ss-ust"><div class="soru-no">${i+1}</div><textarea id="sq-${i}" maxlength="180" onchange="soruKaydet(${i})">${HTML(x.s)}</textarea><div class="soru-aks"><button class="ana" onclick="soruHemen(${i})">▶ Sor</button><button onclick="soruKaydet(${i})">Kaydet</button><button class="tehlike" ${liste.length<=1?'disabled':''} onclick="soruSil(${i})">Sil</button></div></div><div class="ss-siklar">${[0,1,2,3].map(j=>`<label class="ss-sik ss${j}"><input type="radio" name="sd-${i}" value="${j}" ${j===x.d?'checked':''} onchange="soruKaydet(${i})"><input class="ss-metin" id="ss-${i}-${j}" maxlength="90" value="${HTML(x.sik[j]||'')}" onchange="soruKaydet(${i})"></label>`).join('')}</div></div>`).join('')}</div>
+  <div class="soru-ekle"><textarea id="yeni-soru" maxlength="180" placeholder="Yeni soru yaz..."></textarea><div class="ss-siklar">${[0,1,2,3].map(j=>`<label class="ss-sik ss${j}"><input type="radio" name="yeni-dogru" value="${j}" ${j===0?'checked':''}><input class="ss-metin" id="yeni-sik-${j}" maxlength="90" placeholder="${'ABCD'[j]}. şık"></label>`).join('')}</div><div class="satir" style="margin-top:8px"><button class="ana" onclick="soruEkle()">+ Havuza ekle</button><button onclick="soruOzelHemen()">▶ Havuza eklemeden hemen sor</button></div></div></div>`;
 }
 function ciz(){
   const ae=document.activeElement;if(ae&&['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)&&$('#panel').contains(ae))return;
@@ -74,10 +87,11 @@ function ciz(){
   <div class="grid">
    <div class="kart"><h3>Yarışma</h3>
     <div class="satir"><button onclick="k({komut:'soru',kat:'toprak'})">🏳 Toprak sorusu</button><button onclick="k({komut:'soru',kat:'asker'})">🛡 Asker sorusu</button><button onclick="k({komut:'soru',kat:'kaynak'})">🪙 Kaynak sorusu</button><button onclick="k({komut:'altinSoru'})">⚡ Altın soru</button>
-    <button onclick="const s=prompt('Kendi sorun:');if(!s)return;const c=prompt('Cevabı:');const kt=prompt('Kategori: toprak / asker / kaynak','toprak');k({komut:'soru',kat:kt,soru:s,cevap:c})">✎ Kendi sorun</button></div>
-    ${q?`<div style="margin-top:8px"><b>${q.soru}</b> → <span class="d">${q.cevap}</span> · ${q.durum==='acik'?'⏳ '+Math.max(0,Math.ceil((q.bit-now)/1000))+' sn':'kapalı'}</div>
-     <div style="margin-top:6px">${D.takimlar.filter(t=>!t.elendi).map(t=>{const c=q.cevaplar?.[t.id];return `<div class="cv"><span>${armaSVG(t.id,t.renk,14)} ${t.ad}: <b>${c?c.metin:'—'}</b> ${c?'<span class="ipucu">'+(c.ms<1e8?(c.ms/1000).toFixed(1)+' sn':'')+'</span>':''}</span><span class="${c?.dogru?'d':'y'}">${c?(c.dogru?'✔ doğru':'✘'):''}</span><span><button onclick="k({komut:'isaret',takim:${t.id},dogru:true})">✔</button><button onclick="k({komut:'isaret',takim:${t.id},dogru:false})">✘</button></span></div>`}).join('')}</div>
-     <div class="satir" style="margin-top:8px"><button onclick="k({komut:'soruKapat'})">⏹ Süreyi bitir</button>${q.kat!=='altin'?`<button class="ana" onclick="k({komut:'odul'})">Ödülleri dağıt ▶</button>`:''}<button class="tehlike" onclick="k({komut:'soruIptal'})">İptal</button></div>`:'<p class="ipucu">Açık soru yok. Takımlar telefondan cevap yazar, en hızlı doğru otomatik bulunur; gerekirse ✔/✘ ile düzelt.</p>'}
+    <button onclick="$('#yeni-soru').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('#yeni-soru').focus(),350)">✎ Özel soru ↓</button></div>
+    ${q?`<div style="margin-top:8px"><b>${q.soru}</b> · ${q.durum==='acik'?'⏳ '+Math.max(0,Math.ceil((q.bit-now)/1000))+' sn':'kapalı'} · ${q.cevapSay} cevap</div>
+     <div style="margin:7px 0">${q.siklar.map((m,j)=>`<span class="qsik ${j===q.dogru?'d':''}"><span class="sik-rozet s${j}">${'ABCD'[j]}</span>${m}${j===q.dogru?' ✔':''}</span>`).join('')}</div>
+     <div style="margin-top:6px">${D.takimlar.filter(t=>!t.elendi).map(t=>{const c=q.cevaplar?.[t.id];return `<div class="cv"><span>${armaSVG(t.id,t.renk,14)} ${t.ad}: ${c?(c.sik>=0?`<span class="sik-rozet s${c.sik}">${'ABCD'[c.sik]}</span>`:'<span class="sik-rozet bos">?</span>')+(c.sik>=0?q.siklar[c.sik]:'(sözlü)')+' <span class="ipucu">'+(c.ms<1e8?(c.ms/1000).toFixed(1)+' sn':'')+'</span>':'—'}</span><span class="${c?.dogru?'d':'y'}">${c?(c.dogru?'✔ doğru':'✘'):''}</span><span><button onclick="k({komut:'isaret',takim:${t.id},dogru:true})">✔</button><button onclick="k({komut:'isaret',takim:${t.id},dogru:false})">✘</button></span></div>`}).join('')}</div>
+     <div class="satir" style="margin-top:8px"><button onclick="k({komut:'soruKapat'})">⏹ Süreyi bitir</button>${q.kat!=='altin'?`<button class="ana" onclick="k({komut:'odul'})">Ödülleri dağıt ▶</button>`:''}<button class="tehlike" onclick="k({komut:'soruIptal'})">İptal</button></div>`:'<p class="ipucu">Açık soru yok. Takımlar telefondan 4 şıktan birini işaretler; en hızlı doğru otomatik bulunur, gerekirse ✔/✘ ile düzelt.</p>'}
    </div>
    <div class="kart"><h3>Olaylar</h3><div class="satir">${['Bereket Yılı','Veba','Kara Pazar','İsyan','Altın Soru'].map(o=>`<button onclick="k({komut:'olay',ad:'${o}'})">${o}</button>`).join('')}</div>
     <h3 style="margin-top:12px">Hazine kodları</h3><div class="satir" style="font-size:13px">${D.hazine.map(x=>`<span style="padding:3px 6px;border:1px solid var(--line);${x.kim!=null?'opacity:.4;text-decoration:line-through':''}"><b>${x.kod}</b> ${x.odul}</span>`).join('')}</div>

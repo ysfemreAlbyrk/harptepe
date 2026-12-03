@@ -87,19 +87,55 @@ try {
   assert(r.t === 'hata', 'geçersiz aşama kabul edildi');
 
   assert(admin.durumlar.at(-1).sorular?.toprak?.length > 0, 'yönetim durumunda soru havuzu yok');
-  r = await komut(admin, { komut: 'soruDuzenle', kat: 'toprak', index: 0, soru: 'Havuz test sorusu?', cevap: '42' });
+  assert(admin.durumlar.at(-1).sorular.toprak.every(x => x.sik?.length === 4 && Number.isInteger(x.d)), 'havuz soruları 4 şıklı formatta değil');
+  r = await komut(admin, { komut: 'soruDuzenle', kat: 'toprak', index: 0, soru: 'Havuz test sorusu?', siklar: ['41', '42', '43', '44'], dogru: 1 });
   assert(r.t === 'tamam', 'soru düzenlenemedi: ' + r.m);
-  await bekleSart(() => admin.durumlar.at(-1).sorular?.toprak?.[0]?.[0] === 'Havuz test sorusu?', 'düzenlenen soru durumda görünmedi');
-  r = await komut(admin, { komut: 'soruEkle', kat: 'toprak', soru: 'Eklenen <b>test</b> sorusu?', cevap: 'evet' });
+  await bekleSart(() => admin.durumlar.at(-1).sorular?.toprak?.[0]?.s === 'Havuz test sorusu?', 'düzenlenen soru durumda görünmedi');
+  r = await komut(admin, { komut: 'soruEkle', kat: 'toprak', soru: 'Eklenen <b>test</b> sorusu?', siklar: ['evet', 'hayır', 'belki', 'hiçbiri'], dogru: 0 });
   assert(r.t === 'tamam', 'soru eklenemedi: ' + r.m);
-  await bekleSart(() => admin.durumlar.at(-1).sorular?.toprak?.some(x => x[0].includes('Eklenen test')), 'eklenen soru durumda görünmedi');
-  assert(!admin.durumlar.at(-1).sorular.toprak.some(x => x[0].includes('<b>')), 'soru metni HTML temizlenmedi');
-  r = await komut(admin, { komut: 'soru', kat: 'toprak', sure: 5 });
+  await bekleSart(() => admin.durumlar.at(-1).sorular?.toprak?.some(x => x.s.includes('Eklenen test')), 'eklenen soru durumda görünmedi');
+  assert(!admin.durumlar.at(-1).sorular.toprak.some(x => x.s.includes('<b>')), 'soru metni HTML temizlenmedi');
+  r = await komut(admin, { komut: 'soruEkle', kat: 'toprak', soru: 'Bozuk soru?', siklar: ['aynı', 'aynı', 'farklı', 'farklı2'], dogru: 0 });
+  assert(r.t === 'hata', 'tekrarlı şıklar reddedilmedi');
+  r = await komut(admin, { komut: 'soruEkle', kat: 'toprak', soru: 'Üç şıklı soru?', siklar: ['a', 'b', 'c'], dogru: 0 });
+  assert(r.t === 'hata', '3 şıklı soru reddedilmedi');
+  r = await komut(admin, { komut: 'soru', kat: 'toprak', sure: 30 });
   assert(r.t === 'tamam', 'havuzdan soru açılamadı: ' + r.m);
   await bekleSart(() => admin.durumlar.at(-1).quiz?.soru === 'Havuz test sorusu?', 'otomatik soru özelleştirilmiş havuzdan gelmedi');
+
+  // Şıklı yarışma akışı: oyuncu doğru şıkkı işaretler, ödül dağıtılır
+  let q = admin.durumlar.at(-1).quiz;
+  assert(q.siklar?.length === 4, 'açık soruda 4 şık yok');
+  assert(q.siklar.includes('42'), 'karıştırılan şıklar içinde doğru cevap kayboldu');
+  assert(Number.isInteger(q.dogru) && q.siklar[q.dogru] === '42', 'yönetim görünümünde doğru şık yok/yanlış');
+  const oyuncuQuiz = await bekleSart(() => oyuncu.durumlar.at(-1)?.quiz?.siklar?.length === 4 ? oyuncu.durumlar.at(-1).quiz : null, 'oyuncuya şıklar gelmiyor');
+  assert(oyuncuQuiz.dogru === undefined && oyuncuQuiz.cevap === undefined, 'açık soruda doğru şık oyuncuya sızdı');
+  const yanlisSik = q.siklar.findIndex((m, j) => j !== q.dogru);
+  r = await eylem(oyuncu, { tur: 'cevap', sik: yanlisSik });
+  assert(r.t === 'tamam', 'şık cevabı gönderilemedi: ' + r.m);
+  r = await eylem(oyuncu, { tur: 'cevap', sik: q.dogru });
+  assert(r.t === 'hata', 'takım ikinci kez cevap verebildi');
+  r = await eylem(oyuncu, { tur: 'cevap', sik: 9 });
+  assert(r.t === 'hata', 'geçersiz şık reddedilmedi');
+  await bekleSart(() => oyuncu.durumlar.at(-1)?.quiz?.benim === yanlisSik, 'oyuncu kendi cevabını göremedi');
+  r = await komut(admin, { komut: 'isaret', takim: 0, dogru: true });
+  assert(r.t === 'tamam', 'moderatör doğru işaretleyemedi');
+  r = await komut(admin, { komut: 'soruKapat' });
+  assert(r.t === 'tamam', 'soru kapatılamadı');
+  await bekleSart(() => oyuncu.durumlar.at(-1)?.quiz?.dogru !== undefined, 'kapalı soruda doğru şık oyuncuya gelmedi');
+  await bekleSart(() => oyuncu.durumlar.at(-1)?.quiz?.benimDogru === true, 'işaretlenen doğru oyuncuya yansımadı');
+  r = await komut(admin, { komut: 'odul' });
+  assert(r.t === 'tamam', 'ödüller dağıtılamadı: ' + r.m);
+  await bekleSart(() => admin.durumlar.at(-1).quiz === null, 'ödül sonrası soru temizlenmedi');
+  await bekleSart(() => admin.durumlar.at(-1).takimlar[0].toprakHak > 0, 'doğru cevaba toprak hakkı verilmedi');
+
+  r = await komut(admin, { komut: 'soru', kat: 'toprak', soru: 'Tek seferlik özel soru?', siklar: ['x1', 'x2', 'x3', 'x4'], dogru: 2, sure: 10 });
+  assert(r.t === 'tamam', 'özel soru açılamadı: ' + r.m);
+  await bekleSart(() => admin.durumlar.at(-1).quiz?.soru === 'Tek seferlik özel soru?', 'özel soru açılmadı');
+  assert(!admin.durumlar.at(-1).sorular.toprak.some(x => x.s === 'Tek seferlik özel soru?'), 'tek seferlik soru havuza karıştı');
   r = await komut(admin, { komut: 'soruIptal' });
   assert(r.t === 'tamam', 'test sorusu iptal edilemedi');
-  const eklenenIndex = admin.durumlar.at(-1).sorular.toprak.findIndex(x => x[0].includes('Eklenen test'));
+  const eklenenIndex = admin.durumlar.at(-1).sorular.toprak.findIndex(x => x.s.includes('Eklenen test'));
   r = await komut(admin, { komut: 'soruSil', kat: 'toprak', index: eklenenIndex });
   assert(r.t === 'tamam', 'eklenen soru silinemedi: ' + r.m);
 
@@ -124,14 +160,14 @@ try {
     return d.b[0].top === 1 && d.ordular.length === 1;
   }, 'negatif top sayısı kaynak bölgede top üretti veya ordu oluşmadı');
 
-  r = await komut(admin, { komut: 'soruEkle', kat: 'altin', soru: 'Kalıcı özel soru?', cevap: 'evet' });
+  r = await komut(admin, { komut: 'soruEkle', kat: 'altin', soru: 'Kalıcı özel soru?', siklar: ['evet', 'hayır', 'belki', 'bilinmez'], dogru: 0 });
   assert(r.t === 'tamam', 'kalıcılık test sorusu eklenemedi');
-  await bekleSart(() => admin.durumlar.at(-1).sorular?.altin?.some(x => x[0] === 'Kalıcı özel soru?'), 'kalıcılık test sorusu görünmedi');
+  await bekleSart(() => admin.durumlar.at(-1).sorular?.altin?.some(x => x.s === 'Kalıcı özel soru?'), 'kalıcılık test sorusu görünmedi');
   r = await komut(admin, { komut: 'yeniOyun', takimSayisi: 4 });
   assert(r.t === 'tamam', 'yeni oyun kurulamadı: ' + r.m);
   await bekleSart(() => {
     const d = admin.durumlar.at(-1);
-    return d.faz === 'lobi' && d.takimlar.length === 4 && d.sorular?.altin?.some(x => x[0] === 'Kalıcı özel soru?');
+    return d.faz === 'lobi' && d.takimlar.length === 4 && d.sorular?.altin?.some(x => x.s === 'Kalıcı özel soru?');
   }, 'özel sorular yeni oyuna taşınmadı');
   await beklems(3400);
   assert(fs.readFileSync(KAYIT, 'utf8').includes('Kalıcı özel soru?'), 'özel sorular kayıt dosyasına yazılmadı');

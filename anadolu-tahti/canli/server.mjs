@@ -53,11 +53,53 @@ const YETKI = {
   casus: [...P2, 'Hafiye Başı'], hazine: K.roller,
   cevap: K.roller,
 };
+// Soru formatı: { s: soru metni, sik: 4 şık, d: doğru şıkkın dizini }. Şıklar her soruda karıştırılır.
+const SQ = (s, d, ...sik) => ({ s, sik, d });
 const SORULAR = {
-  toprak: [['Periyodik tabloda "Au" hangi elementtir?', 'Altın'], ['İstanbul hangi yıl fethedildi?', '1453'], ["Türkiye'nin en yüksek dağı hangisidir?", 'Ağrı'], ['Malazgirt Savaşı hangi yıl yapıldı?', '1071'], ['Satrançta bir oyuncunun başlangıçta kaç piyonu vardır?', '8'], ['Roma rakamıyla "L" kaçtır?', '50'], ["Osmanlı Devleti'nin kurucusu kimdir?", 'Osman'], ['2, 6, 12, 20, 30, ?', '42'], ["Türkiye'nin en uzun nehri hangisidir?", 'Kızılırmak'], ['Kapadokya hangi ildedir?', 'Nevşehir'], ['Çanakkale Savaşı hangi yıl yapıldı?', '1915'], ['Bir çobanın 17 koyunu var, 9 u hariç hepsi ölür. Kaç koyun kalır?', '9']],
-  asker: [['Kanuni Sultan Süleyman kaç yıl tahtta kaldı?', '46'], ['Türkiye kaç ile sahiptir?', '81'], ['Hangi gezegen "Kızıl Gezegen" olarak bilinir?', 'Mars'], ['Dünyanın en büyük okyanusu hangisidir?', 'Pasifik'], ['Baba ile oğlunun yaşları toplamı 36, baba 30 yaş büyük. Oğul kaç yaşında?', '3']],
-  kaynak: [['Pamukkale hangi ildedir?', 'Denizli'], ['Bir yılda kaç hafta vardır?', '52'], ["Mimar Sinan'ın ustalık eserim dediği cami?", 'Selimiye'], ['Ankara hangi yıl başkent oldu?', '1923']],
-  altin: [['Bir düzinede kaç tane vardır?', '12'], ['Van Gölü hangi coğrafi bölgededir?', 'Doğu Anadolu'], ['İstiklal Marşı kaç kıtadır?', '10'], ['Fatih Sultan Mehmet kaçıncı Osmanlı padişahıdır?', '7'], ['Güneş sistemindeki en büyük gezegen?', 'Jüpiter'], ['Türkiye kaç ülkeyle kara sınırına sahiptir?', '8'], ['Bir maratonda kaç km koşulur? (tam sayı)', '42'], ['Yetişkin insanda kaç kemik vardır?', '206']],
+  toprak: [
+    SQ('Periyodik tabloda "Au" hangi elementtir?', 0, 'Altın', 'Gümüş', 'Bakır', 'Demir'),
+    SQ('İstanbul hangi yıl fethedildi?', 1, '1071', '1453', '1517', '1923'),
+    SQ("Türkiye'nin en yüksek dağı hangisidir?", 0, 'Ağrı Dağı', 'Erciyes', 'Uludağ', 'Kaçkar'),
+    SQ('Malazgirt Savaşı hangi yıl yapıldı?', 2, '1453', '1299', '1071', '1514'),
+    SQ('Satrançta bir oyuncunun başlangıçta kaç piyonu vardır?', 0, '8', '6', '10', '16'),
+    SQ('Roma rakamıyla "L" kaçtır?', 1, '10', '50', '100', '500'),
+    SQ("Osmanlı Devleti'nin kurucusu kimdir?", 0, 'Osman Bey', 'Ertuğrul Gazi', 'Orhan Bey', 'Fatih Sultan Mehmet'),
+    SQ('2, 6, 12, 20, 30, ? dizisinde sıradaki sayı nedir?', 3, '36', '40', '48', '42'),
+    SQ("Türkiye'nin en uzun nehri hangisidir?", 0, 'Kızılırmak', 'Sakarya', 'Fırat', 'Yeşilırmak'),
+    SQ('Kapadokya hangi ildedir?', 2, 'Aksaray', 'Konya', 'Nevşehir', 'Kayseri'),
+    SQ('Çanakkale Savaşı hangi yıl yapıldı?', 1, '1918', '1915', '1920', '1923'),
+    SQ('Bir çobanın 17 koyunu var, 9 u hariç hepsi ölür. Kaç koyun kalır?', 0, '9', '8', '17', 'Hiçbiri'),
+    SQ('Hangi ilimiz üç büyük imparatorluğa başkentlik yapmıştır?', 1, 'Edirne', 'İstanbul', 'Bursa', 'Konya'),
+  ],
+  asker: [
+    SQ('Kanuni Sultan Süleyman kaç yıl tahtta kaldı?', 0, '46', '36', '56', '26'),
+    SQ("Türkiye'de kaç il vardır?", 2, '71', '91', '81', '78'),
+    SQ('Hangi gezegen "Kızıl Gezegen" olarak bilinir?', 0, 'Mars', 'Venüs', 'Jüpiter', 'Merkür'),
+    SQ('Dünyanın en büyük okyanusu hangisidir?', 1, 'Atlantik', 'Pasifik', 'Hint', 'Arktik'),
+    SQ('Baba ile oğlunun yaşları toplamı 36, baba oğlundan 30 yaş büyük. Oğul kaç yaşında?', 0, '3', '6', '4', '5'),
+    SQ('Osmanlı ordusunun seçkin yaya birliği hangisidir?', 1, 'Sipahi', 'Yeniçeri', 'Akıncı', 'Azap'),
+    SQ('Hangi ay 28 gün çeker?', 2, 'Şubat', 'Nisan', 'Hepsi', 'Hiçbiri'),
+  ],
+  kaynak: [
+    SQ('Pamukkale hangi ildedir?', 0, 'Denizli', 'Aydın', 'Muğla', 'Burdur'),
+    SQ('Bir yılda kaç hafta vardır?', 3, '48', '50', '54', '52'),
+    SQ("Mimar Sinan'ın 'ustalık eserim' dediği cami hangisidir?", 0, 'Selimiye', 'Süleymaniye', 'Sultanahmet', 'Şehzade'),
+    SQ('Ankara hangi yıl başkent oldu?', 1, '1920', '1923', '1938', '1925'),
+    SQ("Türkiye'nin en kalabalık ili hangisidir?", 2, 'Ankara', 'İzmir', 'İstanbul', 'Bursa'),
+    SQ('Hangi meyve asmada yetişir?', 0, 'Üzüm', 'İncir', 'Nar', 'Dut'),
+    SQ('1 saat kaç saniyedir?', 3, '360', '600', '6000', '3600'),
+  ],
+  altin: [
+    SQ('Bir düzinede kaç tane vardır?', 0, '12', '10', '6', '24'),
+    SQ('Van Gölü hangi coğrafi bölgededir?', 1, 'İç Anadolu', 'Doğu Anadolu', 'Güneydoğu Anadolu', 'Karadeniz'),
+    SQ('İstiklal Marşı kaç kıtadır?', 2, '9', '8', '10', '12'),
+    SQ('Fatih Sultan Mehmet kaçıncı Osmanlı padişahıdır?', 0, '7', '5', '9', '10'),
+    SQ('Güneş sistemindeki en büyük gezegen hangisidir?', 3, 'Satürn', 'Dünya', 'Neptün', 'Jüpiter'),
+    SQ('Türkiye kaç ülkeyle kara sınırına sahiptir?', 1, '6', '8', '7', '9'),
+    SQ('Bir maraton kaç kilometredir? (tam sayı)', 0, '42', '40', '36', '50'),
+    SQ('Yetişkin insan vücudunda kaç kemik vardır?', 2, '186', '226', '206', '256'),
+    SQ('Ayasofya hangi padişah döneminde camiye çevrilmiştir?', 0, 'Fatih Sultan Mehmet', 'Kanuni Sultan Süleyman', 'Yavuz Sultan Selim', 'II. Abdülhamid'),
+  ],
 };
 const HAZINE_ODUL = [['150 Altın', t => t.altin += 150], ['100 Altın', t => t.altin += 100], ['40 Asker başkente', t => askerEkle(t, 40)], ['Bedava Sur (başkente)', t => { const b = S.baskent[t.id]; if (b != null) S.b[b].sur = true; else t.altin += 120; }], ['Ejderha altını: 250!', t => t.altin += 250], ['Sahte hazine: 1 altın', t => t.altin += 1], ['80 Altın', t => t.altin += 80], ['Bedava Top (başkente)', t => { const b = S.baskent[t.id]; if (b != null) S.b[b].top++; else t.altin += 150; }], ['60 Asker başkente', t => askerEkle(t, 60)], ['120 Altın', t => t.altin += 120], ['30 Asker', t => askerEkle(t, 30)], ['200 Altın', t => t.altin += 200]];
 
@@ -67,22 +109,35 @@ const simdi = () => Date.now();
 const metinTemiz = (s, en = 20) => String(s ?? '').replace(/[<>&"']/g, '').trim().slice(0, en);
 const soruTemiz = (s, en = 180) => String(s ?? '').replace(/<[^>]*>/g, '').replace(/[<>]/g, '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, en);
 const soruKopya = () => JSON.parse(JSON.stringify(SORULAR));
+function soruNesneDuzelt(x) {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
+  const s = soruTemiz(x.s, 180);
+  const sik = (Array.isArray(x.sik) ? x.sik : []).map(o => soruTemiz(o, 90)).filter(Boolean).slice(0, 4);
+  const d = x.d | 0;
+  if (!s || sik.length !== 4 || new Set(sik).size !== 4 || d < 0 || d > 3) return null;
+  return { s, sik, d };
+}
 function soruBankasiDuzelt(h) {
   const cik = {};
   for (const kat of Object.keys(SORULAR)) {
-    const liste = (Array.isArray(h?.[kat]) ? h[kat] : [])
-      .map(x => Array.isArray(x) ? [soruTemiz(x[0], 180), soruTemiz(x[1], 80)] : null)
-      .filter(x => x?.[0] && x?.[1]);
+    const liste = (Array.isArray(h?.[kat]) ? h[kat] : []).map(soruNesneDuzelt).filter(Boolean);
     cik[kat] = liste.length ? liste : soruKopya()[kat];
   }
   return cik;
 }
-function soruGirdi(kat, soru, cevap) {
+function soruGirdi(kat, soru, siklar, dogru) {
   if (!SORULAR[kat]) hata('Kategori yok');
-  const q = soruTemiz(soru, 180), a = soruTemiz(cevap, 80);
-  if (!q || !a) hata('Soru ve cevap gerekli');
-  return [q, a];
+  const q = soruNesneDuzelt({ s: soru, sik: siklar, d: dogru });
+  if (!q) hata('Soru, birbirinden farklı 4 şık ve doğru şık işareti gerekli');
+  return q;
 }
+// Soru açılırken şıklar karıştırılır; doğru şıkkın yeri her seferinde değişir (Kahoot usulü).
+function quizAc(kat, banka, sureSn) {
+  const siklar = banka.sik.map((metin, i) => ({ metin, dogru: i === banka.d }));
+  for (let i = siklar.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[siklar[i], siklar[j]] = [siklar[j], siklar[i]]; }
+  S.quiz = { kat, soru: banka.s, siklar: siklar.map(x => x.metin), dogru: siklar.findIndex(x => x.dogru), bas: simdi(), bit: simdi() + sureSn * 1000, durum: 'acik', cevaplar: {} };
+}
+const quizCevap = q => q.siklar[q.dogru];
 const rnd = (a, b) => a + Math.random() * (b - a);
 const rastgele = a => a.length ? a[Math.floor(Math.random() * a.length)] : null;
 const kod4 = () => String(Math.floor(1000 + Math.random() * 9000));
@@ -101,7 +156,7 @@ function yeniDurum(n = 10) {
     haber: [], sonGelir: simdi(), sonOlay: simdi(), indirimBit: 0, oid: 1,
   };
 }
-function yukle() { try { S = JSON.parse(fs.readFileSync(KAYIT, 'utf8')); S.b.forEach(b => { b.yerli ??= 0; b.ciftlik ??= false; }); S.takimlar.forEach(t => { t.gida ??= K.gida.baslangic; }); S.sorular = soruBankasiDuzelt(S.sorular); console.log('Kayıtlı oyun yüklendi.'); } catch { S = yeniDurum(); } }
+function yukle() { try { S = JSON.parse(fs.readFileSync(KAYIT, 'utf8')); S.b.forEach(b => { b.yerli ??= 0; b.ciftlik ??= false; }); S.takimlar.forEach(t => { t.gida ??= K.gida.baslangic; }); S.sorular = soruBankasiDuzelt(S.sorular); if (S.quiz && (!Array.isArray(S.quiz.siklar) || typeof S.quiz.dogru !== 'number')) S.quiz = null; console.log('Kayıtlı oyun yüklendi.'); } catch { S = yeniDurum(); } }
 let kirli = false;
 function kaydet() { kirli = true; }
 setInterval(() => {
@@ -251,8 +306,9 @@ function eylem(oy, e) {
     }
     case 'cevap': {
       const q = S.quiz; if (!q || q.durum !== 'acik') hata('Açık soru yok'); if (q.cevaplar[tid]) hata('Takımın zaten cevap verdi');
-      const metin = metinTemiz(e.metin, 60); if (!metin) hata('Boş cevap gönderilemez'); q.cevaplar[tid] = { metin, ms: simdi() - q.bas, oyuncu: oy.ad, dogru: dogruMu(metin, q.cevap) };
-      if (q.kat === 'altin' && q.cevaplar[tid].dogru && q.kazanan == null) { q.kazanan = tid; t.altin += K.yarisma.altinSoru; q.durum = 'kapali'; q.bit = simdi(); haber(`⚡ Altın soruyu ${t.ad} bildi: +${K.yarisma.altinSoru} altın (cevap: ${q.cevap})`, 'altin'); tumune({ t: 'olay', tur: 'kart', ikon: '⚡', m: `${t.ad} bildi!`, alt: `Cevap: ${q.cevap} · +${K.yarisma.altinSoru} altın` }); }
+      if (!Number.isInteger(e.sik) || e.sik < 0 || e.sik >= q.siklar.length) hata('Geçersiz şık');
+      q.cevaplar[tid] = { sik: e.sik, ms: simdi() - q.bas, oyuncu: oy.ad, dogru: e.sik === q.dogru };
+      if (q.kat === 'altin' && q.cevaplar[tid].dogru && q.kazanan == null) { q.kazanan = tid; t.altin += K.yarisma.altinSoru; q.durum = 'kapali'; q.bit = simdi(); haber(`⚡ Altın soruyu ${t.ad} bildi: +${K.yarisma.altinSoru} altın (cevap: ${quizCevap(q)})`, 'altin'); tumune({ t: 'olay', tur: 'kart', ikon: '⚡', m: `${t.ad} bildi!`, alt: `Cevap: ${quizCevap(q)} · +${K.yarisma.altinSoru} altın` }); }
       return 'Cevabın alındı';
     }
   }
@@ -260,7 +316,6 @@ function eylem(oy, e) {
 }
 function haracOde(hr) { hr.durum = 'odendi'; hr.paktBit = simdi() + K.harac.pakt * 1000; haber(`💰 ${T(hr.hedefTakim).ad} haracı ödedi. ${T(hr.isteyen).ad} 5 dakika saldıramaz.`, 'harac'); }
 function hodri(hr) { hr.durum = 'hodri'; hr.hodriBit = simdi() + K.harac.hodriSure * 1000; haber(`⚔ HODRİ MEYDAN! ${T(hr.hedefTakim).ad}, ${T(hr.isteyen).ad} krallığına meydan okudu!`, 'hodri'); tumune({ t: 'olay', tur: 'hodri', m: '⚔ HODRİ MEYDAN!', alt: `${T(hr.hedefTakim).ad} → ${T(hr.isteyen).ad}` }); }
-function dogruMu(a, b) { const n = s => String(s).toLocaleLowerCase('tr').replace(/[^0-9a-zçğıöşü]/g, ''); const x = n(a), y = n(b); return !!x && (x === y || (y.length > 3 && x.includes(y)) || (x.length > 3 && y.includes(x))); }
 
 /* ---------------- SAVAŞ MOTORU ---------------- */
 function savasBaslat(o) {
@@ -374,7 +429,7 @@ const OLAYLAR = [
   { ad: 'İsyan', ikon: '✊', f: () => { const z = aktif().sort((a, b) => topraklar(b.id).length - topraklar(a.id).length)[0]; if (!z) return ''; const i = rastgele(topraklar(z.id).filter(i => S.baskent[z.id] !== i)); if (i == null) return 'Halk sakin'; S.b[i].asker = Math.round(S.b[i].asker * .7); return `En büyük krallık ${z.ad}: ${REG[i].ad} bölgesinde isyan, askerlerin %30'u dağıldı`; } },
   { ad: 'Altın Soru', ikon: '⚡', f: () => { altinSoru(); return 'İlk doğru cevap veren 100 altın kazanır! Telefonlara bakın!'; } },
 ];
-function altinSoru() { const L = S.sorular.altin; const [q, a] = L[S.qi.altin % L.length]; S.qi.altin++; S.quiz = { kat: 'altin', soru: q, cevap: a, bas: simdi(), bit: simdi() + 45000, durum: 'acik', cevaplar: {} }; }
+function altinSoru() { const L = S.sorular.altin; quizAc('altin', L[S.qi.altin % L.length], 45); S.qi.altin++; }
 function tik() {
   const z = simdi(); let degisti = false;
   for (const o of [...S.ordular]) if (z >= o.varis) { o.bekliyor = false; varis(o); degisti = true; }
@@ -390,7 +445,7 @@ function tik() {
     degisti = true;
   }
   if (savasFaz() && z - S.sonOlay >= K.olaySure * 1000 && !S.quiz) { S.sonOlay = z; const ol = rastgele(OLAYLAR); const m = ol.f(); haber(`${ol.ikon} ${ol.ad}: ${m}`, 'olay'); tumune({ t: 'olay', tur: 'kart', ikon: ol.ikon, m: ol.ad, alt: m }); degisti = true; }
-  if (S.quiz && S.quiz.durum === 'acik' && z >= S.quiz.bit) { S.quiz.durum = 'kapali'; if (S.quiz.kat === 'altin' && S.quiz.kazanan == null) haber(`⚡ Altın soruyu kimse bilemedi (cevap: ${S.quiz.cevap})`); degisti = true; }
+  if (S.quiz && S.quiz.durum === 'acik' && z >= S.quiz.bit) { S.quiz.durum = 'kapali'; if (S.quiz.kat === 'altin' && S.quiz.kazanan == null) haber(`⚡ Altın soruyu kimse bilemedi (cevap: ${quizCevap(S.quiz)})`); degisti = true; }
   if (S.quiz && S.quiz.kat === 'altin' && S.quiz.durum === 'kapali' && z - S.quiz.bit > 8000) { S.quiz = null; degisti = true; }
   for (const hr of S.haraclar) {
     if (hr.durum === 'bekliyor' && z >= hr.son) { hodri(hr); degisti = true; }
@@ -437,14 +492,14 @@ function yonetim(k) {
     case 'takimAd': { const t = T(k.takim); if (!t) hata('Takım yok'); const ad = metinTemiz(k.ad, 24); if (!ad) hata('Ad boş olamaz'); t.ad = ad; return 'Ad değişti'; }
     case 'bot': T(k.takim).bot = !!k.acik; return 'Tamam';
     case 'tumBot': S.takimlar.forEach(t => { if (!baglilar(t.id)) t.bot = !!k.acik; }); return 'Bağlı olmayan takımlar bota verildi';
-    case 'soru': { const L = S.sorular[k.kat]; if (!L) hata('Kategori yok'); const [q, a] = k.soru ? soruGirdi(k.kat, k.soru, k.cevap) : L[S.qi[k.kat] % L.length]; if (!k.soru) S.qi[k.kat]++; const sure = Math.max(5, Math.min(180, +k.sure || 30)); S.quiz = { kat: k.kat, soru: q, cevap: a, bas: simdi(), bit: simdi() + sure * 1000, durum: 'acik', cevaplar: {} }; tumune({ t: 'olay', tur: 'soru' }); return 'Soru açıldı'; }
-    case 'soruEkle': { const [q, a] = soruGirdi(k.kat, k.soru, k.cevap); S.sorular[k.kat].push([q, a]); return 'Soru havuza eklendi'; }
-    case 'soruDuzenle': { const [q, a] = soruGirdi(k.kat, k.soru, k.cevap); const L = S.sorular[k.kat], i = k.index | 0; if (!L[i]) hata('Soru bulunamadı'); L[i] = [q, a]; return 'Soru güncellendi'; }
+    case 'soru': { const L = S.sorular[k.kat]; if (!L) hata('Kategori yok'); const banka = k.soru ? soruGirdi(k.kat, k.soru, k.siklar, k.dogru) : L[S.qi[k.kat] % L.length]; if (!k.soru) S.qi[k.kat]++; const sure = Math.max(5, Math.min(180, +k.sure || 30)); quizAc(k.kat, banka, sure); tumune({ t: 'olay', tur: 'soru' }); return 'Soru açıldı'; }
+    case 'soruEkle': { if (!S.sorular[k.kat]) hata('Kategori yok'); S.sorular[k.kat].push(soruGirdi(k.kat, k.soru, k.siklar, k.dogru)); return 'Soru havuza eklendi'; }
+    case 'soruDuzenle': { const L = S.sorular[k.kat]; if (!L) hata('Kategori yok'); const i = k.index | 0; if (!L[i]) hata('Soru bulunamadı'); L[i] = soruGirdi(k.kat, k.soru, k.siklar, k.dogru); return 'Soru güncellendi'; }
     case 'soruSil': { const L = S.sorular[k.kat]; if (!L) hata('Kategori yok'); const i = k.index | 0; if (!L[i]) hata('Soru bulunamadı'); if (L.length <= 1) hata('Kategoride en az bir soru kalmalı'); L.splice(i, 1); return 'Soru silindi'; }
     case 'soruSifirla': { if (k.kat) { if (!SORULAR[k.kat]) hata('Kategori yok'); S.sorular[k.kat] = soruKopya()[k.kat]; } else S.sorular = soruKopya(); return 'Sorular özgün listeye döndürüldü'; }
     case 'soruKapat': if (S.quiz) { S.quiz.durum = 'kapali'; S.quiz.bit = simdi(); } return 'Soru kapandı';
     case 'soruIptal': S.quiz = null; return 'Soru iptal';
-    case 'isaret': if (S.quiz?.cevaplar[k.takim]) S.quiz.cevaplar[k.takim].dogru = !!k.dogru; else if (S.quiz) S.quiz.cevaplar[k.takim] = { metin: '(sözlü)', ms: 1e9, dogru: !!k.dogru, oyuncu: 'moderatör' }; return 'İşaretlendi';
+    case 'isaret': if (S.quiz?.cevaplar[k.takim]) S.quiz.cevaplar[k.takim].dogru = !!k.dogru; else if (S.quiz) S.quiz.cevaplar[k.takim] = { sik: -1, ms: 1e9, dogru: !!k.dogru, oyuncu: 'moderatör' }; return 'İşaretlendi';
     case 'odul': return odulDagit();
     case 'altinSoru': altinSoru(); tumune({ t: 'olay', tur: 'kart', ikon: '⚡', m: 'Altın Soru', alt: 'Telefonlara bakın! İlk doğru cevap 100 altın' }); return 'Altın soru açıldı';
     case 'olay': { const ol = OLAYLAR.find(o => o.ad === k.ad) || rastgele(OLAYLAR); const m = ol.f(); haber(`${ol.ikon} ${ol.ad}: ${m}`, 'olay'); tumune({ t: 'olay', tur: 'kart', ikon: ol.ikon, m: ol.ad, alt: m }); return 'Olay çıktı'; }
@@ -482,8 +537,8 @@ function odulDagit() {
     if (q.kat === 'kaynak') { t.altin += h ? Y.hizli : d ? Y.dogru : Y.yanlis; t.gida += h ? Y.gida.hizli : d ? Y.gida.dogru : Y.gida.yanlis; }
     bildirTakim(t.id, { t: 'alarm', m: d ? (h ? '⚡ En hızlı doğru sizdiniz!' : '✔ Doğru bildiniz!') : '✘ Bilemediniz' });
   }
-  haber(`✔ Cevap: ${q.cevap}${hizli != null ? ' · ⚡ en hızlı: ' + T(+hizli).ad : ''} · ${dogrular.length} krallık bildi`, 'quiz');
-  tumune({ t: 'olay', tur: 'kart', ikon: '✔', m: `Cevap: ${q.cevap}`, alt: hizli != null ? `⚡ En hızlı: ${T(+hizli).ad} · ${dogrular.length} krallık bildi` : 'Kimse bilemedi' });
+  haber(`✔ Cevap: ${quizCevap(q)}${hizli != null ? ' · ⚡ en hızlı: ' + T(+hizli).ad : ''} · ${dogrular.length} krallık bildi`, 'quiz');
+  tumune({ t: 'olay', tur: 'kart', ikon: '✔', m: `Cevap: ${quizCevap(q)}`, alt: hizli != null ? `⚡ En hızlı: ${T(+hizli).ad} · ${dogrular.length} krallık bildi` : 'Kimse bilemedi' });
   S.quiz = null; return 'Ödüller dağıtıldı';
 }
 
@@ -495,7 +550,7 @@ function botlar(z) {
     if (!t.bot) continue; if (z < (botZaman[t.id] || 0)) continue; botZaman[t.id] = z + rnd(3000, 8000);
     const oy = { takim: t.id, rol: 'Padişah', ad: 'Bot', bot: true };
     const dene = e => { try { eylem(oy, e); degisti = true; return true; } catch { return false; } };
-    if (S.quiz?.durum === 'acik' && !S.quiz.cevaplar[t.id] && z - S.quiz.bas > rnd(2500, 14000)) dene({ tur: 'cevap', metin: Math.random() < .55 ? S.quiz.cevap : 'bilmem' });
+    if (S.quiz?.durum === 'acik' && !S.quiz.cevaplar[t.id] && z - S.quiz.bas > rnd(2500, 14000)) { const yanlislar = S.quiz.siklar.map((_, j) => j).filter(j => j !== S.quiz.dogru); dene({ tur: 'cevap', sik: Math.random() < .55 ? S.quiz.dogru : rastgele(yanlislar) }); }
     if (S.faz === 'baskent' && S.baskent[t.id] == null) { const c = bos().filter(i => !REG[i].komsu.some(k => S.b[k].sahip != null && S.baskent[S.b[k].sahip] === k)); dene({ tur: 'baskent', bolge: rastgele(c) }); }
     if (S.faz === 'toprak') for (let n = 0; n < 2 && (t.toprakHak > 0 || t.altin >= 80); n++) { const c = bos().filter(j => REG[j].komsu.some(k => S.b[k].sahip === t.id)); if (!dene({ tur: 'toprak', bolge: rastgele(c.length ? c : bos()) })) break; }
     for (const hr of S.haraclar.filter(x => x.hedefTakim === t.id && x.durum === 'bekliyor')) dene({ tur: 'haracCevap', harac: hr.id, cevap: Math.random() < .5 && t.altin > hr.miktar * 2 ? 'ode' : 'hodri' });
@@ -545,7 +600,7 @@ function gorunum(kim, z = simdi()) {
     ittifak: S.ittifak, haber: S.haber.slice(0, 14),
     haraclar: S.haraclar.filter(h => yon || ekran || h.isteyen === tid || h.hedefTakim === tid).filter(h => z - h.z < 15 * 60000).map(h => ({ id: h.id, isteyen: h.isteyen, hedefTakim: h.hedefTakim, miktar: h.miktar, bolge: h.bolge, durum: h.durum, son: h.son, paktBit: h.paktBit, hodriBit: h.hodriBit })),
     ittifakTeklif: S.ittifakTeklif.filter(x => yon || x.kime === tid || x.kimden === tid),
-    quiz: S.quiz ? { kat: S.quiz.kat, soru: S.quiz.soru, bas: S.quiz.bas, bit: S.quiz.bit, durum: S.quiz.durum, kazanan: S.quiz.kazanan, cevapSay: Object.keys(S.quiz.cevaplar).length, ...(S.quiz.durum !== 'acik' || yon ? { cevap: S.quiz.cevap } : {}), ...(yon ? { cevaplar: S.quiz.cevaplar } : tid != null && S.quiz.cevaplar[tid] ? { benim: S.quiz.cevaplar[tid].metin } : {}) } : null,
+    quiz: S.quiz ? { kat: S.quiz.kat, soru: S.quiz.soru, siklar: S.quiz.siklar, bas: S.quiz.bas, bit: S.quiz.bit, durum: S.quiz.durum, kazanan: S.quiz.kazanan, cevapSay: Object.keys(S.quiz.cevaplar).length, ...(S.quiz.durum !== 'acik' || yon ? { dogru: S.quiz.dogru, cevap: quizCevap(S.quiz) } : {}), ...(yon ? { cevaplar: S.quiz.cevaplar } : tid != null && S.quiz.cevaplar[tid] ? { benim: S.quiz.cevaplar[tid].sik, benimKim: S.quiz.cevaplar[tid].oyuncu, ...(S.quiz.durum !== 'acik' ? { benimDogru: S.quiz.cevaplar[tid].dogru } : {}) } : {}) } : null,
     ...(tid != null ? { gelir: gelir(tid), cephe: cepheSay(tid), intel: S.intel[tid] || {} } : {}),
     ...(yon ? { hazine: S.hazine.map(h => ({ kod: h.kod, odul: HAZINE_ODUL[h.odul % HAZINE_ODUL.length][0], kim: h.kim })), yonetimSifre: S.yonetimSifre, sorular: S.sorular } : {}),
   };

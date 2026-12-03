@@ -43,12 +43,28 @@ body{height:100vh;overflow:hidden}
 #perde .ikon2{font-size:100px;line-height:1}
 #perde h2{font-size:46px;color:var(--altin);margin:10px 0}
 #perde p{font-size:24px;margin:6px 0}
-#soru{position:absolute;left:50%;top:18px;transform:translateX(-50%);width:min(90%,1000px);background:linear-gradient(#232a3d,#191e2c);border:3px solid var(--altin);padding:18px 26px;z-index:15;display:none;box-shadow:0 10px 40px #000c}
+#soru{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(94%,1080px);z-index:15;display:none;background:linear-gradient(165deg,rgba(29,36,68,.97),rgba(13,17,32,.97));border:2px solid rgba(232,184,74,.6);border-radius:22px;padding:16px 22px 18px;box-shadow:0 22px 70px #000d,inset 0 1px 0 rgba(255,255,255,.07)}
 #soru.acik{display:block;animation:gir .35s}
 @keyframes gir{from{opacity:.2;top:-20px}}
-#soru .q{font-size:clamp(24px,2.6vw,40px);font-weight:800;margin:8px 0}
-#soru .alt{display:flex;justify-content:space-between;align-items:center;color:var(--soluk);font-size:18px}
-#soru .sure{font:800 44px Cinzel;color:var(--altin)}
+.eq-ust{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.eq-kat{font:800 15px Cinzel,serif;letter-spacing:1.5px;color:#f3d48a;padding:6px 14px;border:1px solid rgba(232,184,74,.45);border-radius:999px;background:rgba(20,16,6,.55);white-space:nowrap}
+.eq-cvp{font-size:17px;color:#c7cfdd;font-weight:600}
+.eq-cvp b{color:var(--altin);font-size:21px}
+.eq-sn{font:800 46px Cinzel,serif;color:var(--altin);min-width:74px;text-align:center;line-height:1;text-shadow:0 3px 14px #000}
+.eq-sn.az{color:var(--kirmizi);animation:nabiz2 .7s infinite}
+.eq-soru{font-size:clamp(24px,2.7vw,40px);font-weight:800;text-align:center;margin:10px 0 14px;line-height:1.25;text-shadow:0 2px 10px #000}
+.eq-siklar{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.eq-sik{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.33),inset 0 1px 0 rgba(255,255,255,.26);transition:opacity .35s,filter .35s}
+.eq-sik.s0{background:linear-gradient(180deg,#e63552,#b81f3c)}
+.eq-sik.s1{background:linear-gradient(180deg,#2c7ce0,#1457b0)}
+.eq-sik.s2{background:linear-gradient(180deg,#f2a815,#cf8406)}
+.eq-sik.s3{background:linear-gradient(180deg,#2aad5c,#1a8045)}
+.eq-sekil{flex:0 0 auto;width:30px;height:30px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.eq-sekil svg{width:100%;height:100%;fill:#fff}
+.eq-metin{font-size:clamp(18px,1.9vw,28px);font-weight:800;line-height:1.15;text-shadow:0 2px 4px rgba(0,0,0,.4)}
+.eq-sik.soluk{opacity:.22;filter:grayscale(.75)}
+.eq-sik.dogru{box-shadow:0 5px 0 rgba(0,0,0,.33),0 0 0 3px #7dffab,0 0 44px rgba(80,255,140,.65),inset 0 1px 0 rgba(255,255,255,.26);animation:eq-parla 1.1s ease infinite}
+@keyframes eq-parla{50%{box-shadow:0 5px 0 rgba(0,0,0,.33),0 0 0 4px #7dffab,0 0 70px rgba(80,255,140,.95),inset 0 1px 0 rgba(255,255,255,.26)}}
 #lobi{position:absolute;inset:0;background:rgba(10,12,18,.88);display:none;align-items:center;justify-content:center;gap:50px;z-index:12}
 #lobi.acik{display:flex}
 #lobi img{width:340px;height:340px;background:#f3ead2;padding:12px}
@@ -89,7 +105,7 @@ function miniKameraGuncelle(){if(!D)return;const z=sunucuSimdi(),sn=(a,b,c)=>Mat
  if(x==null)continue;r.mh.kameraAninda(x,y,w)}}
 const sunucuSimdi=()=>Date.now()+zamanFark;
 function ses(tip){try{AC=AC||new AudioContext();const t=AC.currentTime;const n=(f,d,w='sine',v=.15,g=0)=>{const o=AC.createOscillator(),a=AC.createGain();o.type=w;o.frequency.setValueAtTime(f,t+g);a.gain.setValueAtTime(v,t+g);a.gain.exponentialRampToValueAtTime(.001,t+g+d);o.connect(a).connect(AC.destination);o.start(t+g);o.stop(t+g+d)};
- if(tip==='zafer')[523,659,784,1047].forEach((f,i)=>n(f,.35,'triangle',.14,i*.12));if(tip==='davul')for(let i=0;i<6;i++)n(90,.12,'square',.12,i*.18);if(tip==='gong')n(140,1.4,'sine',.25);if(tip==='yenilgi')[392,330,262].forEach((f,i)=>n(f,.4,'sawtooth',.08,i*.15));}catch(e){}}
+ if(tip==='soru'){n(392,.16,'triangle',.13);n(523,.16,'triangle',.13,.15);n(659,.42,'triangle',.15,.3)}if(tip==='zafer')[523,659,784,1047].forEach((f,i)=>n(f,.35,'triangle',.14,i*.12));if(tip==='davul')for(let i=0;i<6;i++)n(90,.12,'square',.12,i*.18);if(tip==='gong')n(140,1.4,'sine',.25);if(tip==='yenilgi')[392,330,262].forEach((f,i)=>n(f,.4,'sawtooth',.08,i*.15));}catch(e){}}
 function perde(ikon,baslik,alt,ms=3500){const p=document.getElementById('perde');document.getElementById('perde-k').innerHTML=`<div class="ikon2">${ikon}</div><h2>${baslik}</h2>${alt?`<p>${alt}</p>`:''}`;p.classList.add('acik');clearTimeout(perde.t);perde.t=setTimeout(()=>p.classList.remove('acik'),ms)}
 function baglan(){
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
@@ -110,6 +126,30 @@ function baglan(){
   };
   ws.onclose=()=>setTimeout(baglan,1500);
 }
+const SEKILLER=[
+ '<svg viewBox="0 0 24 24"><path d="M12 2.6 22.4 21H1.6Z"/></svg>',
+ '<svg viewBox="0 0 24 24"><path d="M12 1.8 22.2 12 12 22.2 1.8 12Z"/></svg>',
+ '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/></svg>',
+ '<svg viewBox="0 0 24 24"><rect x="2.8" y="2.8" width="18.4" height="18.4" rx="2.4"/></svg>'];
+let eqKey=null;
+function soruEkranCiz(){
+  const q=D.quiz,st=document.getElementById('soru');
+  if(!q){st.classList.remove('acik');eqKey=null;return}
+  const key=q.bas+'|'+q.durum;
+  if(eqKey===key)return;
+  const yeniSoru=!eqKey||!eqKey.startsWith(q.bas+'|');
+  eqKey=key;
+  const kapali=q.durum==='kapali';
+  const siklar=q.siklar.map((m,j)=>{
+    let cls='eq-sik s'+j;
+    if(kapali)cls+=j===q.dogru?' dogru':' soluk';
+    return `<div class="${cls}"><span class="eq-sekil">${SEKILLER[j]}</span><span class="eq-metin">${m}</span></div>`;
+  }).join('');
+  st.innerHTML=`<div class="eq-ust"><span class="eq-kat">${{toprak:'🏳 TOPRAK SORUSU',asker:'🛡 ASKER SORUSU',kaynak:'🪙 KAYNAK SORUSU',altin:'⚡ ALTIN SORU · İLK DOĞRU 100 ALTIN'}[q.kat]}</span><span class="eq-cvp" id="eq-cvp"></span><span class="eq-sn" id="eq-sn"></span></div><div class="eq-soru">${q.soru}</div><div class="eq-siklar">${siklar}</div>`;
+  st.classList.add('acik');
+  if(yeniSoru&&q.durum==='acik')ses('soru');
+  else if(!yeniSoru&&kapali)ses('gong');
+}
 function ciz(){
   document.getElementById('faz').textContent=FAZ_AD[D.faz];
   document.getElementById('lobi').classList.toggle('acik',D.faz==='lobi');
@@ -120,12 +160,13 @@ function ciz(){
   document.getElementById('haber').innerHTML=D.haber.map(x=>`<div class="${x.tur}">${x.m}</div>`).join('');
   const k=D.haber.slice(0,6).map(x=>x.m).join('   ◆   ');const ky=document.getElementById('kayan-y');if(ky.textContent!==k)ky.textContent=k||'Anadolu Tahtı';
   document.getElementById('ek').textContent=D.indirimBit>sunucuSimdi()?'🐪 Kara pazar: asker yarı fiyatına!':(D.faz==='taht'?'İstanbul ve Ankara çift puan!':'');
-  const q=D.quiz,s=document.getElementById('soru');
-  if(q){s.classList.add('acik');s.innerHTML=`<div class="alt"><span>${{toprak:'🏳 Toprak sorusu',asker:'🛡 Asker sorusu',kaynak:'🪙 Kaynak sorusu',altin:'⚡ ALTIN SORU · ilk doğru 100 altın'}[q.kat]}</span><span class="sure" id="qs"></span></div><div class="q">${q.soru}</div><div class="alt"><span>📱 Telefondan cevaplayın · ${q.cevapSay} krallık cevap verdi</span>${q.cevap?`<span style="color:var(--yesil);font-size:26px;font-weight:800">✔ ${q.cevap}</span>`:''}</div>`}else s.classList.remove('acik');
+  soruEkranCiz();
 }
 setInterval(()=>{if(!D)return;const now=sunucuSimdi();
   const st=document.getElementById('saat');if(D.fazBit){const k=Math.max(0,D.fazBit-now);st.textContent=Math.floor(k/60000)+':'+String(Math.floor(k/1000)%60).padStart(2,'0');st.classList.toggle('az',k<60000)}else st.textContent='';
-  const qs=document.getElementById('qs');if(qs&&D.quiz){const k=Math.max(0,D.quiz.bit-now);qs.textContent=D.quiz.durum==='acik'?Math.ceil(k/1000):'⏹'}miniKameraGuncelle()},250);
+  const qs=document.getElementById('eq-sn');if(qs&&D.quiz){const k=Math.max(0,D.quiz.bit-now);qs.textContent=D.quiz.durum==='acik'?Math.ceil(k/1000):'✔';qs.classList.toggle('az',D.quiz.durum==='acik'&&k<10000)}
+  const cv=document.getElementById('eq-cvp');if(cv&&D.quiz){const ak=D.takimlar.filter(t=>!t.elendi).length;cv.innerHTML='📱 <b>'+D.quiz.cevapSay+'</b> / '+ak+' krallık cevapladı'}
+  miniKameraGuncelle()},250);
 fetch('adres').then(r=>r.json()).then(a=>{document.getElementById('adres').textContent=a.adres.replace(/^https?:\/\//,'');document.getElementById('lobi-adres').textContent=a.adres.replace(/^https?:\/\//,'')});
 h.kur().then(baglan);
 

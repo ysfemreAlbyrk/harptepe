@@ -56,12 +56,66 @@ body{touch-action:manipulation}
 @keyframes yukari{from{transform:translateY(60px);opacity:0}}
 input[type=range]{width:100%;accent-color:var(--altin);height:30px}
 .buyuk{font:800 34px Cinzel;color:var(--altin);text-align:center}
-#soru{position:fixed;left:10px;right:10px;top:calc(104px + env(safe-area-inset-top));margin:0 auto;max-width:560px;z-index:55;background:linear-gradient(145deg,rgba(48,36,16,.96),rgba(24,19,12,.96));border:1px solid rgba(232,184,74,.52);border-radius:24px;padding:13px;display:none;box-shadow:0 16px 48px #000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-#soru.acik{display:block;animation:pop .3s}
-#soru .q{font-size:19px;font-weight:800;margin:6px 0 10px}
-#soru input{width:100%;font-size:20px;border-radius:14px}
+/* ---- Kahoot usulü tam ekran soru overlay'i ---- */
+#soru{position:fixed;inset:0;z-index:100;display:none;overflow:hidden;background:radial-gradient(ellipse 120% 60% at 50% -18%,rgba(232,184,74,.26),transparent 55%),radial-gradient(ellipse 90% 50% at 50% 115%,rgba(58,111,216,.16),transparent 60%),linear-gradient(168deg,#1d2444 0%,#131a33 42%,#0a0e20 100%)}
+#soru.acik{display:block}
+#soru:before{content:'';position:absolute;inset:-40%;background:conic-gradient(from 0deg at 50% 42%,transparent 0deg,rgba(232,184,74,.045) 12deg,transparent 24deg,rgba(232,184,74,.045) 36deg,transparent 48deg,rgba(232,184,74,.045) 60deg,transparent 72deg,rgba(232,184,74,.045) 84deg,transparent 96deg,rgba(232,184,74,.045) 108deg,transparent 120deg,rgba(232,184,74,.045) 132deg,transparent 144deg,rgba(232,184,74,.045) 156deg,transparent 168deg,rgba(232,184,74,.045) 180deg,transparent 192deg,rgba(232,184,74,.045) 204deg,transparent 216deg,rgba(232,184,74,.045) 228deg,transparent 240deg,rgba(232,184,74,.045) 252deg,transparent 264deg,rgba(232,184,74,.045) 276deg,transparent 288deg,rgba(232,184,74,.045) 300deg,transparent 312deg,rgba(232,184,74,.045) 324deg,transparent 336deg,rgba(232,184,74,.045) 348deg,transparent 360deg);pointer-events:none;animation:sq-donus 90s linear infinite}
+@keyframes sq-donus{to{transform:rotate(360deg)}}
+.sq-icerik{position:relative;height:100%;max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));overflow-y:auto}
+.sq-ust{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto}
+#soru.anim .sq-ust{animation:sq-in .4s cubic-bezier(.2,.9,.3,1.2) backwards}
+.sq-kat{font:800 13px Cinzel,serif;letter-spacing:1.5px;color:#f3d48a;padding:8px 14px;border:1px solid rgba(232,184,74,.45);border-radius:999px;background:rgba(20,16,6,.55);box-shadow:0 4px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07);white-space:nowrap}
+.sq-saat{position:relative;width:58px;height:58px;flex:0 0 auto;display:grid;place-items:center}
+.sq-saat svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.sq-saat circle{fill:none;stroke-width:5.5;stroke-linecap:round}
+.sq-halka-iz{stroke:rgba(255,255,255,.13)}
+.sq-halka{stroke:var(--altin);stroke-dasharray:163.4;stroke-dashoffset:0;transition:stroke-dashoffset .16s linear;filter:drop-shadow(0 0 6px rgba(232,184,74,.6))}
+.sq-saat b{font:800 21px Inter;color:#fff;text-shadow:0 2px 8px #000}
+.sq-saat.az .sq-halka{stroke:var(--kirmizi);filter:drop-shadow(0 0 8px rgba(224,83,63,.8))}
+.sq-saat.az b{color:#ffb3a8;animation:sq-nabiz .7s infinite}
+@keyframes sq-nabiz{50%{transform:scale(1.18)}}
+.sq-kart{flex:0 0 auto;background:linear-gradient(172deg,#f8edcf 0%,#efdcb0 60%,#e7d09c 100%);color:#2a1f0e;border-radius:20px;padding:20px 20px 22px;box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 0 0 2px rgba(154,111,32,.55),inset 0 0 0 5px rgba(248,237,207,.9),inset 0 0 0 7px rgba(154,111,32,.3);font-size:clamp(19px,5vw,24px);font-weight:800;line-height:1.35;text-align:center}
+#soru.anim .sq-kart{animation:sq-in .45s .05s cubic-bezier(.2,.9,.3,1.2) backwards}
+@keyframes sq-in{from{opacity:0;transform:translateY(-22px) scale(.96)}}
+.sq-bosluk{flex:1 1 auto;min-height:4px}
+.sq-siklar{flex:1 0 auto;min-height:250px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:11px}
+.sq-sik{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;border-radius:17px;color:#fff;text-align:left;box-shadow:0 8px 0 rgba(0,0,0,.33),0 14px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.28);transition:transform .12s,filter .12s,opacity .35s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#soru.anim .sq-sik{animation:sq-yukari .5s cubic-bezier(.2,.9,.3,1.25) backwards}
+#soru.anim .sq-sik:nth-child(2){animation-delay:.07s}#soru.anim .sq-sik:nth-child(3){animation-delay:.14s}#soru.anim .sq-sik:nth-child(4){animation-delay:.21s}
+@keyframes sq-yukari{from{opacity:0;transform:translateY(34px) scale(.92)}}
+.sq-sik.s0{background:linear-gradient(180deg,#e63552,#b81f3c)}
+.sq-sik.s1{background:linear-gradient(180deg,#2c7ce0,#1457b0)}
+.sq-sik.s2{background:linear-gradient(180deg,#f2a815,#cf8406)}
+.sq-sik.s3{background:linear-gradient(180deg,#2aad5c,#1a8045)}
+.sq-sik:not(:disabled):active{transform:translateY(5px) scale(.98);box-shadow:0 2px 0 rgba(0,0,0,.33),0 8px 18px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.28)}
+.sq-sekil{flex:0 0 auto;width:34px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.sq-sekil svg{width:100%;height:100%;fill:#fff}
+.sq-metin{font-size:clamp(15px,4.2vw,19px);font-weight:800;line-height:1.2;text-shadow:0 2px 4px rgba(0,0,0,.35);word-break:break-word}
+.sq-sik.soluk{opacity:.22;filter:grayscale(.7);box-shadow:0 4px 0 rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.2)}
+.sq-sik.secildi{box-shadow:0 8px 0 rgba(0,0,0,.33),0 0 0 3px #fff,0 0 34px rgba(255,255,255,.45),inset 0 1px 0 rgba(255,255,255,.28)}
+.sq-sik.dogru{opacity:1;filter:none;box-shadow:0 8px 0 rgba(0,0,0,.33),0 0 0 3px #7dffab,0 0 40px rgba(80,255,140,.65),inset 0 1px 0 rgba(255,255,255,.28);animation:sq-dogru-parla 1s ease infinite}
+@keyframes sq-dogru-parla{50%{box-shadow:0 8px 0 rgba(0,0,0,.33),0 0 0 4px #7dffab,0 0 60px rgba(80,255,140,.9),inset 0 1px 0 rgba(255,255,255,.28)}}
+.sq-sik.dogru:after{content:'✓';position:absolute;top:-11px;right:-9px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#1a8045;border:3px solid #c9ffdb;font-size:19px;font-weight:900;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.sq-sik.yanlis-secim{opacity:.85;filter:saturate(.75);animation:sq-salla .45s}
+.sq-sik.yanlis-secim:after{content:'✗';position:absolute;top:-11px;right:-9px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#8f1f18;border:3px solid #ffc0b8;font-size:18px;font-weight:900;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+@keyframes sq-salla{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.sq-mesaj{flex:0 0 auto;text-align:center;animation:sq-banner .45s cubic-bezier(.2,.9,.3,1.3) backwards}
+@keyframes sq-banner{from{opacity:0;transform:translateY(20px) scale(.9)}}
+.sq-bekle{display:flex;flex-direction:column;align-items:center;gap:5px;color:#f3ead2;padding:10px 0 2px}
+.sq-bekle b{font:800 20px Cinzel,serif;color:var(--altin);text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.sq-bekle span{font-size:13.5px;color:#aeb7ca}
+.sq-nokta{display:inline-block;width:7px;height:7px;margin:4px 3px 0;border-radius:50%;background:var(--altin);animation:sq-nokta 1.2s infinite}
+.sq-nokta:nth-of-type(2){animation-delay:.18s}.sq-nokta:nth-of-type(3){animation-delay:.36s}
+@keyframes sq-nokta{30%{transform:translateY(-7px);opacity:1}60%{opacity:.35}}
+.sq-banner{font:800 clamp(30px,9vw,44px) Cinzel,serif;letter-spacing:1px;text-shadow:0 4px 22px rgba(0,0,0,.65);margin-top:2px}
+.sq-banner.d{color:#7dffab;text-shadow:0 0 30px rgba(80,255,140,.55),0 4px 18px rgba(0,0,0,.6)}
+.sq-banner.y{color:#ff8f80;text-shadow:0 0 30px rgba(224,83,63,.55),0 4px 18px rgba(0,0,0,.6)}
+.sq-banner.g{color:#c7cfdd;font-size:clamp(19px,5.5vw,26px)}
+.sq-cevap{margin-top:6px;font-size:clamp(15px,4.4vw,19px);color:#f3ead2}
+.sq-cevap b{color:var(--altin)}
+@media(max-height:600px){.sq-siklar{min-height:190px}.sq-kart{padding:13px 15px;font-size:17px}.sq-saat{width:48px;height:48px}}
 .liste div{padding:8px 0;border-bottom:1px solid #2b3550;font-size:14px}
-.bildirimler{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));z-index:90}
+.bildirimler{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));z-index:130}
 @media(min-width:820px){
  #ust{right:auto;width:520px;left:14px}
  #durum{left:14px;right:auto;width:520px;justify-content:flex-start}
@@ -110,7 +164,10 @@ function rolSec(r){secRol=r;document.querySelectorAll('#g-rol button').forEach(b
 rolSec(secRol);$('#g-ad').value=localStorage.getItem('at_ad')||'';$('#g-sifre').value=localStorage.getItem('at_sifre')||'';
 function bildir(m,cls=''){const d=document.createElement('div');d.textContent=m;if(cls)d.className=cls;$('#bildirim').appendChild(d);setTimeout(()=>d.remove(),cls==='siren'?6000:3200)}
 function ses(tip){try{AC=AC||new AudioContext();const t=AC.currentTime;const n=(f,d,w='sine',v=.15,g=0)=>{const o=AC.createOscillator(),a=AC.createGain();o.type=w;o.frequency.setValueAtTime(f,t+g);a.gain.setValueAtTime(v,t+g);a.gain.exponentialRampToValueAtTime(.001,t+g+d);o.connect(a).connect(AC.destination);o.start(t+g);o.stop(t+g+d)};
- if(tip==='siren'){for(let i=0;i<4;i++){n(880,.18,'square',.08,i*.4);n(660,.18,'square',.08,i*.4+.2)}}if(tip==='tik')n(700,.06,'triangle',.06);if(tip==='para'){n(1200,.08,'square',.05);n(1600,.12,'square',.05,.08)}}catch(e){}}
+ if(tip==='siren'){for(let i=0;i<4;i++){n(880,.18,'square',.08,i*.4);n(660,.18,'square',.08,i*.4+.2)}}if(tip==='tik')n(700,.06,'triangle',.06);if(tip==='para'){n(1200,.08,'square',.05);n(1600,.12,'square',.05,.08)}
+ if(tip==='soru'){n(392,.14,'triangle',.13);n(523,.14,'triangle',.13,.13);n(659,.36,'triangle',.15,.26)}
+ if(tip==='dogru'){n(880,.13,'triangle',.13);n(1174,.16,'triangle',.13,.1);n(1568,.32,'sine',.11,.2)}
+ if(tip==='yanlis'){n(220,.22,'sawtooth',.09);n(155,.36,'sawtooth',.09,.15)}}catch(e){}}
 function gonder(m){ws&&ws.readyState===1?ws.send(JSON.stringify(m)):bildir('Bağlantı yok, yeniden bağlanıyor…','hata')}
 function eylem(e){gonder({t:'eylem',e,no:no++});ses('tik')}
 function girisYap(){const ad=$('#g-ad').value.trim(),sifre=$('#g-sifre').value.trim();if(!ad||!sifre)return bildir('Adını ve şifreyi yaz','hata');localStorage.setItem('at_ad',ad);localStorage.setItem('at_sifre',sifre);localStorage.setItem('at_rol',secRol);gonder({t:'giris',ad,sifre,rol:secRol});try{AC=AC||new AudioContext()}catch(e){}}
@@ -278,16 +335,65 @@ function haracPerde(tid,bolge){const o=D.takimlar[tid];const sinir=D.b.map((b,i)
    <p>Tehdit edilen bölge</p><select id="h-b" style="width:100%"><option value="">— (genel tehdit)</option>${sinir.map(i=>`<option value="${i}" ${i===bolge?'selected':''}>${REG()[i].ad}</option>`).join('')}</select>
    <button class="ana" style="width:100%;margin-top:12px" onclick="eylem({tur:'harac',hedef:${tid},miktar:window._hm||50,bolge:$('#h-b').value===''?null:+$('#h-b').value});perdeKapat()">Haraç iste</button>`);window._hm=50}
 function altinPerde(tid){perde(`<h3 style="color:var(--altin)">💰 ${D.takimlar[tid].ad} krallığına gönder</h3><p class="ipucu">Hazine: ${ben().altin} altın · Ambar: ${ben().gida} gıda</p><select id="a-c" style="width:100%;margin-bottom:8px"><option value="altin">🪙 Altın</option><option value="gida">🌾 Gıda</option></select><input id="a-m" type="number" value="50" style="width:100%;font-size:22px"><button class="ana" style="width:100%;margin-top:10px" onclick="eylem({tur:'altin',cins:$('#a-c').value,hedef:${tid},miktar:+$('#a-m').value});perdeKapat()">Gönder</button>`)}
-let sonSoru=null;
-function soruCiz(){const q=D.quiz,s=$('#soru');if(!q){s.classList.remove('acik');sonSoru=null;return}
-  const anahtar=q.bas;if(sonSoru!==anahtar){sonSoru=anahtar;navigator.vibrate&&navigator.vibrate(200);s.innerHTML='';}
-  const kalan=Math.max(0,Math.ceil((q.bit-sunucuSimdi())/1000));
-  if(!s.innerHTML||s.dataset.d!==q.durum+(q.benim||'')){s.dataset.d=q.durum+(q.benim||'');
-    s.innerHTML=`<div class="satir" style="justify-content:space-between"><b style="color:var(--altin)">${{toprak:'🏳 Toprak sorusu',asker:'🛡 Asker sorusu',kaynak:'🪙 Kaynak sorusu',altin:'⚡ ALTIN SORU'}[q.kat]}</b><b id="q-k" style="font:800 22px Cinzel;color:var(--altin)"></b></div><div class="q">${q.soru}</div>
-     ${q.durum==='acik'&&!q.benim?`<div class="satir" style="flex-wrap:nowrap"><input id="q-c" placeholder="Cevabın (takım adına tek cevap)" autocomplete="off" onkeydown="if(event.key==='Enter')cevapla()"><button class="ana" onclick="cevapla()">Gönder</button></div>`:q.benim?`<p>Takımının cevabı: <b>${q.benim}</b> ✔ gönderildi</p>`:''}${q.cevap?`<p style="color:var(--yesil);font-weight:800;font-size:18px">Doğru cevap: ${q.cevap}</p>`:''}`;s.classList.add('acik')}
-  const qk=$('#q-k');if(qk)qk.textContent=q.durum==='acik'?kalan:'';}
-function cevapla(){const v=$('#q-c').value.trim();if(!v)return;eylem({tur:'cevap',metin:v})}
-setInterval(()=>{if(!D||!BEN)return;const now=sunucuSimdi();$('#d-saat').textContent=D.fazBit?'⏳ '+Math.floor(Math.max(0,D.fazBit-now)/60000)+':'+String(Math.floor(Math.max(0,D.fazBit-now)/1000)%60).padStart(2,'0'):'';const qk=$('#q-k');if(qk&&D.quiz&&D.quiz.durum==='acik')qk.textContent=Math.max(0,Math.ceil((D.quiz.bit-now)/1000));if(sekme==='ordu'){const ic=$('#icerik'),st=ic.scrollTop;ic.innerHTML=sOrdu();ic.scrollTop=st}},1000);
+/* ---- Kahoot usulü soru overlay'i ---- */
+const SEKILLER=[
+ '<svg viewBox="0 0 24 24"><path d="M12 2.6 22.4 21H1.6Z"/></svg>',
+ '<svg viewBox="0 0 24 24"><path d="M12 1.8 22.2 12 12 22.2 1.8 12Z"/></svg>',
+ '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/></svg>',
+ '<svg viewBox="0 0 24 24"><rect x="2.8" y="2.8" width="18.4" height="18.4" rx="2.4"/></svg>'];
+const SORU_KAT_AD={toprak:'🏳 TOPRAK SORUSU',asker:'🛡 ASKER SORUSU',kaynak:'🪙 KAYNAK SORUSU',altin:'⚡ ALTIN SORU'};
+let sqKey=null,cevapKilit=false;
+function soruHTML(q){
+  const acik=q.durum==='acik',verdi=q.benim!=null,kapali=q.durum==='kapali';
+  const siklar=q.siklar.map((m,j)=>{
+    let cls='sq-sik s'+j;
+    if(kapali){if(j===q.dogru)cls+=' dogru';else if(j===q.benim)cls+=' yanlis-secim';else cls+=' soluk'}
+    else if(verdi)cls+=j===q.benim?' secildi':' soluk';
+    return `<button class="${cls}" ${!acik||verdi?'disabled':''} onclick="cevapla(${j})"><span class="sq-sekil">${SEKILLER[j]}</span><span class="sq-metin">${m}</span></button>`;
+  }).join('');
+  let mesaj='';
+  if(kapali){
+    if(verdi)mesaj=q.benimDogru?'<div class="sq-banner d">✔ DOĞRU!</div>':'<div class="sq-banner y">✘ YANLIŞ!</div>';
+    else mesaj='<div class="sq-banner g">Cevap verilemedi</div>';
+    mesaj+=`<div class="sq-cevap">Doğru cevap: <b>${q.siklar[q.dogru]}</b></div>`;
+  }else if(verdi){
+    mesaj=`<div class="sq-bekle"><b>${q.benimKim?q.benimKim+' cevapladı ✓':'Cevabın alındı ✓'}</b><span>diğer krallıklar düşünüyor</span><div><i class="sq-nokta"></i><i class="sq-nokta"></i><i class="sq-nokta"></i></div></div>`;
+  }
+  return `<div class="sq-icerik"><div class="sq-ust"><span class="sq-kat">${SORU_KAT_AD[q.kat]||'SORU'}</span><span class="sq-saat" id="sq-saat"><svg viewBox="0 0 60 60"><circle class="sq-halka-iz" cx="30" cy="30" r="26"/><circle class="sq-halka" id="sq-halka" cx="30" cy="30" r="26"/></svg><b id="sq-sn"></b></span></div>
+   <div class="sq-kart">${q.soru}</div>
+   ${mesaj?`<div class="sq-mesaj">${mesaj}</div>`:'<div class="sq-bosluk"></div>'}
+   <div class="sq-siklar">${siklar}</div></div>`;
+}
+function soruCiz(){
+  const q=D.quiz,s=$('#soru');
+  if(!q){s.classList.remove('acik');sqKey=null;cevapKilit=false;return}
+  const key=q.bas+'|'+q.durum+'|'+(q.benim??'-');
+  if(sqKey===key)return;
+  const onceki=sqKey;sqKey=key;
+  const yeniSoru=!onceki||!onceki.startsWith(q.bas+'|');
+  if(yeniSoru)cevapKilit=false;
+  s.innerHTML=soruHTML(q);
+  s.classList.add('acik');
+  s.classList.toggle('anim',yeniSoru);
+  soruSaat();
+  if(yeniSoru&&q.durum==='acik'){navigator.vibrate&&navigator.vibrate([120,60,120]);ses('soru')}
+  else if(!yeniSoru&&q.durum==='kapali'&&onceki.includes('|acik|')){if(q.benim!=null){ses(q.benimDogru?'dogru':'yanlis');navigator.vibrate&&navigator.vibrate(q.benimDogru?240:[90,70,90])}}
+}
+function cevapla(i){
+  if(!D?.quiz||D.quiz.durum!=='acik'||cevapKilit)return;
+  cevapKilit=true;
+  const b=document.querySelectorAll('.sq-sik')[i];if(b){document.querySelectorAll('.sq-sik').forEach((x,j)=>{if(j!==i)x.classList.add('soluk')});b.classList.add('secildi')}
+  eylem({tur:'cevap',sik:i});
+}
+function soruSaat(){
+  const el=$('#sq-halka');if(!el||!D?.quiz)return;
+  const q=D.quiz,now=sunucuSimdi(),toplam=Math.max(1,q.bit-q.bas),kalan=Math.max(0,q.bit-now);
+  el.style.strokeDashoffset=(163.4*(1-(q.durum==='acik'?kalan/toplam:0))).toFixed(1);
+  const sn=$('#sq-sn');if(sn)sn.textContent=q.durum==='acik'?Math.ceil(kalan/1000):'';
+  const st=$('#sq-saat');if(st)st.classList.toggle('az',q.durum==='acik'&&kalan<10000);
+}
+setInterval(soruSaat,150);
+setInterval(()=>{if(!D||!BEN)return;const now=sunucuSimdi();$('#d-saat').textContent=D.fazBit?'⏳ '+Math.floor(Math.max(0,D.fazBit-now)/60000)+':'+String(Math.floor(Math.max(0,D.fazBit-now)/1000)%60).padStart(2,'0'):'';if(sekme==='ordu'){const ic=$('#icerik'),st=ic.scrollTop;ic.innerHTML=sOrdu();ic.scrollTop=st}},1000);
 h.kur().then(baglan);
 
 // Sunucu boşta uyumasın: 4 dakikada bir küçük istek
