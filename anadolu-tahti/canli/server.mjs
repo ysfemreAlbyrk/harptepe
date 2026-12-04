@@ -17,22 +17,27 @@ const N = REG.length;
 /* ---------------- KURALLAR / SAYILAR ---------------- */
 const K = {
   arazi: { ova: 1, orman: 1.25, tepe: 1.4, dag: 5 / 3 },
-  yuruyus: { ova: 30, orman: 40, tepe: 40, dag: 50 }, // saniye / bölge
-  bogazEk: 20, topYavas: 1.5,
-  fiyat: { asker10: 25, sur: 120, top: 150, pazar: 100, kisla: 150, ciftlik: 90, baskent: 150, bolge: 50, casus: 40, gida10: 20 },
-  gelir: { bolge: 5, pazar: 10, bakim10: 0 },
-  gida: { uretim: { ova: 4, orman: 2, tepe: 2, dag: 1 }, ciftlik: 6, yemek10: 1, yolCarpan: 2, baslangic: 40 },
-  yerli: { artis: 2, tavan: { ova: 15, orman: 20, tepe: 20, dag: 25 }, baskentEk: 20, surEk: 10 },
-  degerli: { 'İstanbul': 15, 'Ankara': 10, 'İzmir': 10, 'Bursa': 10, 'Zonguldak': 10, 'Mersin': 10 },
-  savas: { min: 120, max: 300, tur: 10, oran: 1.1, tavan: 0.10, kilit: 30 },
+  // Ölçek: sayılar 4 katına çıkarıldı (2026-12-04). Oranlar dengeyi belirler, ölçek yalnız hissi.
+  yuruyus: { ova: 20, orman: 25, tepe: 25, dag: 35 }, // saniye / bölge
+  bogazEk: 15, topYavas: 1.5,
+  fiyat: { asker10: 30, sur: 480, top: 600, pazar: 400, kisla: 600, ciftlik: 360, baskent: 600, bolge: 200, casus: 160, gida10: 20 },
+  gelir: { bolge: 40, pazar: 60, bakim10: 0 },
+  gida: { uretim: { ova: 24, orman: 12, tepe: 12, dag: 8 }, ciftlik: 36, yemek10: 1, yolCarpan: 2, baslangic: 160 },
+  yerli: { artis: 12, tavan: { ova: 80, orman: 100, tepe: 100, dag: 120 }, baskentEk: 80, surEk: 40 },
+  degerli: { 'İstanbul': 120, 'Ankara': 80, 'İzmir': 80, 'Bursa': 80, 'Zonguldak': 80, 'Mersin': 80 },
+  baslangic: { altin: 200, asker: 200 }, // her krallık: altın oyun başında, asker başkent kurulunca
+  beylik: [240, 600], // bağımsız beylik yerli askeri
+  // savaş süresi = min + (saldıran+savunan)/kisiBasina*saniyeEk, en çok max (2–5 dk);
+  // bir taraf her turda en çok, savaştaki EN YÜKSEK asker sayısının %tavan'ı kadar kaybeder (en az 10 tur = 100 sn)
+  savas: { min: 120, max: 300, kisiBasina: 400, saniyeEk: 30, tur: 10, oran: 1.1, tavan: 0.10, kilit: 30 },
   surK: 1.5, topK: 1.25, bogazK: 0.8, hodriK: 1.1,
   cephe: 3,
-  harac: { cevapSure: 120, pakt: 300, ihanet: 100, korkak: 30, hodriSure: 300 },
+  harac: { cevapSure: 120, pakt: 300, ihanet: 400, korkak: 120, hodriSure: 300, enAz: 40 },
   yarisma: {
-    toprak: { dogru: 1, hizli: 2, yanlisAltin: 15 },
-    asker: { dogru: 40, hizli: 50, yanlis: 30 },
-    kaynak: { dogru: 100, hizli: 150, yanlis: 50, gida: { dogru: 30, hizli: 40, yanlis: 15 } },
-    altinSoru: 100,
+    toprak: { dogru: 1, hizli: 2, yanlisAltin: 60 },
+    asker: { dogru: 160, hizli: 200, yanlis: 120 },
+    kaynak: { dogru: 400, hizli: 600, yanlis: 200, gida: { dogru: 120, hizli: 160, yanlis: 60 } },
+    altinSoru: 400,
   },
   bosBirak: 6,
   olaySure: 240,
@@ -148,7 +153,7 @@ function yeniDurum(n = 10) {
   return {
     surum: 1, faz: 'lobi', fazBas: simdi(), fazBit: null,
     yonetimSifre: process.env.YONETIM || kod4() + kod4().slice(0, 2),
-    takimlar: Array.from({ length: n }, (_, i) => ({ id: i, ad: RENK[i][0], renk: RENK[i][1], sifre: sifre(), altin: 0, gida: K.gida.baslangic, toprakHak: 0, bot: false, elendi: false, korkak: 0, ihanet: 0 })),
+    takimlar: Array.from({ length: n }, (_, i) => ({ id: i, ad: RENK[i][0], renk: RENK[i][1], sifre: sifre(), altin: K.baslangic.altin, gida: K.gida.baslangic, toprakHak: 0, bot: false, elendi: false, korkak: 0, ihanet: 0 })),
     b: REG.map(() => ({ sahip: null, asker: 0, yerli: 0, sur: false, pazar: false, kisla: false, ciftlik: false, top: 0, kilit: 0 })),
     baskent: {}, ordular: [], savaslar: [], haraclar: [], ittifak: [], ittifakTeklif: [], intel: {},
     quiz: null, qi: { toprak: 0, asker: 0, kaynak: 0, altin: 0 }, sorular: soruKopya(),
@@ -203,7 +208,7 @@ function eylem(oy, e) {
       rolKontrol(oy, 'baskent'); if (S.faz !== 'baskent') hata('Başkent aşaması değil'); if (S.baskent[tid] != null) hata('Başkentin zaten var');
       const i = e.bolge; if (S.b[i]?.sahip !== null) hata('Bu bölge dolu');
       if (REG[i].komsu.some(k => S.b[k].sahip != null && S.baskent[S.b[k].sahip] === k)) hata('Başka bir başkente komşu olamaz');
-      S.b[i].sahip = tid; S.baskent[tid] = i; haber(`👑 ${t.ad} başkentini ${REG[i].ad} olarak ilan etti`, 'baskent'); tumune({ t: 'olay', tur: 'baskent', bolge: i, renk: t.renk }); return 'Başkent kuruldu';
+      S.b[i].sahip = tid; S.baskent[tid] = i; S.b[i].asker += K.baslangic.asker; haber(`👑 ${t.ad} başkentini ${REG[i].ad} olarak ilan etti`, 'baskent'); tumune({ t: 'olay', tur: 'baskent', bolge: i, renk: t.renk }); return 'Başkent kuruldu';
     }
     case 'toprak': {
       rolKontrol(oy, 'toprak'); if (S.faz !== 'toprak') hata('Toprak aşaması değil');
@@ -216,9 +221,9 @@ function eylem(oy, e) {
       if (!oyunFaz()) hata('Dükkân Barış Çağı ile açılır');
       const f = K.fiyat; const ne = e.ne;
       rolKontrol(oy, ['asker', 'top'].includes(ne) ? 'satinAsker' : ne === 'gida' ? 'gida' : 'satinYapi');
-      if (ne === 'gida') { const paket = Math.max(1, Math.min(20, e.adet | 0)); const fiyat = paket * f.gida10; if (t.altin < fiyat) hata('Yeterli altın yok'); t.altin -= fiyat; t.gida += paket * 10; return `🌾 ${paket * 10} gıda ambara girdi`; }
+      if (ne === 'gida') { const paket = Math.max(1, Math.min(100, e.adet | 0)); const fiyat = paket * f.gida10; if (t.altin < fiyat) hata('Yeterli altın yok'); t.altin -= fiyat; t.gida += paket * 10; return `🌾 ${paket * 10} gıda ambara girdi`; }
       if (ne === 'asker') {
-        const paket = Math.max(1, Math.min(50, e.adet | 0)); const fiyat = Math.round(paket * f.asker10 * (S.indirimBit > simdi() ? .5 : 1)); if (t.altin < fiyat) hata('Yeterli altın yok');
+        const paket = Math.max(1, Math.min(200, e.adet | 0)); const fiyat = Math.round(paket * f.asker10 * (S.indirimBit > simdi() ? .5 : 1)); if (t.altin < fiyat) hata('Yeterli altın yok');
         let yer = e.bolge; if (yer == null || S.b[yer]?.sahip !== tid || !(S.baskent[tid] === yer || S.b[yer].kisla)) yer = S.baskent[tid] ?? null;
         if (yer == null) { const k = topraklar(tid).find(i => S.b[i].kisla); if (k == null) hata('Başkentin ya da kışlan yok: önce yeni başkent kur'); yer = k; }
         t.altin -= fiyat; S.b[yer].asker += paket * 10; return `${paket * 10} asker ${REG[yer].ad} bölgesinde hazır`;
@@ -266,7 +271,7 @@ function eylem(oy, e) {
       return 'Gönderildi';
     }
     case 'harac': {
-      rolKontrol(oy, 'harac'); if (!oyunFaz()) hata('Haraç savaş aşamalarında'); const h = T(e.hedef); if (!h || h.id === tid || h.elendi) hata('Geçersiz hedef'); const m = Math.max(10, e.miktar | 0);
+      rolKontrol(oy, 'harac'); if (!oyunFaz()) hata('Haraç savaş aşamalarında'); const h = T(e.hedef); if (!h || h.id === tid || h.elendi) hata('Geçersiz hedef'); const m = Math.max(K.harac.enAz, e.miktar | 0);
       if (S.haraclar.some(x => ['bekliyor', 'hodri'].includes(x.durum) && x.isteyen === tid && x.hedefTakim === h.id)) hata('Bu krallıkla açık bir haraç meselen var');
       const hr = { id: S.oid++, isteyen: tid, hedefTakim: h.id, miktar: m, bolge: e.bolge ?? null, durum: 'bekliyor', z: simdi(), son: simdi() + K.harac.cevapSure * 1000 };
       S.haraclar.push(hr);
@@ -320,7 +325,7 @@ function hodri(hr) { hr.durum = 'hodri'; hr.hodriBit = simdi() + K.harac.hodriSu
 /* ---------------- SAVAŞ MOTORU ---------------- */
 function savasBaslat(o) {
   const h = o.hedef, hb = S.b[h];
-  const D = hb.asker + hb.yerli; const dur = Math.max(K.savas.min, Math.min(K.savas.max, K.savas.min + (o.asker + D) / 100 * 30));
+  const D = hb.asker + hb.yerli; const dur = Math.max(K.savas.min, Math.min(K.savas.max, K.savas.min + (o.asker + D) / K.savas.kisiBasina * K.savas.saniyeEk));
   const hodriVar = hb.sahip != null && S.haraclar.some(x => ['hodri', 'savas'].includes(x.durum) && x.isteyen === o.takim && x.hedefTakim === hb.sahip && x.hodriBit > simdi());
   const v = { id: S.oid++, bolge: h, saldiran: o.takim, savunan: hb.sahip, A: o.asker, top: o.top, D, bas: simdi(), bit: simdi() + dur * 1000, sonraki: simdi() + K.savas.tur * 1000, ustunluk: .5, bogaz: bogazMi(o.yol[o.yol.length - 2], h), hodri: hodriVar, kaynak: o.yol[o.yol.length - 2] };
   S.savaslar.push(v);
@@ -333,12 +338,13 @@ function savasBaslat(o) {
 function savasTuru(v) {
   const hb = S.b[v.bolge];
   v.D = hb.asker + hb.yerli;
+  v.Aen = Math.max(v.Aen || 0, v.A); v.Den = Math.max(v.Den || 0, v.D); // takviye gelirse tavan da büyür
   const atkK = (v.top > 0 ? K.topK : 1) * (v.bogaz ? K.bogazK : 1);
   const defK = K.arazi[REG[v.bolge].arazi] * (hb.sur && v.top === 0 ? K.surK : 1) * (v.hodri ? K.hodriK : 1);
   const sA = v.A * atkK * rnd(.85, 1.15), sD = v.D * defK * rnd(.85, 1.15);
   const turSay = (v.bit - v.bas) / 1000 / K.savas.tur, r = K.savas.oran / turSay;
-  const kayipD = v.D > 0 ? Math.max(1, Math.min(v.D, Math.round(sA * r), Math.ceil(v.D * K.savas.tavan))) : 0;
-  const kayipA = v.A > 0 && sD > 0 ? Math.max(1, Math.min(v.A, Math.round(sD * r), Math.ceil(v.A * K.savas.tavan))) : 0;
+  const kayipD = v.D > 0 ? Math.max(1, Math.min(v.D, Math.round(sA * r), Math.ceil(v.Den * K.savas.tavan))) : 0;
+  const kayipA = v.A > 0 && sD > 0 ? Math.max(1, Math.min(v.A, Math.round(sD * r), Math.ceil(v.Aen * K.savas.tavan))) : 0;
   v.A -= kayipA;
   if (kayipD > 0) {
     const toplam = hb.asker + hb.yerli;
@@ -422,12 +428,12 @@ function varis(o) {
 
 /* ---------------- ZAMANLAYICI ---------------- */
 const OLAYLAR = [
-  { ad: 'Bereket Yılı', ikon: '🌾', f: () => { aktif().forEach(t => { t.altin += 40; t.gida += 30; }); return 'Her krallığa +40 altın, +30 gıda'; } },
-  { ad: 'Kuraklık', ikon: '🥀', f: () => { aktif().forEach(t => t.gida = Math.max(0, t.gida - 20)); return 'Ambarlardan 20 gıda çürüdü'; } },
-  { ad: 'Veba', ikon: '☠️', f: () => { const i = rastgele(S.b.map((b, i) => i).filter(i => S.b[i].sahip != null && S.b[i].asker > 10)); if (i == null) return 'Salgın kimseyi bulamadı'; S.b[i].asker = Math.round(S.b[i].asker * .75); return `${REG[i].ad} bölgesinde askerlerin %25'i öldü`; } },
+  { ad: 'Bereket Yılı', ikon: '🌾', f: () => { aktif().forEach(t => { t.altin += 160; t.gida += 120; }); return 'Her krallığa +160 altın, +120 gıda'; } },
+  { ad: 'Kuraklık', ikon: '🥀', f: () => { aktif().forEach(t => t.gida = Math.max(0, t.gida - 80)); return 'Ambarlardan 80 gıda çürüdü'; } },
+  { ad: 'Veba', ikon: '☠️', f: () => { const i = rastgele(S.b.map((b, i) => i).filter(i => S.b[i].sahip != null && S.b[i].asker > 40)); if (i == null) return 'Salgın kimseyi bulamadı'; S.b[i].asker = Math.round(S.b[i].asker * .75); return `${REG[i].ad} bölgesinde askerlerin %25'i öldü`; } },
   { ad: 'Kara Pazar', ikon: '🐪', f: () => { S.indirimBit = simdi() + 60000; return '60 saniye boyunca asker yarı fiyatına!'; } },
   { ad: 'İsyan', ikon: '✊', f: () => { const z = aktif().sort((a, b) => topraklar(b.id).length - topraklar(a.id).length)[0]; if (!z) return ''; const i = rastgele(topraklar(z.id).filter(i => S.baskent[z.id] !== i)); if (i == null) return 'Halk sakin'; S.b[i].asker = Math.round(S.b[i].asker * .7); return `En büyük krallık ${z.ad}: ${REG[i].ad} bölgesinde isyan, askerlerin %30'u dağıldı`; } },
-  { ad: 'Altın Soru', ikon: '⚡', f: () => { altinSoru(); return 'İlk doğru cevap veren 100 altın kazanır! Telefonlara bakın!'; } },
+  { ad: 'Altın Soru', ikon: '⚡', f: () => { altinSoru(); return `İlk doğru cevap veren ${K.yarisma.altinSoru} altın kazanır! Telefonlara bakın!`; } },
 ];
 function altinSoru() { const L = S.sorular.altin; quizAc('altin', L[S.qi.altin % L.length], 45); S.qi.altin++; }
 function tik() {
@@ -471,7 +477,7 @@ function fazGec(f, zorla = false) {
   if (onceki === f) return 'Zaten bu aşamadasın';
   if (!zorla && oi >= 0 && yi < oi) hata('Aşama sırası geriye dönmez; böylece Barış hazırlığı ve bağımsız beylikler yanlışlıkla sıfırlanmaz');
   S.faz = f; S.fazBas = simdi(); S.fazBit = K.fazSure[f] ? simdi() + K.fazSure[f] * 60000 : null;
-  if (f === 'baris') { S.sonGelir = simdi(); for (const i of bos()) { S.b[i].asker = 0; S.b[i].yerli = Math.round(rnd(60, 150) / 10) * 10; } for (const i of S.b.map((b, i) => i).filter(i => S.b[i].sahip != null)) S.b[i].yerli = Math.round(yerliTavan(i) / 2); for (const t of aktif()) t.toprakHak = 0; }
+  if (f === 'baris') { S.sonGelir = simdi(); for (const i of bos()) { S.b[i].asker = 0; S.b[i].yerli = Math.round(rnd(K.beylik[0], K.beylik[1]) / 10) * 10; } for (const i of S.b.map((b, i) => i).filter(i => S.b[i].sahip != null)) S.b[i].yerli = Math.round(yerliTavan(i) / 2); for (const t of aktif()) t.toprakHak = 0; }
   if (f === 'savas') S.sonOlay = simdi() - K.olaySure * 500;
   if (f === 'bitti') { for (const v of [...S.savaslar]) savasBitir(v, false, true); S.ordular = []; }
   const ad = { lobi: 'Lobi', baskent: 'Başkent seçimi başladı', toprak: 'Toprak yarışması', asker: 'Asker yarışması', kaynak: 'Kaynak yarışması', baris: 'BARIŞ ÇAĞI: dükkân açıldı, hazırlan! Saldırı yok.', savas: 'SAVAŞ ÇAĞI BAŞLADI!', taht: 'TAHT KAVGASI! İstanbul ve Ankara çift puan!', bitti: 'Oyun bitti!' }[f];
@@ -480,7 +486,7 @@ function fazGec(f, zorla = false) {
 }
 function puan(t) {
   let p = 0; for (const i of topraklar(t.id)) { p += 10; if (K.degerli[REG[i].ad]) p += 10; if (['İstanbul', 'Ankara'].includes(REG[i].ad)) p += 20; const b = S.b[i]; p += (b.sur ? 5 : 0) + (b.pazar ? 5 : 0) + (b.kisla ? 5 : 0); }
-  if (S.baskent[t.id] != null) p += 30; p += Math.floor((t.gida || 0) / 20) + Math.floor(t.altin / 20) + Math.floor(toplamAsker(t.id) / 10); p -= t.ihanet * 10; return p;
+  if (S.baskent[t.id] != null) p += 30; p += Math.floor((t.gida || 0) / 80) + Math.floor(t.altin / 80) + Math.floor(toplamAsker(t.id) / 40); p -= t.ihanet * 10; return p;
 }
 
 /* ---------------- YÖNETİM KOMUTLARI ---------------- */
@@ -552,30 +558,30 @@ function botlar(z) {
     const dene = e => { try { eylem(oy, e); degisti = true; return true; } catch { return false; } };
     if (S.quiz?.durum === 'acik' && !S.quiz.cevaplar[t.id] && z - S.quiz.bas > rnd(2500, 14000)) { const yanlislar = S.quiz.siklar.map((_, j) => j).filter(j => j !== S.quiz.dogru); dene({ tur: 'cevap', sik: Math.random() < .55 ? S.quiz.dogru : rastgele(yanlislar) }); }
     if (S.faz === 'baskent' && S.baskent[t.id] == null) { const c = bos().filter(i => !REG[i].komsu.some(k => S.b[k].sahip != null && S.baskent[S.b[k].sahip] === k)); dene({ tur: 'baskent', bolge: rastgele(c) }); }
-    if (S.faz === 'toprak') for (let n = 0; n < 2 && (t.toprakHak > 0 || t.altin >= 80); n++) { const c = bos().filter(j => REG[j].komsu.some(k => S.b[k].sahip === t.id)); if (!dene({ tur: 'toprak', bolge: rastgele(c.length ? c : bos()) })) break; }
+    if (S.faz === 'toprak') for (let n = 0; n < 2 && (t.toprakHak > 0 || t.altin >= K.fiyat.bolge); n++) { const c = bos().filter(j => REG[j].komsu.some(k => S.b[k].sahip === t.id)); if (!dene({ tur: 'toprak', bolge: rastgele(c.length ? c : bos()) })) break; }
     for (const hr of S.haraclar.filter(x => x.hedefTakim === t.id && x.durum === 'bekliyor')) dene({ tur: 'haracCevap', harac: hr.id, cevap: Math.random() < .5 && t.altin > hr.miktar * 2 ? 'ode' : 'hodri' });
     for (const x of S.ittifakTeklif.filter(x => x.kime === t.id)) dene({ tur: 'ittifakCevap', kimden: x.kimden, kabul: Math.random() < .4 });
     if (!oyunFaz()) continue;
     const bk = S.baskent[t.id];
-    if (bk == null && t.altin >= 150) { const i = rastgele(topraklar(t.id)); if (i != null) dene({ tur: 'satin', ne: 'baskent', bolge: i }); }
-    const gg = gelir(t.id); if (t.gida < 30 || gg.gidaNet < -3) { if (t.altin > 80) dene({ tur: 'satin', ne: 'gida', adet: 3 }); const ci = rastgele(topraklar(t.id).filter(i => !S.b[i].ciftlik && REG[i].arazi === 'ova')); if (ci != null && t.altin > 150) dene({ tur: 'satin', ne: 'ciftlik', bolge: ci }); }
-    if (t.altin > 100 && t.gida > 25 && Math.random() < .7) dene({ tur: 'satin', ne: 'asker', adet: Math.max(1, Math.min(10, Math.floor(t.altin / 25 / 2))) });
+    if (bk == null && t.altin >= K.fiyat.baskent) { const i = rastgele(topraklar(t.id)); if (i != null) dene({ tur: 'satin', ne: 'baskent', bolge: i }); }
+    const gg = gelir(t.id); if (t.gida < 120 || gg.gidaNet < -12) { if (t.altin > 320) dene({ tur: 'satin', ne: 'gida', adet: 12 }); const ci = rastgele(topraklar(t.id).filter(i => !S.b[i].ciftlik && REG[i].arazi === 'ova')); if (ci != null && t.altin > K.fiyat.ciftlik + 100) dene({ tur: 'satin', ne: 'ciftlik', bolge: ci }); }
+    if (t.altin > 400 && t.gida > 100 && Math.random() < .7) dene({ tur: 'satin', ne: 'asker', adet: Math.max(1, Math.min(40, Math.floor(t.altin / K.fiyat.asker10 / 2))) });
     const ts = topraklar(t.id); const sinir = ts.filter(i => REG[i].komsu.some(k => S.b[k].sahip !== t.id));
-    if (t.altin > 300 && Math.random() < .25) { const i = rastgele(sinir.filter(i => !S.b[i].sur)); if (i != null) dene({ tur: 'satin', ne: 'sur', bolge: i }); }
-    if (savasFaz() && t.altin > 250 && Math.random() < .15) dene({ tur: 'satin', ne: 'top' });
-    if (t.altin > 220 && Math.random() < .1) { const i = rastgele(ts.filter(i => !S.b[i].pazar)); if (i != null) dene({ tur: 'satin', ne: 'pazar', bolge: i }); }
-    if (bk != null && S.b[bk].asker > 25 && !savasta(bk)) { const h = rastgele(sinir.filter(i => i !== bk)); if (h != null) dene({ tur: 'ordu', kaynak: bk, hedef: h, asker: Math.floor(S.b[bk].asker * .8), top: S.b[bk].top }); }
+    if (t.altin > 1200 && Math.random() < .25) { const i = rastgele(sinir.filter(i => !S.b[i].sur)); if (i != null) dene({ tur: 'satin', ne: 'sur', bolge: i }); }
+    if (savasFaz() && t.altin > 1000 && Math.random() < .15) dene({ tur: 'satin', ne: 'top' });
+    if (t.altin > 880 && Math.random() < .1) { const i = rastgele(ts.filter(i => !S.b[i].pazar)); if (i != null) dene({ tur: 'satin', ne: 'pazar', bolge: i }); }
+    if (bk != null && S.b[bk].asker > 100 && !savasta(bk)) { const h = rastgele(sinir.filter(i => i !== bk)); if (h != null) dene({ tur: 'ordu', kaynak: bk, hedef: h, asker: Math.floor(S.b[bk].asker * .8), top: S.b[bk].top }); }
     if (savasFaz()) {
       for (const k of sinir.sort((a, b) => S.b[b].asker - S.b[a].asker).slice(0, 2)) {
         if (Math.random() < .5 || savasta(k)) continue;
         const hedefler = REG[k].komsu.filter(j => S.b[j].sahip !== t.id && !muttefik(t.id, S.b[j].sahip) && !savasta(j));
         const guc = j => (S.b[j].asker + S.b[j].yerli) * K.arazi[REG[j].arazi] * (S.b[j].sur && !S.b[k].top ? 1.5 : 1);
         const h = hedefler.sort((a, b) => guc(a) - guc(b))[0];
-        if (h != null && S.b[k].asker * (S.b[k].top ? 1.25 : 1) > guc(h) * rnd(.6, 1.1) + 5) dene({ tur: 'ordu', kaynak: k, hedef: h, asker: S.b[k].asker, top: S.b[k].top });
+        if (h != null && S.b[k].asker * (S.b[k].top ? 1.25 : 1) > guc(h) * rnd(.6, 1.1) + 20) dene({ tur: 'ordu', kaynak: k, hedef: h, asker: S.b[k].asker, top: S.b[k].top });
       }
-      for (const v of S.savaslar.filter(v => v.savunan === t.id)) { const k = REG[v.bolge].komsu.find(j => S.b[j].sahip === t.id && S.b[j].asker > 15 && !savasta(j)); if (k != null && Math.random() < .5) dene({ tur: 'ordu', kaynak: k, hedef: v.bolge, asker: S.b[k].asker }); }
+      for (const v of S.savaslar.filter(v => v.savunan === t.id)) { const k = REG[v.bolge].komsu.find(j => S.b[j].sahip === t.id && S.b[j].asker > 60 && !savasta(j)); if (k != null && Math.random() < .5) dene({ tur: 'ordu', kaynak: k, hedef: v.bolge, asker: S.b[k].asker }); }
       for (const v of S.savaslar.filter(v => v.saldiran === t.id)) if (v.ustunluk < .3 && Math.random() < .3) dene({ tur: 'gerical', savas: v.id });
-      if (Math.random() < .05) { const h = rastgele(aktif().filter(x => x.id !== t.id)); if (h) dene({ tur: 'harac', hedef: h.id, miktar: rastgele([30, 50, 80]), bolge: rastgele(REG.map((r, i) => i).filter(i => S.b[i].sahip === h.id && REG[i].komsu.some(k => S.b[k].sahip === t.id))) }); }
+      if (Math.random() < .05) { const h = rastgele(aktif().filter(x => x.id !== t.id)); if (h) dene({ tur: 'harac', hedef: h.id, miktar: rastgele([120, 200, 320]), bolge: rastgele(REG.map((r, i) => i).filter(i => S.b[i].sahip === h.id && REG[i].komsu.some(k => S.b[k].sahip === t.id))) }); }
       if (Math.random() < .02) { const h = rastgele(aktif().filter(x => x.id !== t.id && !muttefik(t.id, x.id))); if (h) dene({ tur: 'ittifak', hedef: h.id }); }
     }
   }
@@ -585,7 +591,7 @@ function botlar(z) {
 /* ---------------- GÖRÜNÜM (kim neyi görür) ---------------- */
 function ordunKonum(o, z = simdi()) { if (o.bekliyor) return { a: o.yol[o.yol.length - 2] ?? o.yol[0], b: o.hedef, p: .8 }; const g = z - o.t0; let i = o.sure.findIndex(s => s > g); if (i < 0) i = o.sure.length - 1; const t0 = i ? o.sure[i - 1] : 0; return { a: o.yol[i], b: o.yol[i + 1], p: Math.max(0, Math.min(1, (g - t0) / (o.sure[i] - t0))), hopBas: o.t0 + t0, hopBit: o.t0 + o.sure[i] }; }
 function istemciK() {
-  return { gida: K.gida, yerli: K.yerli, fiyat: K.fiyat, cephe: K.cephe, yuruyus: K.yuruyus, bogazEk: K.bogazEk, topYavas: K.topYavas, degerli: K.degerli, roller: K.roller, fazSure: K.fazSure, bosBirak: K.bosBirak, yetki: YETKI, arazi: K.arazi };
+  return { gida: K.gida, yerli: K.yerli, gelir: K.gelir, fiyat: K.fiyat, cephe: K.cephe, yuruyus: K.yuruyus, bogazEk: K.bogazEk, topYavas: K.topYavas, degerli: K.degerli, roller: K.roller, fazSure: K.fazSure, bosBirak: K.bosBirak, yetki: YETKI, arazi: K.arazi };
 }
 function sabitMesaj() { return { t: 'sabit', kv: kVer, K: istemciK() }; }
 function sabitYayinla() { tumune(sabitMesaj()); }
