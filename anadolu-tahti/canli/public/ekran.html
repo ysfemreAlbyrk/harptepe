@@ -65,18 +65,36 @@ body{height:100vh;overflow:hidden}
 .eq-sik.soluk{opacity:.22;filter:grayscale(.75)}
 .eq-sik.dogru{box-shadow:0 5px 0 rgba(0,0,0,.33),0 0 0 3px #7dffab,0 0 44px rgba(80,255,140,.65),inset 0 1px 0 rgba(255,255,255,.26);animation:eq-parla 1.1s ease infinite}
 @keyframes eq-parla{50%{box-shadow:0 5px 0 rgba(0,0,0,.33),0 0 0 4px #7dffab,0 0 70px rgba(80,255,140,.95),inset 0 1px 0 rgba(255,255,255,.26)}}
-#lobi{position:absolute;inset:0;background:rgba(10,12,18,.88);display:none;align-items:center;justify-content:center;gap:50px;z-index:12}
-#lobi.acik{display:flex}
-#lobi img{width:340px;height:340px;background:#f3ead2;padding:12px}
-#lobi h2{font-size:54px;color:var(--altin)}
-#lobi p{font-size:24px}
+#lobi{position:absolute;inset:0;background:radial-gradient(ellipse 130% 105% at 50% -10%,rgba(41,50,78,.96),rgba(9,11,17,.97));display:none;align-items:center;justify-content:center;gap:54px;z-index:12;padding:20px 44px}
+#lobi.acik{display:flex;animation:lobi-gir .5s ease}
+@keyframes lobi-gir{from{opacity:0}}
+.lobi-sol{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:16px}
+.lobi-qr-cerceve{background:linear-gradient(168deg,#f9efcf 0%,#efdcb0 62%,#e6cf9d 100%);padding:15px 15px 9px;border-radius:8px;box-shadow:0 0 0 2px #9a6f20,0 0 0 6px #f3ead2,0 0 0 8px rgba(154,111,32,.85),0 26px 70px rgba(0,0,0,.65);text-align:center}
+.lobi-qr-cerceve img{width:290px;height:290px;display:block}
+.lobi-qr-cerceve span{display:block;padding-top:7px;font:800 16px Cinzel,serif;letter-spacing:3px;color:#5a3f12;text-transform:uppercase}
+#lobi-adres{margin:0;font:800 24px Cinzel,serif;letter-spacing:1.5px;color:var(--altin);text-shadow:0 3px 14px #000}
+.lobi-sag{min-width:0;max-height:100%;display:flex;flex-direction:column}
+#lobi h2{font-size:50px;color:var(--altin);text-shadow:0 4px 22px rgba(0,0,0,.6)}
+.lobi-sag h2:after{content:'';display:block;width:230px;height:2px;margin-top:10px;background:linear-gradient(90deg,var(--altin),transparent)}
+.lobi-adimlar{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0 20px}
+.lobi-adimlar span{display:flex;align-items:center;gap:9px;padding:7px 15px 7px 8px;border-radius:999px;background:rgba(232,184,74,.09);border:1px solid rgba(232,184,74,.35);font-size:16px;font-weight:600;color:#ece4c9;white-space:nowrap}
+.lobi-adimlar b{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:linear-gradient(180deg,#f2cd6d,#d9a832);color:#241a05;font-size:13.5px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#lobi-takim{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:9px;max-width:700px;overflow:auto;min-height:0;padding-right:4px}
+.lt-kart{position:relative;display:flex;align-items:center;gap:11px;padding:8px 12px 8px 13px;border-radius:12px;background:linear-gradient(180deg,rgba(35,42,61,.94),rgba(19,24,37,.94));border:1px solid rgba(232,184,74,.22);box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05);overflow:hidden}
+.lt-kart:before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--tr);box-shadow:0 0 12px var(--tr)}
+.lt-arma{position:relative;flex:0 0 auto;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55))}
+.lt-govde{flex:1;min-width:0;display:flex;flex-direction:column}
+.lt-ad{font:800 14.5px Cinzel,serif;color:#f3e8c8;color:color-mix(in srgb,var(--tr) 55%,#fff2d5);letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt-sifre{font:800 29px Cinzel,serif;color:var(--altin);letter-spacing:.2em;line-height:1.15;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.lt-kisi{position:absolute;top:-7px;right:-9px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 5px;border-radius:999px;background:#141a29;border:1.5px solid var(--tr);font:800 11.5px Inter;color:#f6e9c9;box-shadow:0 3px 8px rgba(0,0,0,.55)}
+.lt-kisi.lt-bos{opacity:.45}
 </style></head><body>
 <div id="ekran">
   <header id="ust"><h1>⚜ Anadolu Tahtı</h1><span id="faz"></span><span id="ek" class="ipucu" style="font-size:16px"></span><span id="saat"></span></header>
   <main id="harita-kutu"><svg class="harita" id="harita"></svg>
     <div id="qr"><img src="qr.svg" alt="QR"><div>Telefonla katıl</div><div id="adres" style="font-size:11px;font-weight:600"></div></div>
     <div id="soru"></div><div id="perde"><div class="k" id="perde-k"></div></div>
-    <div id="lobi"><img src="qr.svg" alt="QR"><div><h2>Krallığına katıl!</h2><p>1. Karekodu okut</p><p>2. Takım şifreni yaz</p><p>3. Rolünü seç</p><p id="lobi-adres" style="color:var(--altin);font-weight:800"></p><div id="lobi-takim" style="margin-top:16px;font-size:18px"></div></div></div>
+    <div id="lobi"><div class="lobi-sol"><div class="lobi-qr-cerceve"><img src="qr.svg" alt="Katılım karekodu"><span>Telefonla katıl</span></div><p id="lobi-adres"></p></div><div class="lobi-sag"><h2>Krallığına katıl!</h2><div class="lobi-adimlar"><span><b>1</b>Karekodu okut</span><span><b>2</b>Takım şifreni yaz</span><span><b>3</b>Rolünü seç</span></div><div id="lobi-takim"></div></div></div>
   </main>
   <aside id="yan"><div id="savaslar"></div><h3 id="krallik-baslik" style="color:var(--altin)">Krallıklar</h3><div id="takimlar"></div><h3 style="color:var(--altin)">Kronik</h3><div id="haber"></div></aside>
   <div id="kayan"><span id="kayan-y">Anadolu Tahtı</span></div>
@@ -153,7 +171,7 @@ function soruEkranCiz(){
 function ciz(){
   document.getElementById('faz').textContent=FAZ_AD[D.faz];
   document.getElementById('lobi').classList.toggle('acik',D.faz==='lobi');
-  document.getElementById('lobi-takim').innerHTML=D.takimlar.map(t=>`<span style="display:inline-block;margin:4px 10px">${armaSVG(t.id,t.renk,20)} ${t.ad}: <b>${t.oyuncular.length}</b> kişi</span>`).join('');
+  const lt=document.getElementById('lobi-takim');const ltHTML=D.takimlar.map(t=>`<div class="lt-kart" style="--tr:${t.renk}"><span class="lt-arma">${armaSVG(t.id,t.renk,38)}<span class="lt-kisi${t.oyuncular.length?'':' lt-bos'}">${t.oyuncular.length}</span></span><span class="lt-govde"><span class="lt-ad">${t.ad}</span><span class="lt-sifre">${t.sifre??'····'}</span></span></div>`).join('');if(lt._html!==ltHTML){lt.innerHTML=ltHTML;lt._html=ltHTML}
   document.getElementById('qr').style.display=D.faz==='lobi'?'none':'block';
   h.ciz(D,null);savasPanelCiz();
   document.getElementById('takimlar').innerHTML=D.takimlar.map(t=>`<div class="tk ${t.elendi?'elendi':''}"><span>${armaSVG(t.id,t.renk,22)}</span><span class="ad">${t.ad}${t.korkak?' 🐔'.repeat(Math.min(3,t.korkak)):''}${t.ihanet?' 🗡'.repeat(Math.min(3,t.ihanet)):''}</span><span class="s">${t.bolge} il${D.faz==='bitti'?' · <b>'+t.puan+' puan</b>':''} · ${t.oyuncular.length} kişi${t.bot?' 🤖':''}</span></div>`).join('');
