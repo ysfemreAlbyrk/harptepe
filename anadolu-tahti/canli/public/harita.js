@@ -40,7 +40,13 @@ class Harita {
     this.kSavas = el('g', { 'pointer-events': 'none' }, svg);
     this.kOrdu = el('g', { 'pointer-events': 'none' }, svg);
     this.kEfekt = el('g', { 'pointer-events': 'none' }, svg);
-    if (this.mod === 'oyuncu') { svg.setAttribute('preserveAspectRatio', 'xMidYMid slice'); this.kaydirmaKur(); }
+    if (this.mod === 'oyuncu') {
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+      this.kaydirmaKur();
+      this.kam = this.sigdirmaKare(); svg.setAttribute('viewBox', this.kam.join(' '));
+      // #oyun başta gizli olduğu için ekran oranı geç ölçülebilir; boyut değişince oranı yeniden uygula
+      new ResizeObserver(() => { if (!this.kam || !this.aktif || this.kamHedef) return; this.kam = this.sinirla(this.kam); svg.setAttribute('viewBox', this.kam.join(' ')); }).observe(svg);
+    }
     requestAnimationFrame(() => this.animasyon());
   }
   img(ust, href, x, y, w, cls = 'sprite') { return el('image', { href, x: x - w / 2, y: y - w / 2, width: w, height: w, class: cls }, ust); }
@@ -125,6 +131,16 @@ class Harita {
       this.orduCiz(z);
     }
     if (this.kamHedef) this.kameraAdim();
+    if (this.iner && this.kam) {
+      const simdi = performance.now(), dt = Math.min(50, simdi - this.iner.son); this.iner.son = simdi;
+      const r = this.svg.getBoundingClientRect(), sux = r.width / this.kam[2] || 1, suy = r.height / this.kam[3] || 1;
+      const nx = this.kam[0] - this.iner.x * dt / sux, ny = this.kam[1] - this.iner.y * dt / suy;
+      const v = this.sinirla([nx, ny, this.kam[2], this.kam[3]]);
+      const carpti = Math.abs(v[0] - nx) > .01 || Math.abs(v[1] - ny) > .01;
+      this.kam = v; this.svg.setAttribute('viewBox', this.kam.join(' '));
+      const sonme = Math.pow(.5, dt / 170); this.iner.x *= sonme; this.iner.y *= sonme;
+      if (carpti || Math.hypot(this.iner.x, this.iner.y) < .04) this.iner = null;
+    }
     requestAnimationFrame(() => this.animasyon());
   }
   orduCiz(z) {
@@ -175,23 +191,93 @@ class Harita {
     if (tur === 'direnis') { const t = el('text', { x: r.x, y: r.y - 14, class: 'savas-ikon pop', 'font-size': 22 }, L); t.textContent = '🛡️'; setTimeout(() => t.remove(), 2500); }
     if (tur === 'savas') { const t = el('text', { x: r.x, y: r.y, class: 'savas-ikon pop', 'font-size': 30 }, L); t.textContent = '🔥'; setTimeout(() => t.remove(), 1500); }
   }
-  kameraGit(x, y, w) { const oran = this.tam[3] / this.tam[2]; this.kamBas = (this.kam || this.tam).slice(); this.kamHedef = x == null ? this.tam.slice() : [x - w / 2, y - w * oran / 2, w, w * oran]; this.kamT0 = performance.now(); }
+  kameraGit(x, y, w) { const oran = this.haritaOran(); this.iner = null; this.kamBas = (this.kam || this.tam).slice(); this.kamHedef = x == null ? (this.mod === 'oyuncu' ? this.sigdirmaKare() : this.tam.slice()) : [x - w / 2, y - w * oran / 2, w, w * oran]; this.kamT0 = performance.now(); }
   kameraAdim() { const p = Math.min(1, (performance.now() - this.kamT0) / 800), q = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; this.kam = this.kamBas.map((v, i) => v + (this.kamHedef[i] - v) * q); this.svg.setAttribute('viewBox', this.kam.join(' ')); if (p >= 1) this.kamHedef = null; }
-  kaydirmaKur() {
-    const svg = this.svg; let ptr = new Map(), bas = null;
-    const vb = () => (this.kam || this.tam).slice();
-    const ekranaGore = (dx, dy) => { const r = svg.getBoundingClientRect(), v = vb(); const s = Math.max(v[2] / r.width, v[3] / r.height); return [dx * s, dy * s]; };
-    svg.addEventListener('pointerdown', e => { ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); bas = { v: vb(), p: [...ptr.values()].map(q => ({ ...q })) }; this._surukledi = false; });
-    svg.addEventListener('pointermove', e => {
-      if (!ptr.has(e.pointerId) || !bas) return; ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); const P = [...ptr.values()];
-      if (P.length === 1 && bas.p.length === 1) { const [dx, dy] = ekranaGore(P[0].x - bas.p[0].x, P[0].y - bas.p[0].y); if (Math.hypot(P[0].x - bas.p[0].x, P[0].y - bas.p[0].y) > 6) this._surukledi = true; if (!this._surukledi) return; this.kam = [bas.v[0] - dx, bas.v[1] - dy, bas.v[2], bas.v[3]]; }
-      else if (P.length === 2 && bas.p.length === 2) { this._surukledi = true; const d0 = Math.hypot(bas.p[0].x - bas.p[1].x, bas.p[0].y - bas.p[1].y), d1 = Math.hypot(P[0].x - P[1].x, P[0].y - P[1].y); const s = Math.max(.15, Math.min(1, bas.v[2] * d0 / d1 / this.tam[2])); const w = this.tam[2] * s, h = this.tam[3] * s; const cx = bas.v[0] + bas.v[2] / 2, cy = bas.v[1] + bas.v[3] / 2; this.kam = [cx - w / 2, cy - h / 2, w, h]; }
-      this.svg.setAttribute('viewBox', this.kam.join(' '));
-    });
-    const bitir = e => { ptr.delete(e.pointerId); if (ptr.size === 0) setTimeout(() => this._surukledi = false, 50); bas = ptr.size ? { v: vb(), p: [...ptr.values()].map(q => ({ ...q })) } : null; };
-    svg.addEventListener('pointerup', bitir); svg.addEventListener('pointercancel', bitir);
+  /* Oyuncu modunda viewBox oranı ekrana kilitlenir; böylece ölçek her yönde tek düzeyde kalır ve Google Maps benzeri kaydırma/pinch matematiği doğru çalışır */
+  haritaOran() { if (this.mod !== 'oyuncu') return this.tam[3] / this.tam[2]; const r = this.svg.getBoundingClientRect(); return r.width && r.height ? r.height / r.width : this.tam[3] / this.tam[2]; }
+  sinirlari() { const o = this.haritaOran(); return { minW: 120, maxW: Math.max(this.tam[2], this.tam[3] / o) * 1.02 }; }
+  sigdirmaKare() { const o = this.haritaOran(), { maxW } = this.sinirlari(), h = maxW * o; return this.sinirla([this.tam[0] + this.tam[2] / 2 - maxW / 2, this.tam[1] + this.tam[3] / 2 - h / 2, maxW, h]); }
+  sinirla(v) {
+    const o = this.haritaOran(), { minW, maxW } = this.sinirlari();
+    const w = Math.max(minW, Math.min(maxW, v[2])), h = w * o, bosluk = 26;
+    const [tx, ty, tw, th] = this.tam;
+    let x = v[0], y = v[1];
+    x = w <= tw ? Math.max(tx - bosluk, Math.min(tx + tw - w + bosluk, x)) : tx + tw / 2 - w / 2;
+    y = h <= th ? Math.max(ty - bosluk, Math.min(ty + th - h + bosluk, y)) : ty + th / 2 - h / 2;
+    return [x, y, w, h];
   }
-  yakinlas(k) { const v = (this.kam || this.tam).slice(); const s = Math.max(.15, Math.min(1, v[2] * k / this.tam[2])); const w = this.tam[2] * s, h = this.tam[3] * s; const cx = v[0] + v[2] / 2, cy = v[1] + v[3] / 2; this.kam = [cx - w / 2, cy - h / 2, w, h]; this.svg.setAttribute('viewBox', this.kam.join(' ')); }
+  kaydirmaKur() {
+    const svg = this.svg, ptr = new Map();
+    let bas = null, hizIz = [];
+    const vb = () => (this.kam || this.tam).slice();
+    const orta = p => p.length === 1 ? p[0] : { x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2 };
+    const mesafe = p => p.length < 2 ? 0 : Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+    const noktalar = r => [...ptr.values()].map(p => ({ x: p.x - r.left, y: p.y - r.top }));
+    const snap = () => { const r = svg.getBoundingClientRect(); bas = { v: vb(), r, pts: noktalar(r) }; hizIz = []; };
+    svg.addEventListener('gesturestart', e => e.preventDefault());
+    svg.addEventListener('pointerdown', e => {
+      this.kamHedef = null; this.iner = null;
+      ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      snap();
+      if (ptr.size > 1) this._surukledi = true; else this._surukledi = false;
+    });
+    svg.addEventListener('pointermove', e => {
+      if (!ptr.has(e.pointerId) || !bas) return;
+      ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const pts = noktalar(bas.r);
+      if (pts.length !== bas.pts.length) return;
+      const v = bas.v, o = this.haritaOran(), sx = bas.r.width / v[2] || 1, sy = bas.r.height / v[3] || 1;
+      if (pts.length === 1) {
+        const dx = pts[0].x - bas.pts[0].x, dy = pts[0].y - bas.pts[0].y;
+        if (!this._surukledi && Math.hypot(dx, dy) < 7) return;
+        this._surukledi = true;
+        this.kam = this.sinirla([v[0] - dx / sx, v[1] - dy / sy, v[2], v[3]]);
+        const simdi = performance.now(); hizIz.push({ t: simdi, x: pts[0].x, y: pts[0].y }); hizIz = hizIz.filter(q => simdi - q.t < 120);
+      } else {
+        this._surukledi = true; hizIz = [];
+        const d0 = Math.max(20, mesafe(bas.pts)), d1 = Math.max(20, mesafe(pts));
+        const m0 = orta(bas.pts), m1 = orta(pts), { minW, maxW } = this.sinirlari();
+        const w = Math.max(minW, Math.min(maxW, v[2] * d0 / d1)), h = w * o;
+        const wx = v[0] + m0.x / sx, wy = v[1] + m0.y / sy;
+        const sx2 = bas.r.width / w || 1, sy2 = bas.r.height / h || 1;
+        this.kam = this.sinirla([wx - m1.x / sx2, wy - m1.y / sy2, w, h]);
+      }
+      svg.setAttribute('viewBox', this.kam.join(' '));
+    });
+    const bitir = e => {
+      if (!ptr.has(e.pointerId)) return;
+      ptr.delete(e.pointerId);
+      if (ptr.size === 0) {
+        setTimeout(() => this._surukledi = false, 50);
+        if (hizIz.length > 1 && this.kam) {
+          const simdi = performance.now(); hizIz = hizIz.filter(q => simdi - q.t < 120);
+          if (hizIz.length > 1) {
+            const ilk = hizIz[0], son = hizIz[hizIz.length - 1], dt = son.t - ilk.t;
+            if (dt > 30) {
+              let vx = (son.x - ilk.x) / dt, vy = (son.y - ilk.y) / dt;
+              const h = Math.hypot(vx, vy), kap = 2.2;
+              if (h > kap) { vx *= kap / h; vy *= kap / h; }
+              if (h > .12) this.iner = { x: vx, y: vy, son: simdi };
+            }
+          }
+        }
+        hizIz = []; bas = null;
+      } else snap();
+    };
+    svg.addEventListener('pointerup', bitir); svg.addEventListener('pointercancel', bitir);
+    svg.addEventListener('wheel', e => {
+      e.preventDefault();
+      this.kamHedef = null; this.iner = null;
+      const r = svg.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+      const v = vb(), o = this.haritaOran(), { minW, maxW } = this.sinirlari();
+      const w = Math.max(minW, Math.min(maxW, v[2] * (e.deltaY > 0 ? 1.18 : 1 / 1.18))), h = w * o;
+      const sx = r.width / v[2] || 1, sy = r.height / v[3] || 1;
+      const wx = v[0] + mx / sx, wy = v[1] + my / sy;
+      this.kam = this.sinirla([wx - mx / (r.width / w || 1), wy - my / (r.height / h || 1), w, h]);
+      svg.setAttribute('viewBox', this.kam.join(' '));
+    }, { passive: false });
+  }
+  yakinlas(k) { const v = (this.kam || this.tam).slice(), o = this.haritaOran(); const cx = v[0] + v[2] / 2, cy = v[1] + v[3] / 2, w = v[2] * k, h = w * o; this.kamHedef = null; this.iner = null; this.kam = this.sinirla([cx - w / 2, cy - h / 2, w, h]); this.svg.setAttribute('viewBox', this.kam.join(' ')); }
   odakla(i, w = 300) { const r = this.REG[i]; this.kameraGit(r.x, r.y, w); }
   kameraAninda(x, y, w) { const r = this.svg.getBoundingClientRect(), oran = r.width && r.height ? r.height / r.width : this.tam[3] / this.tam[2]; this.kamHedef = null; this.kam = [x - w / 2, y - w * oran / 2, w, w * oran]; this.svg.setAttribute('viewBox', this.kam.join(' ')); }
   yokEt() { this.aktif = false; }
