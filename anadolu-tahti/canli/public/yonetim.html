@@ -95,7 +95,7 @@ function ciz(){
    </div>
    <div class="kart"><h3>Olaylar</h3><div class="satir">${['Bereket Yılı','Veba','Kara Pazar','İsyan','Altın Soru'].map(o=>`<button onclick="k({komut:'olay',ad:'${o}'})">${o}</button>`).join('')}</div>
     <h3 style="margin-top:12px">Hazine kodları</h3><div class="satir" style="font-size:13px">${D.hazine.map(x=>`<span style="padding:3px 6px;border:1px solid var(--line);${x.kim!=null?'opacity:.4;text-decoration:line-through':''}"><b>${x.kod}</b> ${x.odul}</span>`).join('')}</div>
-    <h3 style="margin-top:12px">Oyun</h3><div class="satir"><button onclick="k({komut:'tumBot',acik:true})">🤖 Boş takımları bota ver</button><button onclick="k({komut:'tumBot',acik:false})">Botları kapat</button><button onclick="sifreKartlari()">🖨 Şifre kartları</button>
+    <h3 style="margin-top:12px">Oyun</h3><div class="satir" style="margin-bottom:6px"><button class="ana" onclick="if(confirm('Sorular atlansın; başkentler ve iller dağıtılıp Barış çağına geçilsin mi?'))k({komut:'hizliKurulum'})">⏩ Soruları atla → Barış çağı</button><button class="${D.hizliSoru?'aktif':''}" onclick="k({komut:'hizliSoru',acik:${!D.hizliSoru}})">⚡ Hızlı sorular (3 sn): ${D.hizliSoru?'AÇIK':'kapalı'}</button></div><div class="satir"><button onclick="k({komut:'tumBot',acik:true})">🤖 Boş takımları bota ver</button><button onclick="k({komut:'tumBot',acik:false})">Botları kapat</button><button onclick="sifreKartlari()">🖨 Şifre kartları</button>
      <button class="tehlike" onclick="const n=prompt('YENİ OYUN! Krallık sayısı (2-12):','10');if(n&&confirm('Mevcut oyun silinsin mi?'))k({komut:'yeniOyun',takimSayisi:+n})">Yeni oyun</button></div>
    </div>
    ${soruKart()}
