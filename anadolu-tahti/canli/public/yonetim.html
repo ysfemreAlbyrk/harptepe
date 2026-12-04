@@ -50,7 +50,7 @@ const $=s=>document.querySelector(s);let ws,D,no=1,KX=null,zamanFark=0,soruKat='
 const sunucuSimdi=()=>Date.now()+zamanFark;
 const HTML=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const FAZLAR=[['lobi','Lobi'],['baskent','1 Başkent'],['toprak','2 Toprak'],['asker','3 Asker'],['kaynak','4 Kaynak'],['baris','🕊 Barış'],['savas','⚔ Savaş'],['taht','👑 Taht'],['bitti','Bitir']];
-const SORU_KAT=[['toprak','🏳 Toprak'],['asker','🛡 Asker'],['kaynak','🪙 Kaynak'],['altin','⚡ Altın']];
+const SORU_KAT=[['baskent','👑 Başkent'],['toprak','🏳 Toprak'],['asker','🛡 Asker'],['kaynak','🪙 Kaynak'],['altin','⚡ Altın']];
 function bildir(m,c=''){const d=document.createElement('div');d.textContent=m;d.className=c;$('#bildirim').appendChild(d);setTimeout(()=>d.remove(),3000)}
 function k(o){ws.send(JSON.stringify({t:'komut',...o,no:no++}))}
 function gir(){localStorage.setItem('at_ys',$('#sifre').value.trim());ws.send(JSON.stringify({t:'yonetim',sifre:$('#sifre').value.trim()}))}
@@ -86,7 +86,7 @@ function ciz(){
    <button onclick="const b=prompt('Barış/Savaş/Taht dakika (örn. 10,25,10)','${D.K.fazSure.baris},${D.K.fazSure.savas},${D.K.fazSure.taht}');if(b){const [x,y,z]=b.split(',').map(Number);k({komut:'fazSure',fazSure:{baris:x,savas:y,taht:z}})}">Süreleri değiştir</button></div></div>
   <div class="grid">
    <div class="kart"><h3>Yarışma</h3>
-    <div class="satir"><button onclick="k({komut:'soru',kat:'toprak'})">🏳 Toprak sorusu</button><button onclick="k({komut:'soru',kat:'asker'})">🛡 Asker sorusu</button><button onclick="k({komut:'soru',kat:'kaynak'})">🪙 Kaynak sorusu</button><button onclick="k({komut:'altinSoru'})">⚡ Altın soru</button>
+    <div class="satir"><button onclick="k({komut:'soru',kat:'baskent'})">👑 Başkent sorusu</button><button onclick="k({komut:'soru',kat:'toprak'})">🏳 Toprak sorusu</button><button class="${D.toprakP?'aktif':''}" onclick="k({komut:'toprakSecim',acik:${!D.toprakP}})">🏳 Toprak seçimi: ${D.toprakP?'AÇIK':'kapalı'}</button><button onclick="k({komut:'soru',kat:'asker'})">🛡 Asker sorusu</button><button onclick="k({komut:'soru',kat:'kaynak'})">🪙 Kaynak sorusu</button><button onclick="k({komut:'altinSoru'})">⚡ Altın soru</button>
     <button onclick="$('#yeni-soru').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('#yeni-soru').focus(),350)">✎ Özel soru ↓</button></div>
     ${q?`<div style="margin-top:8px"><b>${q.soru}</b> · ${q.durum==='acik'?'⏳ '+Math.max(0,Math.ceil((q.bit-now)/1000))+' sn':'kapalı'} · ${q.cevapSay} cevap</div>
      <div style="margin:7px 0">${q.siklar.map((m,j)=>`<span class="qsik ${j===q.dogru?'d':''}"><span class="sik-rozet s${j}">${'ABCD'[j]}</span>${m}${j===q.dogru?' ✔':''}</span>`).join('')}</div>
