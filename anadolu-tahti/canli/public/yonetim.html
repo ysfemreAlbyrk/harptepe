@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anadolu Tahtı · Yönetim</title>
+<title>Harptepe · Yönetim</title>
 <link rel="stylesheet" href="ortak.css"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9A%9C%3C/text%3E%3C/svg%3E">
 <style>
 body{padding:14px;max-width:1300px;margin:0 auto}
@@ -50,7 +50,7 @@ const $=s=>document.querySelector(s);let ws,D,no=1,KX=null,zamanFark=0,soruKat='
 const sunucuSimdi=()=>Date.now()+zamanFark;
 const HTML=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const FAZLAR=[['lobi','Lobi'],['baskent','1 Başkent'],['toprak','2 Toprak'],['asker','3 Asker'],['kaynak','4 Kaynak'],['baris','🕊 Barış'],['savas','⚔ Savaş'],['taht','👑 Taht'],['bitti','Bitir']];
-const SORU_KAT=[['toprak','🏳 Toprak'],['asker','🛡 Asker'],['kaynak','🪙 Kaynak'],['altin','⚡ Altın']];
+const SORU_KAT=[['baskent','👑 Başkent'],['toprak','🏳 Toprak'],['asker','🛡 Asker'],['kaynak','🪙 Kaynak'],['altin','⚡ Altın']];
 function bildir(m,c=''){const d=document.createElement('div');d.textContent=m;d.className=c;$('#bildirim').appendChild(d);setTimeout(()=>d.remove(),3000)}
 function k(o){ws.send(JSON.stringify({t:'komut',...o,no:no++}))}
 function gir(){localStorage.setItem('at_ys',$('#sifre').value.trim());ws.send(JSON.stringify({t:'yonetim',sifre:$('#sifre').value.trim()}))}
@@ -79,20 +79,23 @@ function soruKart(){
 function ciz(){
   const ae=document.activeElement;if(ae&&['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)&&$('#panel').contains(ae))return;
   const q=D.quiz,now=sunucuSimdi(),fazIndex=FAZLAR.findIndex(([f])=>f===D.faz);
-  $('#panel').innerHTML=`<h1>⚜ Anadolu Tahtı · Yönetim</h1>
+  $('#panel').innerHTML=`<h1>⚜ Harptepe · Yönetim</h1>
   <div class="kart" style="margin-bottom:12px"><div class="satir"><b>Aşama:</b><button class="ana" ${D.faz==='bitti'?'disabled':''} onclick="k({komut:'sonrakiFaz'})">Sıradaki aşama ▶</button>${FAZLAR.map(([f,a],i)=>`<button class="${D.faz===f?'aktif':''}" ${i<fazIndex?'disabled title="Aşama sırası geriye dönmez"':''} onclick="if(confirm('${a} aşamasına geçilsin mi?'))k({komut:'faz',faz:'${f}'})">${a}</button>`).join('')}
    ${D.fazBit?`<span style="margin-left:auto;font:800 22px Cinzel;color:var(--altin)">⏳ ${Math.floor(Math.max(0,D.fazBit-now)/60000)}:${String(Math.floor(Math.max(0,D.fazBit-now)/1000)%60).padStart(2,'0')}</span><button onclick="k({komut:'sure',dk:2})">+2 dk</button><button onclick="k({komut:'sure',dk:-2})">−2 dk</button>`:''}</div>
    <div class="satir ipucu">Oyuncu adresi: <b style="color:var(--altin)">${adres}</b> · Ekran: ${adres}/ekran · Barış ${D.K.fazSure.baris} dk, Savaş ${D.K.fazSure.savas} dk, Taht ${D.K.fazSure.taht} dk
    <button onclick="const b=prompt('Barış/Savaş/Taht dakika (örn. 10,25,10)','${D.K.fazSure.baris},${D.K.fazSure.savas},${D.K.fazSure.taht}');if(b){const [x,y,z]=b.split(',').map(Number);k({komut:'fazSure',fazSure:{baris:x,savas:y,taht:z}})}">Süreleri değiştir</button></div></div>
   <div class="grid">
    <div class="kart"><h3>Yarışma</h3>
-    <div class="satir"><button onclick="k({komut:'soru',kat:'toprak'})">🏳 Toprak sorusu</button><button onclick="k({komut:'soru',kat:'asker'})">🛡 Asker sorusu</button><button onclick="k({komut:'soru',kat:'kaynak'})">🪙 Kaynak sorusu</button><button onclick="k({komut:'altinSoru'})">⚡ Altın soru</button>
+    <div class="satir"><button onclick="k({komut:'soru',kat:'baskent'})">👑 Başkent sorusu</button><button onclick="k({komut:'soru',kat:'toprak'})">🏳 Toprak sorusu</button><button class="${D.toprakP?'aktif':''}" onclick="k({komut:'toprakSecim',acik:${!D.toprakP}})">🏳 Toprak seçimi: ${D.toprakP?'AÇIK · '+(D.takimlar[D.toprakP.sira[D.toprakP.i]]?.ad||'')+' seçiyor':'kapalı (her '+D.K.secim.toprakHer+' soruda bir açılır)'}</button><button onclick="k({komut:'soru',kat:'asker'})">🛡 Asker sorusu</button><button onclick="k({komut:'soru',kat:'kaynak'})">🪙 Kaynak sorusu</button><button onclick="k({komut:'altinSoru'})">⚡ Altın soru</button>
     <button onclick="$('#yeni-soru').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('#yeni-soru').focus(),350)">✎ Özel soru ↓</button></div>
     ${q?`<div style="margin-top:8px"><b>${q.soru}</b> · ${q.durum==='acik'?'⏳ '+Math.max(0,Math.ceil((q.bit-now)/1000))+' sn':'kapalı'} · ${q.cevapSay} cevap</div>
      <div style="margin:7px 0">${q.siklar.map((m,j)=>`<span class="qsik ${j===q.dogru?'d':''}"><span class="sik-rozet s${j}">${'ABCD'[j]}</span>${m}${j===q.dogru?' ✔':''}</span>`).join('')}</div>
      <div style="margin-top:6px">${D.takimlar.filter(t=>!t.elendi).map(t=>{const c=q.cevaplar?.[t.id];return `<div class="cv"><span>${armaSVG(t.id,t.renk,14)} ${t.ad}: ${c?(c.sik>=0?`<span class="sik-rozet s${c.sik}">${'ABCD'[c.sik]}</span>`:'<span class="sik-rozet bos">?</span>')+(c.sik>=0?q.siklar[c.sik]:'(sözlü)')+' <span class="ipucu">'+(c.ms<1e8?(c.ms/1000).toFixed(1)+' sn':'')+'</span>':'—'}</span><span class="${c?.dogru?'d':'y'}">${c?(c.dogru?'✔ doğru':'✘'):''}</span><span><button onclick="k({komut:'isaret',takim:${t.id},dogru:true})">✔</button><button onclick="k({komut:'isaret',takim:${t.id},dogru:false})">✘</button></span></div>`}).join('')}</div>
      <div class="satir" style="margin-top:8px"><button onclick="k({komut:'soruKapat'})">⏹ Süreyi bitir</button>${q.kat!=='altin'?`<button class="ana" onclick="k({komut:'odul'})">Ödülleri dağıt ▶</button>`:''}<button class="tehlike" onclick="k({komut:'soruIptal'})">İptal</button></div>`:'<p class="ipucu">Açık soru yok. Takımlar telefondan 4 şıktan birini işaretler; en hızlı doğru otomatik bulunur, gerekirse ✔/✘ ile düzelt.</p>'}
    </div>
+   <div class="kart"><h3>🤝 İttifak bildirimleri</h3>${(D.ittifakTeklif||[]).length?D.ittifakTeklif.map(x=>`<div class="satir" style="margin:4px 0"><span>${D.takimlar[x.kimden].ad} + <b>${D.takimlar[x.kime].ad}</b></span><button class="ana" onclick="k({komut:'ittifakOnay',kimden:${x.kimden},kime:${x.kime},onay:true})">✔ Anlaşma imzalandı</button><button class="tehlike" onclick="k({komut:'ittifakOnay',kimden:${x.kimden},kime:${x.kime},onay:false})">Düşür</button></div>`).join(''):'<p class="ipucu">Krallık telefondan ittifak bildirir; elçiler/sadrazamlar masada anlaşmayı imzalayınca burada onaylayın. Telefondan ittifak kurulmaz.</p>'}
+    <h3 style="margin-top:12px">📜 Başkent savaşı belgeleri</h3>${(D.belgeler||[]).length?D.belgeler.slice().reverse().map(b=>`<div class="satir" style="margin:4px 0"><span>${D.takimlar[b.isteyen].ad} → <b>${D.takimlar[b.hedef].ad}</b> başkenti · ${{bekliyor:'⏳ bekliyor',onay:'✔ imzalandı',red:'✘ reddedildi'}[b.durum]}</span>${b.durum==='bekliyor'?`<button class="ana" onclick="k({komut:'belge',id:${b.id},onay:true})">✔ Belge imzalandı</button><button class="tehlike" onclick="k({komut:'belge',id:${b.id},onay:false})">Reddet</button>`:''}</div>`).join(''):'<p class="ipucu">Başkente saldırmak isteyen krallık telefondan başvurur, merkeze gelip belgeyi imzalar; siz burada onaylarsınız. Düz il savaşlarında belge gerekmez (30 sn ilan yeter).</p>'}
+    ${(D.ilanlar||[]).length?`<h3 style="margin-top:12px">Savaş ilanları</h3>${D.ilanlar.map(g=>`<div class="ipucu">${D.takimlar[g.saldiran].ad} → ${D.takimlar[g.savunan].ad} · ${Math.max(0,Math.ceil((g.bit-now)/1000))} sn</div>`).join('')}`:''}</div>
    <div class="kart"><h3>Olaylar</h3><div class="satir">${['Bereket Yılı','Veba','Kara Pazar','İsyan','Altın Soru'].map(o=>`<button onclick="k({komut:'olay',ad:'${o}'})">${o}</button>`).join('')}</div>
     <h3 style="margin-top:12px">Hazine kodları</h3><div class="satir" style="font-size:13px">${D.hazine.map(x=>`<span style="padding:3px 6px;border:1px solid var(--line);${x.kim!=null?'opacity:.4;text-decoration:line-through':''}"><b>${x.kod}</b> ${x.odul}</span>`).join('')}</div>
     <h3 style="margin-top:12px">Oyun</h3><div class="satir"><button onclick="k({komut:'tumBot',acik:true})">🤖 Boş takımları bota ver</button><button onclick="k({komut:'tumBot',acik:false})">Botları kapat</button><button onclick="sifreKartlari()">🖨 Şifre kartları</button>
