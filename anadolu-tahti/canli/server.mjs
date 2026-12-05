@@ -78,7 +78,7 @@ const MEGA_YETKI = {
 const yetkiTablosu = () => S.oyunModu === 'mega' ? MEGA_YETKI : YETKI;
 // Soru formatı: { s: soru metni, sik: 4 şık, d: doğru şıkkın dizini }. Şıklar her soruda karıştırılır.
 const SQ = (s, d, ...sik) => ({ s, sik, d });
-const SORULAR = {
+const YEDEK_SORULAR = {
   baskent: [
     SQ('Bir haftada kaç gün vardır?', 0, '7', '5', '6', '8'),
     SQ("Türkiye'nin başkenti neresidir?", 1, 'İstanbul', 'Ankara', 'İzmir', 'Bursa'),
@@ -132,18 +132,21 @@ const SORULAR = {
     SQ('Ayasofya hangi padişah döneminde camiye çevrilmiştir?', 0, 'Fatih Sultan Mehmet', 'Kanuni Sultan Süleyman', 'Yavuz Sultan Selim', 'II. Abdülhamid'),
   ],
 };
+let SORULAR;
+try { SORULAR = JSON.parse(fs.readFileSync(path.join(KOK, 'sorular.json'), 'utf8')); console.log(`Soru bankası yüklendi: ${Object.values(SORULAR).flat().length} soru`); }
+catch { SORULAR = YEDEK_SORULAR; console.warn('sorular.json bulunamadı; yedek küçük banka kullanılıyor'); }
 const HAZINE_ODUL = [['600 Altın', t => t.altin += 600], ['400 Altın', t => t.altin += 400], ['160 Asker başkente', t => askerEkle(t, 160)], ['Bedava Kışla (başkente)', t => { const b = S.baskent[t.id]; if (b != null && !S.b[b].kisla) S.b[b].kisla = true; else t.altin += 600; }], ['Ejderha altını: 1000!', t => t.altin += 1000], ['Sahte hazine: 1 altın', t => t.altin += 1], ['320 Altın', t => t.altin += 320], ['Bedava Top (başkente)', t => { const b = S.baskent[t.id]; if (b != null) S.b[b].top++; else t.altin += 600; }], ['240 Asker başkente', t => askerEkle(t, 240)], ['480 Altın', t => t.altin += 480], ['120 Asker', t => askerEkle(t, 120)], ['800 Altın', t => t.altin += 800]];
 
 /* ---------------- DURUM ---------------- */
 let S;
 const simdi = () => Date.now();
 const metinTemiz = (s, en = 20) => String(s ?? '').replace(/[<>&"']/g, '').trim().slice(0, en);
-const soruTemiz = (s, en = 180) => String(s ?? '').replace(/<[^>]*>/g, '').replace(/[<>]/g, '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, en);
+const soruTemiz = (s, en = 270) => String(s ?? '').replace(/<[^>]*>/g, '').replace(/[<>]/g, '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, en);
 const soruKopya = () => JSON.parse(JSON.stringify(SORULAR));
 function soruNesneDuzelt(x) {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
-  const s = soruTemiz(x.s, 180);
-  const sik = (Array.isArray(x.sik) ? x.sik : []).map(o => soruTemiz(o, 90)).filter(Boolean).slice(0, 4);
+  const s = soruTemiz(x.s, 270);
+  const sik = (Array.isArray(x.sik) ? x.sik : []).map(o => soruTemiz(o, 120)).filter(Boolean).slice(0, 4);
   const d = x.d | 0;
   if (!s || sik.length !== 4 || new Set(sik).size !== 4 || d < 0 || d > 3) return null;
   return { s, sik, d };

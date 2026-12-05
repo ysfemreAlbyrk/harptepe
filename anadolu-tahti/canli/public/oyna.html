@@ -76,6 +76,7 @@ input[type=range]{width:100%;accent-color:var(--altin);height:30px}
 .sq-saat.az b{color:#ffb3a8;animation:sq-nabiz .7s infinite}
 @keyframes sq-nabiz{50%{transform:scale(1.18)}}
 .sq-kart{flex:0 0 auto;background:linear-gradient(172deg,#f8edcf 0%,#efdcb0 60%,#e7d09c 100%);color:#2a1f0e;border-radius:20px;padding:20px 20px 22px;box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 0 0 2px rgba(154,111,32,.55),inset 0 0 0 5px rgba(248,237,207,.9),inset 0 0 0 7px rgba(154,111,32,.3);font-size:clamp(19px,5vw,24px);font-weight:800;line-height:1.35;text-align:center}
+.sq-kart.uzun{font-size:clamp(15px,4vw,19px);line-height:1.28;padding:15px 16px 17px}
 #soru.anim .sq-kart{animation:sq-in .45s .05s cubic-bezier(.2,.9,.3,1.2) backwards}
 @keyframes sq-in{from{opacity:0;transform:translateY(-22px) scale(.96)}}
 .sq-bosluk{flex:1 1 auto;min-height:4px}
@@ -89,8 +90,6 @@ input[type=range]{width:100%;accent-color:var(--altin);height:30px}
 .sq-sik.s2{background:linear-gradient(180deg,#f2a815,#cf8406)}
 .sq-sik.s3{background:linear-gradient(180deg,#2aad5c,#1a8045)}
 .sq-sik:not(:disabled):active{transform:translateY(5px) scale(.98);box-shadow:0 2px 0 rgba(0,0,0,.33),0 8px 18px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.28)}
-.sq-sekil{flex:0 0 auto;width:34px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
-.sq-sekil svg{width:100%;height:100%;fill:#fff}
 .sq-metin{font-size:clamp(15px,4.2vw,19px);font-weight:800;line-height:1.2;text-shadow:0 2px 4px rgba(0,0,0,.35);word-break:break-word}
 .sq-sik.soluk{opacity:.22;filter:grayscale(.7);box-shadow:0 4px 0 rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.2)}
 .sq-sik.secildi{box-shadow:0 8px 0 rgba(0,0,0,.33),0 0 0 3px #fff,0 0 34px rgba(255,255,255,.45),inset 0 1px 0 rgba(255,255,255,.28)}
@@ -114,7 +113,7 @@ input[type=range]{width:100%;accent-color:var(--altin);height:30px}
 .sq-banner.g{color:#c7cfdd;font-size:clamp(19px,5.5vw,26px)}
 .sq-cevap{margin-top:6px;font-size:clamp(15px,4.4vw,19px);color:#f3ead2}
 .sq-cevap b{color:var(--altin)}
-@media(max-height:600px){.sq-siklar{min-height:190px}.sq-kart{padding:13px 15px;font-size:17px}.sq-saat{width:48px;height:48px}}
+@media(max-height:600px){.sq-icerik{gap:8px;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom))}.sq-siklar{min-height:150px;gap:8px}.sq-kart{padding:11px 13px;font-size:16px;border-radius:16px}.sq-kart.uzun{font-size:14px;line-height:1.24;padding:9px 11px}.sq-saat{width:44px;height:44px}.sq-saat b{font-size:17px}.sq-kat{font-size:11px;padding:6px 10px;letter-spacing:1px}.sq-sik{padding:8px 10px;border-radius:14px}.sq-metin{font-size:14px}.sq-bekle b{font-size:16px}.sq-banner{font-size:clamp(24px,7vw,32px)}}
 .liste div{padding:8px 0;border-bottom:1px solid #2b3550;font-size:14px}
 .bildirimler{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));z-index:130;pointer-events:none}
 body.soru-acik .bildirimler{top:calc(10px + env(safe-area-inset-top));bottom:auto;max-width:calc(100% - 90px)}
@@ -406,11 +405,6 @@ function ticaretPerde(tid){const t=ben(),bk=t.baskent,ba=bk!=null?D.b[bk]:null;
  <button class="ana" style="width:100%;margin-top:10px" onclick="eylem({tur:'ticaret',hedef:${tid},ne:$('#t-ne').value,adet:+$('#t-adet').value,fiyat:+$('#t-fiyat').value});perdeKapat()">Teklifi gönder</button>`)}
 function altinPerde(tid){perde(`<h3 style="color:var(--altin)">💰 ${D.takimlar[tid].ad} krallığına gönder</h3><p class="ipucu">Hazine: ${ben().altin} altın · Ambar: ${ben().gida} gıda</p><select id="a-c" style="width:100%;margin-bottom:8px"><option value="altin">🪙 Altın</option><option value="gida">🌾 Gıda</option></select><input id="a-m" type="number" value="50" style="width:100%;font-size:22px"><button class="ana" style="width:100%;margin-top:10px" onclick="eylem({tur:'altin',cins:$('#a-c').value,hedef:${tid},miktar:+$('#a-m').value});perdeKapat()">Gönder</button>`)}
 /* ---- Kahoot usulü soru overlay'i ---- */
-const SEKILLER=[
- '<svg viewBox="0 0 24 24"><path d="M12 2.6 22.4 21H1.6Z"/></svg>',
- '<svg viewBox="0 0 24 24"><path d="M12 1.8 22.2 12 12 22.2 1.8 12Z"/></svg>',
- '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/></svg>',
- '<svg viewBox="0 0 24 24"><rect x="2.8" y="2.8" width="18.4" height="18.4" rx="2.4"/></svg>'];
 const SORU_KAT_AD={baskent:'👑 BAŞKENT SORUSU',toprak:'🏳 TOPRAK SORUSU',asker:'🛡 ASKER SORUSU',kaynak:'🪙 KAYNAK SORUSU',altin:'⚡ ALTIN SORU'};
 let sqKey=null,cevapKilit=false;
 function soruHTML(q){
@@ -419,7 +413,7 @@ function soruHTML(q){
     let cls='sq-sik s'+j;
     if(kapali){if(j===q.dogru)cls+=' dogru';else if(j===q.benim)cls+=' yanlis-secim';else cls+=' soluk'}
     else if(verdi)cls+=j===q.benim?' secildi':' soluk';
-    return `<button class="${cls}" ${!acik||verdi?'disabled':''} onclick="cevapla(${j})"><span class="sq-sekil">${SEKILLER[j]}</span><span class="sq-metin">${m}</span></button>`;
+    return `<button class="${cls}" ${!acik||verdi?'disabled':''} onclick="cevapla(${j})"><span class="sq-metin">${m}</span></button>`;
   }).join('');
   let mesaj='';
   if(kapali){
@@ -431,7 +425,7 @@ function soruHTML(q){
     mesaj=`<div class="sq-bekle"><b>${q.benimIptal?'🚫 Cevabınız iptal edildi':q.benimKim?q.benimKim+' cevapladı ✓':'Cevabın alındı ✓'}</b><span>diğer krallıklar düşünüyor</span><div><i class="sq-nokta"></i><i class="sq-nokta"></i><i class="sq-nokta"></i></div></div>`;
   }
   return `<div class="sq-icerik"><div class="sq-ust"><span class="sq-kat">${SORU_KAT_AD[q.kat]||'SORU'}</span><span class="sq-saat" id="sq-saat"><svg viewBox="0 0 60 60"><circle class="sq-halka-iz" cx="30" cy="30" r="26"/><circle class="sq-halka" id="sq-halka" cx="30" cy="30" r="26"/></svg><b id="sq-sn"></b></span></div>
-   <div class="sq-kart">${q.soru}</div>
+   <div class="sq-kart${q.soru.length>120?' uzun':''}">${q.soru}</div>
    ${mesaj?`<div class="sq-mesaj">${mesaj}</div>`:'<div class="sq-bosluk"></div>'}
    <div class="sq-siklar">${siklar}</div></div>`;
 }
