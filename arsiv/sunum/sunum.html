@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anadolu Tahtı · Sunum</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{--bg:#0f1219;--panel:#1b2030;--altin:#e8b84a;--soluk:#a9b1c4;--yazi:#f1ead8;--kirmizi:#e0533f;--yesil:#4fb06a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#05070b;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:var(--yazi)}
+#sahne{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0}
+.slayt{position:absolute;inset:0;padding:70px 90px;background:radial-gradient(ellipse at 30% 20%,#232a3d,#0f1219 70%);display:none;flex-direction:column}
+.slayt.aktif{display:flex;animation:gir .45s ease}
+@keyframes gir{from{opacity:0;transform:translateY(14px)}}
+.slayt::after{content:'';position:absolute;inset:22px;border:2px solid rgba(232,184,74,.28);pointer-events:none}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;margin:0;color:var(--altin);letter-spacing:.5px}
+h2{font-size:54px;margin-bottom:8px}
+.alt{font-size:24px;color:var(--soluk);margin-bottom:28px}
+.etiket{position:absolute;right:60px;top:40px;font:700 18px Inter;color:#6f7790}
+.izgara{display:grid;gap:34px;flex:1;min-height:0}
+.iki{grid-template-columns:1fr 1fr}
+.iki-genis{grid-template-columns:1.35fr 1fr}
+ul.madde{margin:0;padding:0;list-style:none}
+ul.madde li{font-size:27px;line-height:1.4;margin:0 0 16px;padding-left:44px;position:relative}
+ul.madde li b{color:var(--altin)}
+ul.madde li .ik{position:absolute;left:0;top:0}
+.gorsel{display:flex;align-items:center;justify-content:center;gap:24px;min-height:0}
+.gorsel img{max-width:100%;max-height:100%;border:3px solid #3a3020;box-shadow:0 18px 40px #000a;object-fit:contain}
+.telefon{height:640px;border-radius:30px;border:10px solid #111 !important}
+.not{font-size:20px;color:var(--soluk);margin-top:auto}
+table.t{border-collapse:collapse;font-size:24px;width:100%}
+table.t td,table.t th{padding:12px 14px;border-bottom:1px solid #33405c;text-align:left}
+table.t th{color:var(--altin);font-family:Cinzel,serif;font-size:20px}
+.kart{background:rgba(27,32,48,.85);border:1px solid #3a4560;padding:20px 22px}
+.kart h3{font-size:26px;margin-bottom:6px}
+.kart p{font-size:20px;color:#d8d2c2;margin:0;line-height:1.4}
+.roller{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.akis{display:flex;gap:14px;align-items:stretch;margin-top:20px}
+.akis .adim{flex:1;background:rgba(27,32,48,.9);border-top:6px solid var(--altin);padding:22px 20px;position:relative}
+.akis .adim .no{font:800 46px Cinzel;color:var(--altin)}
+.akis .adim h3{font-size:25px;margin:6px 0}
+.akis .adim p{font-size:19px;color:var(--soluk);margin:0;line-height:1.4}
+.akis .adim .sure{display:inline-block;margin-top:12px;background:#3b3220;color:var(--altin);font-weight:800;padding:4px 10px;font-size:18px}
+.soru{font-size:46px;font-weight:800;text-align:center;line-height:1.25;margin:18px 60px 36px;background:rgba(27,32,48,.9);padding:30px;border:2px solid var(--altin)}
+.siklar{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:0 60px}
+.sik{font:800 38px Inter;color:#fff;padding:30px 34px;display:flex;align-items:center;gap:22px;cursor:pointer;transition:.3s}
+.sik span{font-size:34px}
+.s0{background:#d63a3a}.s1{background:#2f6fe0}.s2{background:#e2a20f}.s3{background:#2f9b4f}
+.cevaplandi .sik{opacity:.25}
+.cevaplandi .sik.dogru{opacity:1;outline:8px solid #fff;transform:scale(1.03)}
+#bilgi{display:none;text-align:center;font-size:24px;color:var(--soluk);margin-top:28px}
+.cevaplandi #bilgi{display:block}
+.kapak{align-items:center;justify-content:center;text-align:center;background:linear-gradient(rgba(15,18,25,.72),rgba(15,18,25,.92)),url(img/15-ekran-savas.png) center/cover}
+.kapak h1{font-size:110px;margin:10px 0;text-shadow:0 6px 20px #000}
+.kapak .alt{font-size:34px;color:#f1ead8}
+.kapak .figurler{display:flex;gap:30px;justify-content:center;margin:20px 0}
+.kapak .figurler img{height:150px;filter:drop-shadow(0 10px 14px #000)}
+.buyuk{font-size:34px;line-height:1.45}
+.rozet{display:inline-block;background:#3b3220;color:var(--altin);padding:4px 12px;font-weight:800;margin-right:8px}
+#sayac{position:fixed;right:18px;bottom:12px;color:#5c6378;font:600 15px Inter;z-index:5}
+#ipucu{position:fixed;left:18px;bottom:12px;color:#3f4558;font:600 14px Inter;z-index:5}
+</style></head><body>
+<div id="sahne">
+
+<!-- 1 KAPAK -->
+<section class="slayt kapak">
+  <div class="figurler"><img src="img/asker0.png"><img src="img/saray.png"><img src="img/asker1.png"></div>
+  <h1>⚜ Anadolu Tahtı</h1>
+  <div class="alt">60 kişilik, canlı, yarı fiziksel yarı dijital krallık oyunu</div>
+  <div class="alt" style="font-size:24px;color:var(--altin)">Herkesin telefonu bir silah · harita projeksiyonda · sıra yok, herkes aynı anda oynar</div>
+</section>
+
+<!-- 2 ETKİNLİK -->
+<section class="slayt"><div class="etiket">Etkinlik</div>
+  <h2>Etkinlik nedir?</h2><div class="alt">Türkiye haritası üzerinde 10 krallığın taht kavgası</div>
+  <div class="izgara iki-genis">
+    <ul class="madde">
+      <li><span class="ik">⏳</span><b>~2 saat</b>: sorularla başlar, savaşla biter</li>
+      <li><span class="ik">👥</span><b>10 krallık</b>, her krallıkta <b>5–6 kişi</b></li>
+      <li><span class="ik">📱</span>Herkes <b>kendi telefonundan</b> oynar; harita ve haberler <b>projeksiyonda</b></li>
+      <li><span class="ik">⚡</span><b>Sıra beklemek yok</b>: her şey canlı ve aynı anda olur</li>
+      <li><span class="ik">🚶</span>Yarısı salonda: <b>elçiler</b> odalara koşar, <b>hazine kartları</b> binada aranır</li>
+      <li><span class="ik">🏆</span>En çok puanı toplayan krallık <b>tahta oturur</b></li>
+    </ul>
+    <div class="gorsel"><img src="img/01-ekran-lobi.png"></div>
+  </div>
+</section>
+
+<!-- 3 TAKIMLAR / ROLLER -->
+<section class="slayt"><div class="etiket">Takımlar</div>
+  <h2>Takımlar: Divan-ı Hümayun</h2><div class="alt">Her krallık bir Osmanlı divanıdır; herkesin bir makamı ve işi var</div>
+  <div class="roller">
+    <div class="kart"><h3>👑 Padişah</h3><p>Son söz onda. Haraç öde mi, hodri meydan mı? İttifak kur mu, boz mu?</p></div>
+    <div class="kart"><h3>⚔️ Serasker</h3><p>Orduları yürütür, saldırır, takviye yollar, gerekirse geri çeker.</p></div>
+    <div class="kart"><h3>💰 Defterdar</h3><p>Hazineyi yönetir: asker, top ve gıda satın alır; ödemeleri yapar.</p></div>
+    <div class="kart"><h3>⚖️ Kazasker</h3><p>İç işleri: sur, çiftlik, pazar, kışla kurar; ambarı izler.</p></div>
+    <div class="kart"><h3>🕊️ Reisülküttap</h3><p>Dışişleri: haraç ister, ittifak kurar, odaları gezip haber taşır.</p></div>
+    <div class="kart"><h3>🕵️ Hafiye Başı</h3><p>Casus yollar, binada saklı hazine kartlarını arar.</p></div>
+    <div class="kart"><h3>📜 Sadrazam</h3><p>Padişahın vekili (7 kişilik takımlarda).</p></div>
+    <div class="kart" style="border-color:var(--altin)"><h3>5 kişi?</h3><p>Padişah elçiliği de yapar. 6 kişide Reisülküttap, 7'de Sadrazam eklenir.</p></div>
+  </div>
+</section>
+
+<!-- 4 KATILIM -->
+<section class="slayt"><div class="etiket">Katılım</div>
+  <h2>Oyuna nasıl girilir?</h2><div class="alt">Uygulama indirmek yok; telefon tarayıcısı yeter</div>
+  <div class="izgara iki">
+    <ul class="madde buyuk">
+      <li><span class="ik">1️⃣</span>Projeksiyondaki <b>karekodu okut</b></li>
+      <li><span class="ik">2️⃣</span>Adını ve takımının <b>4 haneli şifresini</b> yaz</li>
+      <li><span class="ik">3️⃣</span><b>Rolünü seç</b> (Padişah, Serasker…)</li>
+      <li><span class="ik">📜</span>Telefonda <b>görev fermanın</b> yazar: ne yapacağın, nereye bakacağın</li>
+      <li><span class="ik">🔒</span>Diğer krallıkların askerini <b>göremezsin</b>; sadece kendininkini</li>
+    </ul>
+    <div class="gorsel"><img class="telefon" src="img/02-tel-giris.png"><img class="telefon" src="img/03-tel-ferman.png"></div>
+  </div>
+</section>
+
+<!-- 5 AKIŞ -->
+<section class="slayt"><div class="etiket">Akış</div>
+  <h2>Oyunun akışı</h2><div class="alt">Beş aşama — hepsi projeksiyonda geri sayımla</div>
+  <div class="akis">
+    <div class="adim"><div class="no">1</div><h3>👑 Başkent</h3><p>Her krallık haritada başkentini seçer. Kale ve sancak belirir.</p><span class="sure">2 dk</span></div>
+    <div class="adim"><div class="no">2</div><h3>❓ Yarışmalar</h3><p>Toprak, asker ve kaynak soruları. Bilen büyür.</p><span class="sure">~30 dk</span></div>
+    <div class="adim"><div class="no">3</div><h3>🕊 Barış Çağı</h3><p>Dükkân açılır, hazırlık yapılır. Saldırı yok.</p><span class="sure">10 dk</span></div>
+    <div class="adim"><div class="no">4</div><h3>⚔ Savaş Çağı</h3><p>Ordular yürür, kuşatmalar, haraç, ittifak, ihanet…</p><span class="sure">25 dk</span></div>
+    <div class="adim"><div class="no">5</div><h3>🏆 Taht Kavgası</h3><p>Son dakikalar: İstanbul ve Ankara çift puan!</p><span class="sure">10 dk</span></div>
+  </div>
+  <div class="gorsel" style="flex:1;margin-top:26px"><img src="img/04-ekran-baskent.png" style="max-height:430px"></div>
+</section>
+
+<!-- 6 SORU MANTIĞI -->
+<section class="slayt"><div class="etiket">Sorular</div>
+  <h2>Soru mantığı</h2><div class="alt">Kahoot usulü: soru projeksiyonda, 4 şık telefonda — takım adına tek cevap</div>
+  <div class="izgara iki-genis">
+    <div style="display:flex;flex-direction:column;gap:22px">
+      <img src="img/05-ekran-soru.png" style="max-height:390px;align-self:flex-start;max-width:100%;border:3px solid #3a3020;box-shadow:0 18px 40px #000a">
+      <table class="t" style="font-size:21px"><tr><th>Soru</th><th>⚡ En hızlı doğru</th><th>✔ Doğru</th><th>✘ Yanlış</th></tr>
+        <tr><td>🏳 Toprak</td><td>2 il</td><td>1 il</td><td>15 altın</td></tr>
+        <tr><td>🛡 Asker</td><td>50 asker</td><td>40 asker</td><td>30 asker</td></tr>
+        <tr><td>🪙 Kaynak</td><td>150 altın + 40 gıda</td><td>100 + 30</td><td>50 + 15</td></tr></table>
+    </div>
+    <div class="gorsel"><img class="telefon" src="img/06-tel-soru.png" style="height:680px"></div>
+  </div>
+</section>
+
+<!-- 7 ÖRNEK SORU -->
+<section class="slayt" id="ornek"><div class="etiket">Örnek soru · tıkla, cevabı göster</div>
+  <h2 style="text-align:center">🏳 Toprak sorusu</h2>
+  <div class="soru">Molla Hüsrev'in Osmanlı medreselerinde asırlarca okutulan meşhur fıkıh eseri hangisidir?</div>
+  <div class="siklar">
+    <div class="sik s0"><span>▲</span>el-Hidâye</div>
+    <div class="sik s1"><span>◆</span>Mecelle</div>
+    <div class="sik s2 dogru"><span>●</span>Dürerü'l-Hükkâm</div>
+    <div class="sik s3"><span>■</span>Mülteka'l-Ebhur</div>
+  </div>
+  <div id="bilgi"><b style="color:var(--altin)">Dürerü'l-Hükkâm fî Şerhi Gureri'l-Ahkâm</b> — Fatih devrinin şeyhülislamı Molla Hüsrev'in (ö. 1480) Hanefî fıkhı eseri; "Dürer ve Gurer" diye medreselerin temel kitabı oldu.<br>⚡ En hızlı bilen krallık <b>2 il</b>, bilen her krallık <b>1 il</b> seçer.</div>
+</section>
+
+<!-- 8 YAYILMA -->
+<section class="slayt"><div class="etiket">Yayılma</div>
+  <h2>Bilen takım nasıl yayılır?</h2><div class="alt">Doğru cevap = toprak hakkı → kendi sınırına komşu bir ili alırsın</div>
+  <div class="gorsel" style="flex:1;align-items:flex-start">
+    <div style="text-align:center"><img src="img/04-ekran-baskent.png" style="max-height:330px"><div class="alt" style="margin:10px 0 0">Başkentler</div></div>
+    <div style="font-size:60px;color:var(--altin);align-self:center">→</div>
+    <div style="text-align:center"><img src="img/09-ekran-yayilma.png" style="max-height:330px"><div class="alt" style="margin:10px 0 0">İlk sorudan sonra</div></div>
+    <div style="font-size:60px;color:var(--altin);align-self:center">→</div>
+    <div style="text-align:center"><img src="img/10-ekran-krallik.png" style="max-height:330px"><div class="alt" style="margin:10px 0 0">Sorular bitince</div></div>
+  </div>
+  <ul class="madde" style="margin-top:10px">
+    <li><span class="ik">🗺</span>Hak bitince il <b>50 altına</b> da alınabilir · <b>6 il boş kalır</b> → <b>bağımsız beylik</b> olur (60–150 yerli asker, fethedilebilir)</li>
+  </ul>
+</section>
+
+<!-- 9 KRALLIK & ASKER -->
+<section class="slayt"><div class="etiket">Asker</div>
+  <h2>Krallık ve asker mantığı</h2><div class="alt">Ordu ile yerli asker farklıdır</div>
+  <div class="izgara iki">
+    <ul class="madde">
+      <li><span class="ik">🏰</span>Satın alınan asker <b>başkentte</b> (ya da kışlada) doğar</li>
+      <li><span class="ik">🚶</span>Cepheye <b>yürümek zorunda</b>: il başına ova 30 sn, orman/tepe 40, dağ 50 sn</li>
+      <li><span class="ik">🛡</span>Her il kendi <b>yerli askerini</b> toplar (dakikada +2). Yerli asker ilden çıkmaz, gıda yemez, saldırıda savunur</li>
+      <li><span class="ik">🔒</span>Diğer krallıkların asker sayısı <b>gizli</b>; öğrenmek için <b>casus</b> (40 altın)</li>
+      <li><span class="ik">🎯</span>Aynı anda en fazla <b>3 cephe</b></li>
+    </ul>
+    <div class="gorsel"><img class="telefon" src="img/11-tel-bolge.png" style="height:700px"></div>
+  </div>
+</section>
+
+<!-- 10 KAYNAK -->
+<section class="slayt"><div class="etiket">Kaynak</div>
+  <h2>Kaynak mantığı: altın ve gıda</h2><div class="alt">Her dakika gelir yatar, ordu gıda yer</div>
+  <div class="izgara iki">
+    <div>
+      <table class="t"><tr><th>Kaynak</th><th>Nereden gelir (dakikada)</th><th>Ne işe yarar</th></tr>
+        <tr><td>🪙 Altın</td><td>Her il +5 · 💎 değerli il +10/15 · pazar +10</td><td>Asker, top, bina, gıda, haraç</td></tr>
+        <tr><td>🌾 Gıda</td><td>Ova 4 · orman/tepe 2 · dağ 1 · çiftlik +6</td><td>Askeri besler</td></tr></table>
+      <ul class="madde" style="margin-top:26px">
+        <li><span class="ik">🍞</span>Her <b>10 asker dakikada 1 gıda</b> yer; yoldaki ordu <b>2 kat</b></li>
+        <li><span class="ik">💀</span>Ambar boşalırsa her dakika askerin <b>%10'u kaçar</b></li>
+        <li><span class="ik">🔥</span>Kuşatılan il ne altın ne gıda üretir</li>
+        <li><span class="ik">💎</span>Değerli iller: İstanbul, Ankara, İzmir, Bursa, Zonguldak, Mersin</li>
+      </ul>
+    </div>
+    <div class="gorsel"><img class="telefon" src="img/13-tel-ambar.png" style="height:700px"></div>
+  </div>
+</section>
+
+<!-- 11 DÜKKÂN -->
+<section class="slayt"><div class="etiket">Dükkân</div>
+  <h2>Dükkân: ne alınır?</h2><div class="alt">Barış Çağı'nda açılır · Defterdar asker/top/gıda, Kazasker bina alır</div>
+  <div class="izgara iki">
+    <div>
+      <table class="t">
+        <tr><td><img src="img/asker0.png" height="44" style="vertical-align:middle"> 10 asker</td><td><b>25 altın</b></td><td>Başkentte doğar</td></tr>
+        <tr><td><img src="img/top.png" height="44" style="vertical-align:middle"> Top</td><td><b>150</b></td><td>Suru yıkar, saldırı +%25</td></tr>
+        <tr><td><img src="img/sur.png" height="44" style="vertical-align:middle"> Sur</td><td><b>120</b></td><td>Savunma ×1,5</td></tr>
+        <tr><td><img src="img/ciftlik.png" height="44" style="vertical-align:middle"> Çiftlik</td><td><b>90</b></td><td>+6 gıda/dk</td></tr>
+        <tr><td><img src="img/pazar.png" height="44" style="vertical-align:middle"> Pazar</td><td><b>100</b></td><td>+10 altın/dk</td></tr>
+        <tr><td><img src="img/kisla.png" height="44" style="vertical-align:middle"> Kışla</td><td><b>150</b></td><td>Asker cepheye yakın doğar</td></tr>
+        <tr><td>🌾 10 gıda</td><td><b>20</b></td><td>Ambara</td></tr>
+      </table>
+    </div>
+    <div class="gorsel"><img class="telefon" src="img/12-tel-dukkan.png" style="height:700px"></div>
+  </div>
+</section>
+
+<!-- 12 SAVAŞ -->
+<section class="slayt"><div class="etiket">Savaş</div>
+  <h2>Savaş nasıl olur?</h2><div class="alt">Komşu ile → ordu yürür → kuşatma başlar → 2–5 dakika sürer</div>
+  <div class="izgara iki-genis">
+    <div class="gorsel"><img src="img/16-ekran-savas-yakin.png"></div>
+    <ul class="madde" style="font-size:24px">
+      <li><span class="ik">⏳</span>Süre asker sayısına göre <b>2–5 dk</b>; projeksiyonda sayaç ve <b>üstünlük çubuğu</b></li>
+      <li><span class="ik">⛰</span>Arazi: dağda <b>5 saldıran = 3 savunan</b>, ormanda 5 = 4, tepede 7 = 5</li>
+      <li><span class="ik">🧱</span>Sur savunmayı <b>×1,5</b> · 💣 top suru yıkar</li>
+      <li><span class="ik">📯</span>Süre bitmeden yetişen <b>takviye</b> savaşa katılır</li>
+      <li><span class="ik">↩</span>Kaybeden saldıran <b>geri çekilebilir</b>; süre biterse savunan kazanır</li>
+      <li><span class="ik">👑</span>Başkent düşerse <b>hazinenin yarısı</b> yağmalanır</li>
+      <li><span class="ik">📳</span>Saldırı yiyenin telefonu <b>titrer</b>: "Konya'ya ordu yaklaşıyor!"</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 13 SAVAŞ TELEFON + EKRAN -->
+<section class="slayt"><div class="etiket">Savaş</div>
+  <h2>Cephede ne görülür?</h2><div class="alt">Projeksiyonda bütün cepheler · Serasker'in telefonunda kendi askerleri</div>
+  <div class="gorsel" style="flex:1"><img src="img/15-ekran-savas.png" style="max-height:640px"><img class="telefon" src="img/18-tel-ordu.png" style="height:640px"></div>
+</section>
+
+<!-- 14 ANLAŞMALAR -->
+<section class="slayt"><div class="etiket">Diplomasi</div>
+  <h2>Anlaşmalar ve entrika</h2><div class="alt">Söz bağlamaz — sadece telefondan kaydedilen anlaşma geçerlidir</div>
+  <div class="izgara iki">
+    <ul class="madde">
+      <li><span class="ik">📜</span><b>Haraç</b>: "50 altın ver, yoksa Konya'ya gireriz!" — Reisülküttap kalkıp o odaya gider</li>
+      <li><span class="ik">💰</span><b>Öderse</b>: 5 dk saldırmazlık. Saldıran <b>İHANET</b> damgası yer (−100 altın, −10 puan)</li>
+      <li><span class="ik">⚔</span><b>"HODRİ MEYDAN!"</b>: saldırırsan savunma +%10; gelmezsen <b>🐔 korkak</b> damgası</li>
+      <li><span class="ik">🤝</span><b>İttifak</b>: birbirine saldıramaz, savunmaya koşar; bozmak herkese duyurulur</li>
+      <li><span class="ik">🕵</span><b>Casus</b>, sahte haber, altın/gıda pazarlığı serbest</li>
+    </ul>
+    <div class="gorsel"><img class="telefon" src="img/17-tel-harac.png" style="height:700px"></div>
+  </div>
+</section>
+
+<!-- 15 ZAMANLA KAZANÇ / OLAYLAR -->
+<section class="slayt"><div class="etiket">Zaman</div>
+  <h2>Zamanla kazanç ve sürprizler</h2><div class="alt">Toprak = para. Biriktiren değil, harcayan kazanır</div>
+  <div class="izgara iki-genis">
+    <div class="gorsel"><img src="img/20-ekran-savas-2.png"></div>
+    <ul class="madde" style="font-size:24px">
+      <li><span class="ik">⏱</span><b>Her dakika</b>: gelir yatar, gıda üretilir ve yenir, yerli asker artar</li>
+      <li><span class="ik">🎲</span><b>Olaylar</b>: 🌾 bereket · 🥀 kuraklık · ☠️ veba · 🐪 kara pazar (asker yarı fiyat) · ✊ isyan</li>
+      <li><span class="ik">⚡</span><b>Altın soru</b>: savaş ortasında! İlk doğru cevap 100 altın</li>
+      <li><span class="ik">🗝</span><b>Hazine kartları</b>: binada saklı 12 kart; Hafiye Başı bulup kodu girer</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 16 PUAN / KAZANAN -->
+<section class="slayt"><div class="etiket">Kazanan</div>
+  <h2>Taht kimin olacak?</h2><div class="alt">Oyun sonunda puan sıralaması projeksiyonda</div>
+  <div class="izgara iki-genis">
+    <div class="gorsel"><img src="img/21-ekran-final.png"></div>
+    <table class="t">
+      <tr><th>Puan kaynağı</th><th>Puan</th></tr>
+      <tr><td>Her il</td><td>10</td></tr>
+      <tr><td>💎 Değerli il</td><td>+10</td></tr>
+      <tr><td>İstanbul / Ankara</td><td>+20</td></tr>
+      <tr><td>👑 Başkent</td><td>30</td></tr>
+      <tr><td>Her bina</td><td>5</td></tr>
+      <tr><td>Her 20 altın · 20 gıda</td><td>1 · 1</td></tr>
+      <tr><td>Her 10 asker</td><td>1</td></tr>
+      <tr><td>🗡 İhanet</td><td style="color:var(--kirmizi)">−10</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 17 KAPANIŞ -->
+<section class="slayt kapak">
+  <div class="figurler"><img src="img/asker3.png"><img src="img/saray.png"><img src="img/asker0.png"></div>
+  <h1>Hazır mısınız?</h1>
+  <div class="alt">Karekodu okutun · krallığınızı seçin · tahta oturun</div>
+  <div class="alt" style="font-size:24px;color:var(--altin)">⚜ Anadolu Tahtı</div>
+</section>
+
+</div>
+<div id="sayac"></div><div id="ipucu">← → geçiş · F tam ekran</div>
+<script>
+const S=[...document.querySelectorAll('.slayt')];let i=0;
+function olcek(){const s=Math.min(innerWidth/1600,innerHeight/900);const e=document.getElementById('sahne');e.style.transform=`scale(${s}) translate(-50%,-50%)`;e.style.left='50%';e.style.top='50%';e.style.transformOrigin='0 0';e.style.transform=`translate(-50%,-50%) scale(${s})`;e.style.transformOrigin='center'}
+function goster(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>s.classList.toggle('aktif',j===i));document.getElementById('sayac').textContent=(i+1)+' / '+S.length;location.hash=i+1}
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();ileri()}if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();goster(i-1)}if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
+function ileri(){const o=document.getElementById('ornek');if(S[i]===o&&!o.classList.contains('cevaplandi')){o.classList.add('cevaplandi');return}goster(i+1)}
+addEventListener('click',e=>{if(e.clientX<innerWidth*0.2)goster(i-1);else ileri()});
+addEventListener('resize',olcek);olcek();goster((+location.hash.slice(1)||1)-1);
+</script></body></html>
