@@ -34,7 +34,7 @@ const K = {
   topGuc: 100, topEnCok: 5, // her top +100 asker gücü katar (en çok 5 top, ordudaki asker sayısını geçemez) ve suru yıkar
   kisla: { uretim: 20 },    // kışla her dakika o ilde 20 ordu askeri yetiştirir
   askerIndirim: [[100, 0.75], [40, 0.8], [20, 0.85], [10, 0.9]], // [paket(10'lu), çarpan]: 100+ asker %10, 200+ %15, 400+ %20, 1000+ %25 ucuz
-  secim: { baskentSn: 20, toprakSira: 10, toprakHer: 3 }, // başkent: sırayla 20 sn; toprak: her 3 toprak sorusunda bir tur, sırası gelen krallığa 10 sn
+  secim: { baskentSn: 20, toprakSira: 15, toprakHer: 3, grup: 3 }, // başkent: sırayla 20 sn; toprak: her 3 soruda bir, üçerli gruplar 15'er sn aynı anda tıklama yarışı
   surK: 1.5, bogazK: 0.8, hodriK: 1.1,
   cephe: 3,
   ilanSnBaskent: 60, // başkente saldırı ilanı 1 dk
@@ -178,7 +178,7 @@ function yeniDurum(n = 10) {
     haber: [], sonGelir: simdi(), sonOlay: simdi(), indirimBit: 0, oid: 1,
   };
 }
-function yukle() { try { S = JSON.parse(fs.readFileSync(KAYIT, 'utf8')); S.b.forEach(b => { b.yerli ??= 0; b.ciftlik ??= false; }); S.takimlar.forEach(t => { t.gida ??= K.gida.baslangic; }); S.sorular = soruBankasiDuzelt(S.sorular); S.ilanlar ??= []; S.belgeler ??= []; S.ticaretler ??= []; S.toprakSay ??= 0; if (S.toprakP && S.toprakP.i == null) S.toprakP = null; if (S.quiz && (!Array.isArray(S.quiz.siklar) || typeof S.quiz.dogru !== 'number')) S.quiz = null; console.log('Kayıtlı oyun yüklendi.'); } catch { S = yeniDurum(); } }
+function yukle() { try { S = JSON.parse(fs.readFileSync(KAYIT, 'utf8')); S.b.forEach(b => { b.yerli ??= 0; b.ciftlik ??= false; }); S.takimlar.forEach(t => { t.gida ??= K.gida.baslangic; }); S.sorular = soruBankasiDuzelt(S.sorular); S.ilanlar ??= []; S.belgeler ??= []; S.ticaretler ??= []; S.toprakSay ??= 0; if (S.toprakP && !S.toprakP.gruplar) S.toprakP = null; S.toprakPerf ??= {}; if (S.quiz && (!Array.isArray(S.quiz.siklar) || typeof S.quiz.dogru !== 'number')) S.quiz = null; console.log('Kayıtlı oyun yüklendi.'); } catch { S = yeniDurum(); } }
 let kirli = false;
 function kaydet() { kirli = true; }
 setInterval(() => {
@@ -248,13 +248,15 @@ function eylem(oy, e) {
     case 'toprak': {
       rolKontrol(oy, 'toprak');
       if (oyunFaz()) hata('Barış ve savaşta boş iller bağımsız beyliktir, ancak savaşla alınır');
-      const P = S.toprakP; if (!P) hata(`Toprak seçimi kapalı: her ${K.secim.toprakHer} toprak sorusunda bir seçim turu açılır`);
-      if (P.sira[P.i] !== tid) hata(`Sıra ${T(P.sira[P.i]).ad} krallığında. ${P.sira.indexOf(tid) > P.i ? `Sıranız gelince ${K.secim.toprakSira} sn'niz olacak.` : ''}`);
+      const P = S.toprakP; if (!P) hata(`Toprak seçimi kapalı: her ${K.secim.toprakHer} toprak sorusunda bir yarış açılır`);
+      const grp = P.gruplar[P.g];
+      if (!grp || !grp.includes(tid)) { const gi = P.gruplar.findIndex(g => g.includes(tid)); const simdiki = grp ? grp.map(id => T(id).ad).join(' · ') : ''; hata(gi < 0 ? 'Bu turda toprak hakkınız yok' : gi > P.g ? `Yarış şu an ${simdiki} grubunda. Sizin grubunuz ${gi + 1}. sırada.` : 'Sizin grubunuzun süresi geçti; hakkınız sonraki tura saklı'); }
+      if (simdi() >= P.bit) hata('Grubunuzun süresi doldu; hakkınız sonraki tura saklı');
       const i = e.bolge; if (S.b[i]?.sahip !== null) hata('Bu bölge dolu'); if (bos().length <= K.bosBirak) hata('Kalan bölgeler bağımsız beylik olacak');
       const kom = bos().filter(j => REG[j].komsu.some(k => S.b[k].sahip === tid)); if (kom.length && !kom.includes(i)) hata('Kendi sınırına komşu bir bölge seç');
       if (t.toprakHak > 0) t.toprakHak--; else hata('Toprak hakkın kalmadı');
       S.b[i].sahip = tid; haber(`🏳 ${t.ad} → ${REG[i].ad}`, 'toprak');
-      if (t.toprakHak <= 0) toprakIlerle();
+      if (!grp.some(id => !T(id).elendi && T(id).toprakHak > 0)) toprakIlerle();
       return REG[i].ad + ' alındı';
     }
     case 'satin': {
@@ -449,16 +451,23 @@ function ilanBaslat(il, hodriMi) {
 }
 function toprakIlerle() {
   const P = S.toprakP; if (!P) return;
-  do P.i++; while (P.i < P.sira.length && !(T(P.sira[P.i]) && !T(P.sira[P.i]).elendi && T(P.sira[P.i]).toprakHak > 0));
-  if (P.i >= P.sira.length || bos().length <= K.bosBirak) { S.toprakP = null; haber('🏳 Toprak seçimi bitti. Kullanılmayan haklar sonraki tura saklandı.', 'toprak'); return; }
-  P.bit = simdi() + K.secim.toprakSira * 1000; const t = T(P.sira[P.i]);
-  haber(`🏳 Toprak sırası: ${t.ad} (${K.secim.toprakSira} sn)`, 'toprak');
-  bildirTakim(t.id, { t: 'alarm', m: `🏳 Toprak sırası sizde! ${K.secim.toprakSira} sn içinde haritada boş bir ile dokunun (${t.toprakHak} hak)`, siren: true });
+  do P.g++; while (P.g < P.gruplar.length && !P.gruplar[P.g].some(id => T(id) && !T(id).elendi && T(id).toprakHak > 0));
+  if (P.g >= P.gruplar.length || bos().length <= K.bosBirak) { S.toprakP = null; haber('🏳 Toprak seçimi bitti. Kullanılmayan haklar sonraki tura saklandı.', 'toprak'); return; }
+  P.bit = simdi() + K.secim.toprakSira * 1000;
+  const grup = P.gruplar[P.g], adlar = grup.map(id => T(id).ad).join(' · ');
+  haber(`🏳 Toprak yarışı: ${adlar} — ${K.secim.toprakSira} sn, hızlı tıklayan alır!`, 'toprak');
+  tumune({ t: 'olay', tur: 'kart', ikon: '🏳', m: 'Toprak yarışı!', alt: `${adlar} · ${K.secim.toprakSira} sn · hızlı tıklayan alır` });
+  for (const id of grup) if (!T(id).elendi) bildirTakim(id, { t: 'alarm', m: `🏳 TOPRAK YARIŞI! ${K.secim.toprakSira} sn içinde haritada boş ile EN HIZLI siz dokunun — rakiplerinizle aynı anda yarışıyorsunuz (${T(id).toprakHak} hak)`, siren: true });
 }
-function toprakAc(q) {
+function toprakAc() {
   const ids = aktif().filter(t => t.toprakHak > 0).map(t => t.id); if (!ids.length) return false;
-  const hiz = q ? bilmeSirasi(q, ids) : ids; ids.sort((a, b) => T(b).toprakHak - T(a).toprakHak || hiz.indexOf(a) - hiz.indexOf(b));
-  S.toprakP = { sira: ids, i: -1, bit: 0 }; haber(`🏳 Toprak seçimi başladı · sıra: ${ids.map(id => `${T(id).ad} (${T(id).toprakHak})`).join(' → ')}`, 'toprak'); toprakIlerle(); return true;
+  // 3 soruluk performans: önce doğru sayısı, sonra hız (ms); doğrusu olmayan en sona
+  const perf = id => S.toprakPerf?.[id] || { d: 0, ms: 0 };
+  ids.sort((a, b) => (perf(b).d - perf(a).d) || (perf(a).ms - perf(b).ms) || (a - b));
+  const gruplar = []; for (let i = 0; i < ids.length; i += K.secim.grup) gruplar.push(ids.slice(i, i + K.secim.grup));
+  S.toprakP = { gruplar, g: -1, bit: 0 };
+  haber(`🏳 Toprak yarışı başlıyor · gruplar: ${gruplar.map(g => g.map(id => T(id).ad).join('+')).join(' → ')}`, 'toprak');
+  toprakIlerle(); return true;
 }
 
 /* ---------------- SAVAŞ MOTORU ---------------- */
@@ -748,8 +757,9 @@ function odulDagit() {
   }
   haber(`✔ Cevap: ${quizCevap(q)}${hizli != null ? ' · ⚡ en hızlı: ' + T(+hizli).ad : ''} · ${dogrular.length} krallık bildi`, 'quiz');
   if (q.kat === 'toprak') {
+    for (const [tid, c] of Object.entries(q.cevaplar)) { const p = (S.toprakPerf = S.toprakPerf || {})[tid] = S.toprakPerf[tid] || { d: 0, ms: 0 }; if (c.dogru) { p.d++; p.ms += c.ms || 0; } }
     S.toprakSay = (S.toprakSay || 0) + 1; const kalan = K.secim.toprakHer - (S.toprakSay % K.secim.toprakHer || K.secim.toprakHer);
-    if (kalan === 0) toprakAc(q); else haber(`🏳 ${kalan} toprak sorusu sonra toprak seçimi başlayacak`, 'toprak');
+    if (kalan === 0) { toprakAc(); S.toprakPerf = {}; } else haber(`🏳 ${kalan} toprak sorusu sonra toprak yarışı başlayacak`, 'toprak');
   }
   tumune({ t: 'olay', tur: 'kart', ikon: '✔', m: `Cevap: ${quizCevap(q)}`, alt: hizli != null ? `⚡ En hızlı: ${T(+hizli).ad} · ${dogrular.length} krallık bildi` : 'Kimse bilemedi' });
   S.quiz = null; return 'Ödüller dağıtıldı';
@@ -760,12 +770,12 @@ const botZaman = {};
 function botlar(z) {
   let degisti = false;
   for (const t of aktif()) {
-    if (!t.bot) continue; const toprakSirasi = S.toprakP?.sira[S.toprakP.i] === t.id; if (!toprakSirasi && z < (botZaman[t.id] || 0)) continue; botZaman[t.id] = z + rnd(3000, 8000);
+    if (!t.bot) continue; const toprakSirasi = (S.toprakP?.gruplar[S.toprakP.g] || []).includes(t.id); if (z < (botZaman[t.id] || 0)) continue; botZaman[t.id] = z + rnd(3000, 8000);
     const oy = { takim: t.id, rol: 'Padişah', ad: 'Bot', bot: true };
     const dene = e => { try { eylem(oy, e); degisti = true; return true; } catch { return false; } };
     if (S.quiz?.durum === 'acik' && !S.quiz.cevaplar[t.id] && z - S.quiz.bas > rnd(2500, 14000)) { const yanlislar = S.quiz.siklar.map((_, j) => j).filter(j => j !== S.quiz.dogru); dene({ tur: 'cevap', sik: Math.random() < .55 ? S.quiz.dogru : rastgele(yanlislar) }); }
     if (S.faz === 'baskent' && S.baskent[t.id] == null) { const c = bos().filter(i => !REG[i].komsu.some(k => S.b[k].sahip != null && S.baskent[S.b[k].sahip] === k)); dene({ tur: 'baskent', bolge: rastgele(c) }); }
-    if (toprakSirasi && !oyunFaz()) for (let n = 0; n < 4 && t.toprakHak > 0; n++) { const c = bos().filter(j => REG[j].komsu.some(k => S.b[k].sahip === t.id)); if (!dene({ tur: 'toprak', bolge: rastgele(c.length ? c : bos()) })) break; }
+    if (toprakSirasi && !oyunFaz()) for (let n = 0; n < 2 && t.toprakHak > 0; n++) { const c = bos().filter(j => REG[j].komsu.some(k => S.b[k].sahip === t.id)); if (!dene({ tur: 'toprak', bolge: rastgele(c.length ? c : bos()) })) break; }
     for (const hr of S.haraclar.filter(x => x.hedefTakim === t.id && x.durum === 'bekliyor')) dene({ tur: 'haracCevap', harac: hr.id, cevap: Math.random() < .5 && t.altin > hr.miktar * 2 ? 'ode' : 'hodri' });
     for (const il of S.ilanlar.filter(x => x.savunan === t.id)) if (Math.random() < .3) dene({ tur: 'ilanCevap', ilan: il.id });
     for (const x of S.ticaretler.filter(x => x.kime === t.id)) if (Math.random() < .3) dene({ tur: 'ticaretCevap', teklif: x.id, kabul: x.fiyat === 0 || (t.altin > x.fiyat * 2 && Math.random() < .5) });
