@@ -5,7 +5,7 @@ const ROLLER = [
     gorev: [
       'Başkent sorusunda bilme sıranız gelince başkenti sen seçersin (20 sn; seçmezsen rastgele atanır). Başkentin surları hazır gelir ve savunması 5 kattır; düşerse BÜTÜN krallık düşer.',
       'Haraç talebi gelince karar senin: “Öde” (5 dk saldırmazlık) ya da “HODRİ MEYDAN!” (saldırırlarsa savunman %10 güçlenir, gelmezlerse onlar korkak damgası yer).',
-      'İttifak tekliflerini kabul ya da reddet; gerekirse ittifakı boz (herkes görür!). Bir ittifakta en çok 2 krallık olur.',
+      'İttifak telefondan kurulmaz: bildirim moderatöre gider, elçiler ya da sadrazamlar merkezde anlaşmayı imzalar. Gerekirse ittifakı boz (herkes görür!). Bir ittifakta en çok 2 krallık olur.',
       'Toprak seçiminde sıra size gelince 10 sn içinde toprağı SEN (ya da Sadrazam) seçersin.',
       'Savaş ilanı gelince 30 sn içinde “⚔ Hodri meydan” diyebilirsin: düşman hemen gelir ama savunman +%10 güçlenir.',
       'Her 5 dakikada Divanı topla (30 saniye): Defterdar hazineyi, Kazasker ambarı, Serasker cepheleri söylesin; sonra kararı ver.',
@@ -42,6 +42,7 @@ const ROLLER = [
     ozet: 'Altını yöneten, asker ve top satın alan, gıda alan, haraç ve altın gönderen kişi.',
     gorev: [
       'Her dakika gelir yatar: her il +40 altın, değerli iller (💎 İstanbul, Ankara, İzmir, Bursa, Zonguldak, Mersin) daha fazla, pazar +60.',
+      'Ticaret: 🕊 Diplo → 💰 ile bir krallığa gıda, asker ya da top sat (fiyatı sen yazarsın) ya da altın gönder. Karşı taraf onaylarsa malın gider, altının gelir. Gelen teklifleri de sen onaylarsın.',
       'Asker al: 10 asker = 30 altın; toplu alım ucuz (100+ asker %10, 200+ %15, 400+ %20, 1000+ %25 indirim). Kara Pazar olayında yarı fiyat. Askerler başkentte doğar — Serasker’e haber ver.',
       'Top al: 600 altın. Saldırıda her top +100 asker gücü, suru yıkar; başkente saldırmak için şart.',
       'Ambar azalınca gıda al: 10 gıda = 20 altın (Kazasker ile beraber izle).',
@@ -55,7 +56,7 @@ const ROLLER = [
     ozet: 'Krallığın içini ayakta tutan kişi: gıda ambarı, yerli askerler, sur, çiftlik, pazar ve kışla.',
     gorev: [
       'Ambarı izle: her 10 asker dakikada 1 gıda yer, yoldaki ordu 2 kat yer. Gıda biterse askerlerin %10’u her dakika kaçar!',
-      'Gıda üretimi: ova ili 24, orman/tepe 12, dağ 8 gıda/dk. Kuşatma altındaki il üretmez.',
+      'Gıda üretimi: ova ili 16, orman/tepe/dağ 8 gıda/dk. Kuşatma altındaki il üretmez.',
       'Çiftlik kur (360 altın): o ilde +36 gıda/dk. En iyisi ovalara.',
       'Sur kur (480 altın): savunmayı 1,5 kat yapar ve yerli asker tavanını +40 artırır. Başkentte sur hazırdır; sınır illerine kur.',
       'Pazar kur (400 altın): +60 altın/dk. Kışla kur (600 altın): dakikada +20 asker yetiştirir, satın alınan asker orada da doğabilir; cepheye yakın kur.',
@@ -70,8 +71,8 @@ const ROLLER = [
       'Haraç iste: “📜 Diplo” → krallığın yanındaki 📜 → miktar ve tehdit edilen il. Sonra KALK, o krallığın odasına git: “Padişahım, 200 altın istiyoruz, yoksa Konya’ya gireriz!”',
       'Karşı taraf öderse 5 dakika onlara saldıramazsınız (saldırırsanız İHANET cezası: −400 altın).',
       '“Hodri meydan!” derlerse 5 dakika içinde saldırmazsanız korkak damgası yersiniz.',
-      'İttifak teklif et (🤝). İttifaktakiler birbirine saldıramaz; birbirinin savunmasına ve kuşatmasına asker gönderebilir, birbirinin topraklarından geçebilir. Bir ittifakta en çok 2 krallık olur.',
-      'Başkente saldırı için “📜 Başkent savaşı başvurusu” yap (düşman başkentine dokun), sonra merkeze gidip savaş belgesini imzala. Moderatör onaylamadan başkente saldırılmaz.',
+      'İttifak bildirimi gönder (🤝), sonra merkeze gidip karşı krallığın elçisiyle anlaşmayı imzala; moderatör onaylayınca ittifak kurulur. İttifaktakiler birbirine saldıramaz; birbirinin savunmasına ve kuşatmasına asker gönderebilir, birbirinin topraklarından geçebilir. Bir ittifakta en çok 2 krallık olur.',
+      'Başkente saldırı için önce o başkente sınırın olmalı. Sonra “📜 Başkent savaşı başvurusu” yap (düşman başkentine dokun), sonra merkeze gidip savaş belgesini imzala. Moderatör onaylamadan başkente saldırılmaz.',
       'Söz bağlayıcı değildir; sadece telefondan kaydedilen haraç ve ittifak geçerlidir. Yalan serbest!',
     ],
     telefon: '“📜 Diplo” sekmesi senin.',

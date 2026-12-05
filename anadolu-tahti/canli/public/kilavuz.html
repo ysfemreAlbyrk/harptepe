@@ -60,7 +60,7 @@ th{background:#efe6d4}
 <table>
 <tr><th>Konu</th><th>Kural</th></tr>
 <tr><td>📜 Savaş ilanı</td><td>Düz il saldırısında belge yok. Saldırınca ordu hemen yürümez: karşı tarafa <b>30 sn</b>'lik ilan gider.<br>Karşı taraf “⚔ Hodri meydan” derse ordu hemen yola çıkar ve o savaşta savunma <b>+%10</b> güçlenir. Cevap gelmezse 30 sn sonunda ordu kendiliğinden yola çıkar. Saldıran ilanı geri çekebilir.</td></tr>
-<tr><td>👑 Başkent belgesi</td><td>Bir krallığı düşürmek için başkentine saldırmak isteyen, telefondan <b>“📜 Başkent savaşı başvurusu”</b> yapar, sonra <b>merkeze gelip savaş belgesini imzalar</b>. Moderatör onaylamadan başkente saldırılamaz.</td></tr>
+<tr><td>👑 Başkent belgesi</td><td>Başkente saldırmak için önce o başkente <b>sınırın</b> olmalı. Bir krallığı düşürmek isteyen, telefondan <b>“📜 Başkent savaşı başvurusu”</b> yapar, sonra <b>merkeze gelip savaş belgesini imzalar</b>. Moderatör onaylayınca o krallığın Padişah'ına “başkentinize saldırı düzenlenecek” bildirimi gider. Başkent saldırısının ilanı <b>1 dakika</b> sürer.</td></tr>
 <tr><td>Yürüyüş</td><td>Her il geçişi ova 20 sn, orman ve tepe 25 sn, dağ 35 sn sürer. Boğaz geçişi +15 sn. Toplu ordu %50 yavaş yürür. Müttefik topraklarından geçilebilir.</td></tr>
 <tr><td>Güç</td><td>Saldıranın gücü = asker + top gücü. Savunanın gücü = (il askeri + yerli) × arazi × sur.<br>Başkentte savunma gücü <b>×5</b> sayılır (5 saldıran = 1 savunan).</td></tr>
 <tr><td>💣 Top</td><td>Her top <b>+100 asker gücü</b> katar. En çok 5 top sayılır ve toplar asker sayısını geçemez.<br>Top suru yıkar (surun ×1,5'i gider). <b>Başkente saldırmak için en az 1 top şarttır.</b><br>Örnek: 200 asker + 1 top = 300 güç. 200 asker + 3 top = 400 güç (en çok 200 asker kadar top gücü).</td></tr>
@@ -69,8 +69,9 @@ th{background:#efe6d4}
 <tr><td>🔒 Kilit</td><td>Yeni fethedilen il <b>30 saniye</b> saldırıya kapalıdır. Haritadaki kilit simgesi budur; o sırada askerini yerleştir.</td></tr>
 <tr><td>👑 Başkent düşerse</td><td>O krallık <b>yıkılır</b>: bütün illeri (askerleri yarıya inerek), bütün altını ve gıdasının yarısı fatihe geçer.</td></tr>
 <tr><td>↩ Geri</td><td>Kuşatmada kaybediyorsan “Geri çekil”. Yoldaki orduyu “Geri çağır” ile döndür.</td></tr>
-<tr><td>🤝 Müttefik</td><td>Müttefikin saldırıya uğruyorsa onun iline asker yolla, savunmaya katılır. Müttefikin kuşatıyorsa aynı ile yolla, saldırıya katılır.<br>Bir ittifakta en çok <b>2 krallık</b> olur.</td></tr>
+<tr><td>🤝 Müttefik</td><td>Müttefikin saldırıya uğruyorsa onun iline asker yolla, savunmaya katılır. Müttefikin kuşatıyorsa aynı ile yolla, saldırıya katılır.<br>Bir ittifakta en çok <b>2 krallık</b> olur. İttifak telefondan <b>bildirilir</b>; elçiler ya da sadrazamlar merkezde anlaşmayı imzalar, moderatör “✔ Anlaşma imzalandı” deyince kurulur.</td></tr>
 <tr><td>🏰 Kışla</td><td>Dakikada <b>+20 asker</b> yetiştirir. Satın alınan asker kışlada da doğabilir.</td></tr>
+<tr><td>💰 Ticaret</td><td>🕊 Diplo → 💰 düğmesiyle krallık seç, malı seç (gıda, asker, top ya da altın), adedi ve istediğin altını yaz, teklifi gönder. Karşı taraf onaylarsa malın gider, altının gelir; 2 dk içinde cevap gelmezse teklif düşer. Asker ve top başkentten çıkar, alıcının başkentine varır. 0 altın = hediye. Bedava gönderme yok, her şey onayla.</td></tr>
 <tr><td>💰 Toplu asker</td><td>10 asker 30 altın. Toplu alımda indirim: 100+ asker %10, 200+ %15, 400+ %20, 1000+ %25.</td></tr>
 <tr><td>Yerli asker</td><td>Kendi illerinde dakikada +8 yerli asker birikir. Tavan: ova 60, orman ve tepe 80, dağ 100. Surlu ilde tavan +40.</td></tr>
 </table>
@@ -83,7 +84,7 @@ th{background:#efe6d4}
 <li>Toprak sırası gelince toprağı seçer (10 sn; Sadrazamla birlikte yalnız o seçebilir).</li>
 <li>Savaş ilanı gelince “⚔ Hodri meydan” der ya da 30 sn bekler.</li>
 <li>Haraç isteğine cevap verir: <b>öde</b> ya da <b>⚔ hodri meydan</b>.</li>
-<li>İttifak kurar ve bozar. İttifak bozmak ihanet sayılır, puan düşürür.</li>
+<li>İttifakı merkezde imzalatır (telefondan kurulmaz), gerekirse bozar.</li>
 <li>Bütün düğmeler onda açıktır: ordu yürütür, asker ve bina alır. Divanı yönetir, çekişmede son kararı verir.</li></ul></div>
 
 <div class="rol"><h3>📜 Sadrazam — Padişahın vekili (7 kişilik ekipte)</h3><ul>
@@ -98,7 +99,8 @@ th{background:#efe6d4}
 <div class="rol"><h3>💰 Defterdar — hazine</h3><ul>
 <li>Asker alır; toplu alımda indirim olduğunu unutmaz. Top alır (600 altın).</li>
 <li>Gıda alır (10 gıda 20 altın). Gıda biterse kıtlık çıkar, asker kaçar.</li>
-<li>Altını savaşa göre böler: asker mi, bina mı, haraç mı?</li></ul></div>
+<li>Altını savaşa göre böler: asker mi, bina mı, haraç mı?</li>
+<li>Ticaret teklifi gönderir ve gelen teklifleri onaylar (gıda, asker, top).</li></ul></div>
 
 <div class="rol"><h3>⚖️ Kazasker — iç işleri ve inşaat</h3><ul>
 <li>Sur (480 altın) kurar: savunma ×1,5, yerli tavanı +40. Başkentte sur hazır gelir.</li>
@@ -107,7 +109,7 @@ th{background:#efe6d4}
 <li>Çiftlik (360 altın) kurar: +36 gıda/dk.</li></ul></div>
 
 <div class="rol"><h3>🕊️ Reisülküttap — dışişleri</h3><ul>
-<li>İttifak teklif eder (en çok 2 krallık).</li>
+<li>İttifak bildirimi gönderir, merkeze gidip anlaşmayı imzalar (en çok 2 krallık).</li>
 <li>Başkent savaşı başvurusunu yapar ve merkeze gidip belgeyi imzalatır.</li>
 <li>Haraç ister: “Bana X altın öde, yoksa saldırırım.”</li>
 <li>Masalar arası elçilik yapar: anlaşmayı yazar, damgalatır.</li></ul></div>
@@ -118,7 +120,7 @@ th{background:#efe6d4}
 <li>Düşmanın nereye yığıldığını Seraskere söyler.</li></ul></div>
 
 <h2>4 · Moderatör için kısa akış</h2>
-<p>Başkent savaşı başvuruları yönetim ekranındaki <b>📜 Başkent savaşı belgeleri</b> kutusuna düşer. Krallık merkeze gelip belgeyi imzalayınca <b>✔ Belge imzalandı</b> düğmesine basın.</p>
+<p>İttifak bildirimleri yönetim ekranındaki <b>🤝 İttifak bildirimleri</b> kutusuna düşer; iki krallığın elçisi masada imzalayınca <b>✔ Anlaşma imzalandı</b> deyin. Başkent savaşı başvuruları aynı kutudaki <b>📜 Başkent savaşı belgeleri</b> bölümüne düşer. Krallık merkeze gelip belgeyi imzalayınca <b>✔ Belge imzalandı</b> düğmesine basın.</p>
 <ol>
 <li>Yönetim ekranından yeni oyunu kurun ve şifreleri perdeye yansıtın. Herkes girince <b>Başkent</b> aşamasına geçin ve <b>👑 Başkent sorusu</b> açın. Süre bitince “Kapat”, sonra “Ödül” deyin; sıra kendiliğinden işler.</li>
 <li><b>Toprak</b> aşamasında toprak sorularını sorun (3, 6, 9…). Her 3 sorunun ödülünden sonra seçim turu kendiliğinden başlar. Gerekirse <b>🏳 Toprak seçimi</b> ile elle başlatıp kapatın.</li>
