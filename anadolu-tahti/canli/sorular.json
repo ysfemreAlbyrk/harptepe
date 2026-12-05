@@ -1,0 +1,1412 @@
+{
+ "baskent": [
+  {
+   "s": "er-Risâletü'ş-Şemsiyye hangi ilmin kitabıdır?",
+   "sik": [
+    "Mantık",
+    "Kelam",
+    "Fıkıh",
+    "Usul"
+   ],
+   "d": 0
+  },
+  {
+   "s": "er-Risâletü'ş-Şemsiyye'nin müellifi kimdir?",
+   "sik": [
+    "Fahreddin er-Râzî",
+    "Ömer B. Ali El-Kâtibi",
+    "Esîrüddin el-Ebherî",
+    "Sa‘deddin et-Teftâzânî"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Lafzın delâleti kaç kısımdır?",
+   "sik": [
+    "Üç",
+    "Sekiz",
+    "Bir",
+    "On"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Usûl-i fıkıh hangi ilmin usulüdür?",
+   "sik": [
+    "Fıkıh",
+    "Kelam",
+    "Hadis",
+    "Akaid"
+   ],
+   "d": 0
+  }
+ ],
+ "toprak": [
+  {
+   "s": "Tasavvur ve tasdiklerin HEPSİ bedîhî olsaydı ne lazım gelirdi?",
+   "sik": [
+    "لدار و تسلسل (devir ve teselsül lazım gelirdi)",
+    "لما جهلنا شيئا (hiçbir şeyi bilmiyor olmazdık)",
+    "اجتماع نقيضين lazım gelirdi",
+    "Mantığa ihtiyaç artardı"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Nazmın \"lafız ile mânâya vâkıf olma itibariyle\" (bi-i‘tibâri'l-vukûf) taksiminin kısımları hangisidir?",
+   "sik": [
+    "Zâhir, nas, müfesser ve muhkem",
+    "İbaresiyle, işaretiyle, delâletiyle ve iktizâsıyla delâlet eden",
+    "Hakikat, mecaz, sarih ve kinaye",
+    "Hâs, âm, müşterek ve cem‘-i münekker"
+   ],
+   "d": 0
+  },
+  {
+   "s": "İlk vahiy nerede gelmiştir?",
+   "sik": [
+    "Kâbe",
+    "Hira Mağarası",
+    "Uhud Dağı",
+    "Sevr Mağarası"
+   ],
+   "d": 1
+  },
+  {
+   "s": "İlimler ilk olarak hangi iki kısma ayrılır?",
+   "sik": [
+    "Akli ve Nakli",
+    "Tasavvur ve tasdik",
+    "Alii ve Alet",
+    "Nazari ve Ameli"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Hâs olması açısından hâssın hükmü nedir?",
+   "sik": [
+    "Beyâna muhtaç olması",
+    "Tevakkuf gerektirmesi",
+    "Zan ifade etmesi",
+    "Delâlet ettiği hükmü kat‘î olarak ifade etmesi"
+   ],
+   "d": 3
+  },
+  {
+   "s": "Bedir Savaşı hicretin kaçıncı yılında yapıldı?",
+   "sik": [
+    "2",
+    "3",
+    "8",
+    "5"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Külliyât-ı hams kaç tanedir?",
+   "sik": [
+    "Beş: nev‘, cins, fasıl, hâssa, araz-ı âm",
+    "Altı: nev‘, cins, fasıl, hâssa, araz-ı âm, şahıs",
+    "Dört: nev‘, cins, fasıl, hâssa",
+    "Üç: cins, nev‘, fasıl"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Abdest, \"başkasındaki güzellikten dolayı güzel\" olan emredilen fiillerin hangi kısmına girer?",
+   "sik": [
+    "Hükmen kendindeki güzelliğe (oruç, zekât, hac gibi)",
+    "Teklifin düşmesini kabul etmeyen hakiki güzelliğe (imandaki tasdik gibi)",
+    "Fiilin kendisini yapmakla o başkası yerine gelen kısma (cihad, cenaze namazı gibi)",
+    "Fiilin kendisini yapmakla o başkası yerine gelmeyen kısma (cumaya gitmek gibi)"
+   ],
+   "d": 3
+  },
+  {
+   "s": "1451'de ikinci kez tahta çıkan Fatih Sultan Mehmed, 1481'deki vefatına kadar kaç yıl tahtta kaldı?",
+   "sik": [
+    "30",
+    "32",
+    "35",
+    "28"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Kaziyye nedir?",
+   "sik": [
+    "Söyleyene \"doğru\" ya da \"yalan\" denebilen söz",
+    "Emir cümlesi",
+    "Soru cümlesi",
+    "Tek bir kelime"
+   ],
+   "d": 0
+  },
+  {
+   "s": "\"İstivâ\" (Tâhâ 20/5) ve \"yed\" (Fetih 48/10) kelimeleri hangisine misaldir?",
+   "sik": [
+    "Müşkil",
+    "Mânâ açısından müteşâbih",
+    "Mücmel",
+    "Lafzen müteşâbih"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Osmanlı'nın son padişahı kimdir?",
+   "sik": [
+    "Abdülmecid Efendi",
+    "V. Mehmed Reşad",
+    "VI. Mehmed Vahdeddin",
+    "II. Abdülhamid"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Kaziyyenin mûcibe ya da sâlibe olması neye bakılarak belirlenir?",
+   "sik": [
+    "Kaziyyenin uzunluğuna",
+    "Yazıldığı dile",
+    "Taraflar arasındaki nispetin olumlu ya da olumsuz olmasına",
+    "Harf sayısına"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Dövme ve sövmenin \"öf\" demeye ilhakı, nassın delâletinin hangi kısmıdır?",
+   "sik": [
+    "A‘lâ ve hafî",
+    "A‘lâ ve celî",
+    "Eşit ve hafî",
+    "Eşit ve celî"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Eşkâl-i erbaa'ya göre kıyasın şekilleri kaç tanedir?",
+   "sik": [
+    "Altı",
+    "Dört",
+    "Üç",
+    "İki"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Sınâât-ı hamse kaç tanedir?",
+   "sik": [
+    "Dört",
+    "Beş",
+    "İki",
+    "On"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Vehmiyyâttan oluşan kıyasa ne denir?",
+   "sik": [
+    "Hitâbe",
+    "Safsata",
+    "Cedel",
+    "Burhan"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Mantık ilminin tarifi hangisidir?",
+   "sik": [
+    "قول مؤلف من قضايا متى سلمت لزم عنها لذاتها قول آخر",
+    "علم يعرف به أحوال الأدلة والأحكام الشرعيين",
+    "هو آلة قانونية تعصم مراعاتها الذهن عن الخطأ في الفكر",
+    "حصول صورة الشيء في العقل"
+   ],
+   "d": 2
+  },
+  {
+   "s": "\"تصور معه حكم\" hangisinin tarifidir?",
+   "sik": [
+    "Kaziyye",
+    "Tasdik",
+    "Kavl-i şârih",
+    "Tasavvur"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Lafzın, vaz' olunduğu mânânın lâzımına delâleti hangisidir?",
+   "sik": [
+    "Bi't-tazammun",
+    "Bi'l-iltizâm",
+    "Bi'l-akl",
+    "Bi'l-mutâbaka"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Nev'-i hakîkînin \"gayr-i müteaddidü'l-eşhâs\" kısmına misal hangisidir?",
+   "sik": [
+    "Hayvan",
+    "Zeyd",
+    "Şems",
+    "İnsan"
+   ],
+   "d": 2
+  },
+  {
+   "s": "İnsana nisbetle cins-i karîb ve cins-i baîd sırasıyla hangisidir?",
+   "sik": [
+    "Cisim / hayvan",
+    "Hayvan / nâtık",
+    "Hayvan / cisim",
+    "Nâtık / hassâs"
+   ],
+   "d": 2
+  },
+  {
+   "s": "\"İnsan ve nâtık\" arasındaki nisbet nedir?",
+   "sik": [
+    "Umûm-husûs min vech",
+    "Müsâvât",
+    "Umûm-husûs mutlak",
+    "Mübâyenet"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Şartiyye kaziyye kaç kısımdır?",
+   "sik": [
+    "İki: hamliyye ve şartiyye",
+    "Üç: muttasıla, munfasıla, mühmele",
+    "İki: muttasıla ve munfasıla",
+    "Dört: mahsûsa, mahsûra, tabîiyye, mühmele"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Hadd-i evsatın sugrâda mevzu, kübrâda mahmul olduğu şekil hangisidir?",
+   "sik": [
+    "Şekl-i râbi'",
+    "Şekl-i sâlis",
+    "Şekl-i evvel",
+    "Şekl-i sânî"
+   ],
+   "d": 0
+  },
+  {
+   "s": "\"Kazâyâ kıyâsâtühâ ma'ahâ\" hangi gruptandır?",
+   "sik": [
+    "Yakîniyyât",
+    "Vehmiyyât",
+    "Gayr-i yakîniyyât",
+    "Muhayyelât"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Mirkât'a göre haber-i vâhid neyi gerektirir?",
+   "sik": [
+    "Zarurî yakîni",
+    "Hiçbir şeyi",
+    "Amel ve zann-ı gâlibi",
+    "Sadece itikadı"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Usûl-i fıkhın tarifi hangisidir?",
+   "sik": [
+    "آلة قانونية تعصم مراعاتها الذهن عن الخطأ في الفكر",
+    "ما صدر عن النبي من قول أو فعل أو تقرير",
+    "اتفاق المجتهدين من أمة محمد في عصر على حكم شرعي",
+    "علم يعرف به أحوال الأدلة والأحكام الشرعيين من حيث أن لها دخلا في إثبات الثانية بالأولى"
+   ],
+   "d": 3
+  },
+  {
+   "s": "Mirkât'ın ikinci maksadı hangi konudadır?",
+   "sik": [
+    "İctihad",
+    "Ahkâm-ı şer'iyye",
+    "Edille-i şer'iyye",
+    "Usûl-i fıkhın tarifi, mevzuu ve gayesi"
+   ],
+   "d": 1
+  },
+  {
+   "s": "\"لفظ وضع لمعنى واحد على الانفراد\" hangisinin tarifidir?",
+   "sik": [
+    "Mutlak",
+    "Müşterek",
+    "Âmm",
+    "Hâs"
+   ],
+   "d": 3
+  },
+  {
+   "s": "Lâhıkın imam fâriğ olduktan sonraki fiili hangisine misaldir?",
+   "sik": [
+    "Edâ-i kâsır",
+    "Edâ-i şebîh bi'l-kazâ",
+    "Edâ-i kâmil",
+    "Kazâ-i kâsır"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Zâhirin hükmü nedir?",
+   "sik": [
+    "Murad olunanın hakkiyetine itikad edip te'vilden kaçınılır",
+    "Te'vil, tahsis ve nesih ihtimaliyle beraber kendisiyle amel vaciptir",
+    "Talep ve teemmül gerekir",
+    "Te'vil, tahsis ve nesih ihtimali olmaksızın amel ve itikad vaciptir"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Hangisi istidlâlât-ı fâsideden değildir?",
+   "sik": [
+    "Delâletü'n-nas ile istidlal",
+    "Mutlakı mutlak olarak mukayyede haml",
+    "Âmmı sebebine tahsis",
+    "Mefhûm-ı muhâlefet"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Maksad-ı sânînin dört rüknü hangisidir?",
+   "sik": [
+    "Hüküm, hâkim, mahkûmun bih, mahkûmun aleyh",
+    "Kitap, sünnet, icmâ, kıyas",
+    "Asıl, fer', illet, hüküm",
+    "Rükn, illet, sebep, şart"
+   ],
+   "d": 0
+  }
+ ],
+ "asker": [
+  {
+   "s": "Mirkât'a göre dört delil hangileridir?",
+   "sik": [
+    "Kitap, Sünnet, icmâ, kıyas",
+    "Kitap, icmâ, maslahat, kıyas",
+    "Sünnet, icmâ, istishâb, kıyas",
+    "Kitap, Sünnet, istihsan, örf"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Hz. Peygamber'in sütannesi kimdir?",
+   "sik": [
+    "Hz. Hatice",
+    "Fâtıma bint Esed",
+    "Ümmü Eymen",
+    "Halîme"
+   ],
+   "d": 3
+  },
+  {
+   "s": "\"Bedîhî\" ne demektir?",
+   "sik": [
+    "Düşünmeye (nazar ve kesbe) ihtiyaç duymadan bilinen",
+    "Hiç bilinemeyen",
+    "Sadece kitaptan öğrenilen",
+    "Yanlış olan"
+   ],
+   "d": 0
+  },
+  {
+   "s": "İkinci kocanın, birinci kocayı kadına helal kılıcı (muhallil) olması neyle sabittir?",
+   "sik": [
+    "İcmâ ile",
+    "Kıyas ile",
+    "Useyle hadisi ve lanet hadisinin işaretinin delâletiyle",
+    "\"Hattâ tenkiha zevcen ğayrah\" (Bakara 2/230) âyetinin ibaresiyle"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Hicretten sonra inşa edilen ilk mescid hangisidir?",
+   "sik": [
+    "Mescid-i Kıbleteyn",
+    "Mescid-i Aksâ",
+    "Mescid-i Nebevî",
+    "Kubâ Mescidi"
+   ],
+   "d": 3
+  },
+  {
+   "s": "Hayvan ile ebyaz (beyaz) arasında nisab-ı erbaadan hangisi vardır?",
+   "sik": [
+    "Umum husus mutlak",
+    "Tebâyün",
+    "Umum husus min vech",
+    "Müsâvât"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Lâhikın, imam namazı bitirdikten sonraki fiili edâ ve kazâ kısımlarından hangisine misaldir?",
+   "sik": [
+    "Edâya benzer kazâ",
+    "Kazâya benzer edâ",
+    "Tam mahza edâ",
+    "Nâkıs mahza edâ"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Mekke hicretin kaçıncı yılında fethedildi?",
+   "sik": [
+    "9",
+    "6",
+    "8",
+    "10"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Kaziyye ilk olarak hangi iki kısma ayrılır?",
+   "sik": [
+    "Külliye ve cüz'iyye",
+    "Muttasıla ve munfasıla",
+    "Hamliyye ve şartiyye",
+    "Mûcibe ve sâlibe"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Müşterekin hükmü nedir?",
+   "sik": [
+    "Âm gibi kapsadıklarında kat‘îdir",
+    "Bütün mânâlarına birden hamledilir",
+    "Kastedilen mânânın ağır basması için beklemektir (tevakkuf); müşterekin umumu yoktur",
+    "Hakikat mânâsına hamledilir"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Malazgirt Savaşı hangi yıl yapıldı?",
+   "sik": [
+    "1299",
+    "1071",
+    "1243",
+    "1176"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Şartiyyede muttasılanın mûcibe-i külliyesinin sûr edatları hangileridir?",
+   "sik": [
+    "قد يكون",
+    "ليس البتة",
+    "كلما – مهما – متى",
+    "دائما"
+   ],
+   "d": 2
+  },
+  {
+   "s": "\"Muhacir fakirler içindir\" (Haşr 59/8) âyeti, muhacirlerin geride bıraktıkları mallarda mülkiyetlerinin kalktığına nasıl delâlet eder?",
+   "sik": [
+    "Delâletiyle",
+    "İbaresiyle",
+    "İşaretiyle",
+    "İktizâsıyla"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Türkiye'nin en büyük gölü hangisidir?",
+   "sik": [
+    "Tuz Gölü",
+    "Van Gölü",
+    "Beyşehir Gölü",
+    "Eğirdir Gölü"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Delâlet bi'l-iktizânın (iktizânın) hükmü nedir?",
+   "sik": [
+    "Umumu olup tahsise ihtimali vardır",
+    "İşaretin delâletinden daha kuvvetli kat‘î bir delildir",
+    "Sabit olmayan, fâsid bir istidlâldir",
+    "Züfer'in aksine sabit, Şâfiî'nin aksine umumu olmayan bir istidlâldir"
+   ],
+   "d": 3
+  },
+  {
+   "s": "İddet âyetindeki (Bakara 2/228) kurû' lafzını Şâfiî neyle te'vil etmiştir?",
+   "sik": [
+    "Hem hayız hem temizlikle",
+    "Hayız dönemleriyle",
+    "Üç ay ile",
+    "Temizlik (tuhr) dönemleriyle"
+   ],
+   "d": 3
+  },
+  {
+   "s": "Hanefîlere göre, kılınırken güneşin doğduğu sabah namazı ile kızıllık vaktinde başlanıp güneş batarken bitirilen ikindi namazının hükmü nedir?",
+   "sik": [
+    "Sabah sahih, ikindi fâsid olur",
+    "Sabah namazı fâsid olur, ikindi namazı fâsid olmaz",
+    "İkisi de sahihtir",
+    "İkisi de fâsid olur"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Haccı ertelemek konusunda Ebû Yûsuf'un görüşü hangisidir?",
+   "sik": [
+    "Mi‘yâr yönünü tercih eder; erteleyen günahkârdır",
+    "Hac vakti sadece mi‘yârdır; sonraki yıl kazâ olur",
+    "Zarf yönünü tercih eder; kaçırmayacaksa ertelemek câizdir",
+    "Hac ömür boyu zarftır; ertelemek mutlak câizdir"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Hanefîlere göre ribâ, şarap karşılığında satım ve şartlı alım-satımın hükmü nedir?",
+   "sik": [
+    "Bâtıldır",
+    "Sahihtir",
+    "Sadece mekruhtur",
+    "Fâsiddir"
+   ],
+   "d": 3
+  },
+  {
+   "s": "Hanefîlere göre ıtk (azat) ile talak arasında istiâre nasıl cereyan eder?",
+   "sik": [
+    "Talak lafzıyla ıtk gerçekleşir, aksi olmaz",
+    "Itk lafzıyla talak gerçekleşir, talak lafzıyla ıtk gerçekleşmez",
+    "İkisi birbirinin yerine kullanılabilir",
+    "Hiçbiri diğerinin yerine kullanılamaz"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Bir kimsenin hanımı hakkında \"Bu benim kızımdır\" demesinin sonucu nedir?",
+   "sik": [
+    "Üç talakla boş olur",
+    "Zıhâr olur",
+    "Bir talakla boş olur",
+    "Hiçbir şekilde boş olmaz; hem hakikat hem mecaz imkânsızdır"
+   ],
+   "d": 3
+  },
+  {
+   "s": "\"Bu köleyi sana şu kadara sattım\" diyene \"فهو حرّ\" (o hürdür) diye cevap vermek ne anlama gelir?",
+   "sik": [
+    "Satışı reddetmek",
+    "Satışı kabul edip köleyi azat etmek",
+    "Satışı kabul edip azat etmemek",
+    "Satış olmaksızın köleyi azat etmek"
+   ],
+   "d": 1
+  },
+  {
+   "s": "\"Seni boşamadığımda (إذا لم أطلّقك) boşsun\" sözü Ebû Hanîfe'ye göre ne zaman talakı düşürür?",
+   "sik": [
+    "Bir ay sonra düşer",
+    "Söz söylenir söylenmez düşer",
+    "Hiçbir zaman düşmez",
+    "İkisinden biri ölmedikçe düşmez"
+   ],
+   "d": 3
+  },
+  {
+   "s": "Zifafa girilmiş kadına \"Kendini boşa\" (طلّقي نفسك) denilip üç talaka niyet edilirse niyet nasıldır?",
+   "sik": [
+    "Sahihtir",
+    "Mekruhtur",
+    "Bâtıldır",
+    "Sadece iki talak olur"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Sünnet, Mirkât'ta delillerin kaçıncı rüknüdür?",
+   "sik": [
+    "İkinci",
+    "Dördüncü",
+    "Birinci",
+    "Üçüncü"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Mirkât'a göre râvide bulunması gereken şartlar hangileridir?",
+   "sik": [
+    "Kâmil akıl, İslâm, zabt, adâlet",
+    "Fıkıh, akıl, İslâm, şöhret",
+    "Hürriyet, erkeklik, akıl, adâlet",
+    "Bülûğ, hürriyet, zabt, fıkıh"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Bir kâfirin kiliseye gitmesine Hz. Peygamber'in ses çıkarmaması (takrir) neyi gösterir?",
+   "sik": [
+    "Fiilin vücûbuna delâlet eder",
+    "Fiilin nedbine delâlet eder",
+    "Reddettiği bilinen bir fiil olduğundan susmasının hiçbir etkisi yoktur",
+    "Fiilin cevazına delâlet eder"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Usûl-i fıkhın mevzuu nedir?",
+   "sik": [
+    "Edille-i şer'iyye ve ahkâm-ı şer'iyye",
+    "Ma'lûmât-ı tasavvuriyye ve tasdîkiyye",
+    "Kitap ve Sünnet",
+    "Mükelleflerin fiilleri"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Edille-i erbaanın zabt vechine göre vahy-i gayr-i metluv hangisidir?",
+   "sik": [
+    "Sünnet",
+    "Kıyas",
+    "İcmâ",
+    "Kitap"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Emrin muradı nedir?",
+   "sik": [
+    "Vücub ile nedb arasında müşterek",
+    "İbâha",
+    "Vücub (vücub sîgaya, sîga vücuba mahsustur)",
+    "Nedb"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Kâfirler ne ile memur değildir?",
+   "sik": [
+    "Îman ile",
+    "İbadetlerin vücubuna itikad ile",
+    "Muâmelât ve ukûbât ile",
+    "Sukutu muhtemel olan ibadetler (edâ) ile"
+   ],
+   "d": 3
+  },
+  {
+   "s": "Müteşâbihin hükmü nedir?",
+   "sik": [
+    "Mütekellimden istifsar etmek",
+    "Talep ve teemmülle muradı araştırmak",
+    "Kendisiyle amel etmek ve te'vil etmek vaciptir",
+    "Murad olunanın hakkiyetine itikad edip, müteahhirûn cevaz verse de te'vilden kaçınmak"
+   ],
+   "d": 3
+  },
+  {
+   "s": "Hangisi istidlâlât-ı fâsidedendir?",
+   "sik": [
+    "İbâretü'n-nas",
+    "Nazımdaki yakınlığın hükümde müsâvâtı îcab etmesi",
+    "İşâretü'n-nas",
+    "İktizâü'n-nas"
+   ],
+   "d": 1
+  },
+  {
+   "s": "\"ما شرع ابتداء غير مبني على أعذار العباد\" hangisinin tarifidir?",
+   "sik": [
+    "Mübah",
+    "Farz",
+    "Azîmet",
+    "Ruhsat"
+   ],
+   "d": 2
+  }
+ ],
+ "kaynak": [
+  {
+   "s": "Hz. Peygamber'in doğduğu yıla ne ad verilir?",
+   "sik": [
+    "Vedâ Yılı",
+    "Hüzün Yılı",
+    "Fil Yılı",
+    "Hicret Yılı"
+   ],
+   "d": 2
+  },
+  {
+   "s": "\"İnsan\" lafzının \"hayvan\" mânâsına delâleti hangisidir?",
+   "sik": [
+    "Mutâbakî",
+    "Tazammunî",
+    "Lüzûm-ı hâricî",
+    "İltizâmî"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Hakikat, mecaz, sarih ve kinaye, nazmın hangi itibarla taksimidir?",
+   "sik": [
+    "Mânâya vâkıf olma itibariyle",
+    "Delâletin açıklık ve kapalılığı itibariyle",
+    "Lafzın konulduğu anlamda kullanılması (isti‘mâl) itibariyle",
+    "Lafzın anlam için konulması (vaz‘) itibariyle"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Hicret sırasında Hz. Peygamber ile Hz. Ebû Bekir hangi mağarada saklandı?",
+   "sik": [
+    "Kubâ",
+    "Sevr",
+    "Hira",
+    "Uhud"
+   ],
+   "d": 1
+  },
+  {
+   "s": "İnsanın cins-i karîbi (yakın cinsi) nedir?",
+   "sik": [
+    "Su",
+    "Taş",
+    "Ağaç",
+    "Hayvan"
+   ],
+   "d": 3
+  },
+  {
+   "s": "Ramazan günlerinin (çoğunluğa göre) oruç için mi‘yâr olmasının sonucu nedir?",
+   "sik": [
+    "Başka bir oruç sahih olmaz ve niyetin tayini şart değildir; mutlak niyetle edâ edilir",
+    "Ömrün tamamında sahih olur, kaçırmakla günah olur",
+    "Niyetin geceden yapılması ve tayini vâciptir",
+    "Edânın tayin edilen vakitten önceye alınması câizdir"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Hendek Savaşı'nda Medine'nin etrafına hendek kazılmasını öneren sahâbî kimdir?",
+   "sik": [
+    "Selmân-ı Fârisî",
+    "Hz. Ömer",
+    "Hâlid b. Velîd",
+    "Bilâl-i Habeşî"
+   ],
+   "d": 0
+  },
+  {
+   "s": "İnsan ile at (feres) arasında nisab-ı erbaadan hangisi vardır?",
+   "sik": [
+    "Umum husus mutlak",
+    "Umum husus min vech",
+    "Tebâyün (hiçbir ferdi ortak değil)",
+    "Müsâvât"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Cem‘-i münekker en az kaç ferdi kapsar?",
+   "sik": [
+    "Üç",
+    "Bir",
+    "On",
+    "İki"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Halifeliği Osmanlı'ya getiren padişah kimdir?",
+   "sik": [
+    "II. Bayezid",
+    "Kanuni Sultan Süleyman",
+    "Fatih Sultan Mehmed",
+    "Yavuz Sultan Selim"
+   ],
+   "d": 3
+  },
+  {
+   "s": "Muttasıla ve munfasıla hangi kaziyyenin kısımlarıdır?",
+   "sik": [
+    "Hac",
+    "Namaz",
+    "Şartiyye",
+    "Oruç"
+   ],
+   "d": 2
+  },
+  {
+   "s": "\"Ayağımı falancanın evine basmayacağım\" diyen kimsenin yalınayak, ayakkabıyla veya binitle girmesiyle yemininin bozulması neye dayanır?",
+   "sik": [
+    "Umûmu'l-mecâz'a",
+    "Nassın delâletine",
+    "Hakikat ile mecazın birlikte kastedilmesine",
+    "Müşterekin umumuna"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Dünyanın en yüksek dağı hangisidir?",
+   "sik": [
+    "K2",
+    "Everest",
+    "Ağrı Dağı",
+    "Kilimanjaro"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Şekl-i evvelin (birinci şeklin) şartları hangileridir?",
+   "sik": [
+    "Mukaddimelerin keyfiyette ihtilafı ve kübrânın külliyyeti",
+    "İki mukaddimenin de mûcibe olması",
+    "Külliyyetü's-suğrâ ve îcâbü'l-kübrâ",
+    "İcâbü's-suğrâ ve külliyyetü'l-kübrâ"
+   ],
+   "d": 3
+  },
+  {
+   "s": "Şekl-i sâlisin (üçüncü şeklin) muntic darbları kaç tanedir?",
+   "sik": [
+    "Sekiz",
+    "Dört",
+    "Altı",
+    "Üç"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Burhân kaç kısımdır?",
+   "sik": [
+    "İki: limmî ve innî",
+    "On",
+    "Yirmi",
+    "Bir"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Sınâât-ı hamseden yakînî netice veren kıyas hangisidir?",
+   "sik": [
+    "Burhan",
+    "Hitâbe",
+    "Şi‘r",
+    "Cedel"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Mantık ilminin mevzuu nedir?",
+   "sik": [
+    "Elfâz-ı mufrede ve mürekkebe",
+    "Kelime ve kelâm",
+    "Ma'lûmât-ı tasavvuriyye ve ma'lûmât-ı tasdîkiyye",
+    "Edille-i şer'iyye ve ahkâm-ı şer'iyye"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Lafzın, vaz' olunduğu mânânın bir cüz'üne delâletine ne denir?",
+   "sik": [
+    "Bi'l-iltizâm",
+    "Bi't-tazammun",
+    "Bi't-tab'",
+    "Bi'l-mutâbaka"
+   ],
+   "d": 1
+  },
+  {
+   "s": "\"ما يمنع نفس تصور مفهومه عن وقوع الشركة فيه\" tarifi hangisine aittir ve misali nedir?",
+   "sik": [
+    "Küllî; insan gibi",
+    "Nev'-i hakîkî; şems gibi",
+    "Cüz'-i hakîkî; Zeyd gibi",
+    "Cüz'-i izâfî; insan gibi"
+   ],
+   "d": 2
+  },
+  {
+   "s": "\"كلي مقول على كثيرين مختلفين بالحقائق في جواب ما هو\" hangisinin tarifidir?",
+   "sik": [
+    "Cins",
+    "Fasıl",
+    "Araz-ı âmm",
+    "Nev'"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Nisab-ı erbaada \"hayvan ve ebyaz\" arasındaki nisbet hangisidir?",
+   "sik": [
+    "Mübâyenet",
+    "Müsâvât",
+    "Umûm-husûs mutlak",
+    "Umûm-husûs min vech"
+   ],
+   "d": 3
+  },
+  {
+   "s": "\"قول يصح أن يقال لقائله إنه صادق فيه أو كاذب فيه\" hangisinin tarifidir?",
+   "sik": [
+    "Burhân",
+    "Muarrif",
+    "Kıyas",
+    "Kaziyye"
+   ],
+   "d": 3
+  },
+  {
+   "s": "Mevzuu küllî olup efradın kemmiyeti beyan edilmeyen ve külliye ile cüz'iyye olmaya salih olan hamliyyeye ne denir?",
+   "sik": [
+    "Mühmele",
+    "Tabîiyye",
+    "Şahsiyye",
+    "Mahsûra"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Hangisi yakîniyyâttan değildir?",
+   "sik": [
+    "Mütevâtirât",
+    "Hadsiyyât",
+    "Mücerrebât",
+    "Meşhûrât"
+   ],
+   "d": 3
+  },
+  {
+   "s": "Rivayette şart olan zabt hangisidir?",
+   "sik": [
+    "Yalnızca yazı ile zabt",
+    "Sözü bir kez işitmek",
+    "Zâhir zabt: sözün mânâsının dil açısından zabtı",
+    "Bâtın zabt: sözün mânâsının fıkıh açısından zabtı"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Mirkât'a göre şer‘u men kablenâ (önceki şeriatlar) hakkında hangisi doğrudur?",
+   "sik": [
+    "Allah veya Hz. Peygamber reddetmeksizin açıklarsa, neshi ortaya çıkmadıkça bizi bağlar",
+    "Kitaplarından okunduğu sürece bizi bağlar",
+    "Yalnızca akaid konularında bizi bağlar",
+    "Hiçbir şekilde bizi bağlamaz"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Usûl-i fıkhın gayesi hangisidir?",
+   "sik": [
+    "عصمة الذهن عن الخطأ في الفكر",
+    "إثبات المطلوب بالدليل",
+    "حفظ اللسان عن الخطأ في الكلام",
+    "معرفة الأحكام الربانية بحسب الطاقة الإنسانية لينال بالجريان على موجبها للسعادة الدينية والدنيوية"
+   ],
+   "d": 3
+  },
+  {
+   "s": "Zabt vechine göre \"gayr-i vahiy olup bir müctehidin kavli olan\" delil hangisidir?",
+   "sik": [
+    "İcmâ",
+    "Sünnet",
+    "Kitap",
+    "Kıyas"
+   ],
+   "d": 3
+  },
+  {
+   "s": "Namazda vücub-ı edâ ne ile tahakkuk eder?",
+   "sik": [
+    "Hitâb-ı ilâhînin teveccühü ile",
+    "Bulûğ ile",
+    "Vaktin girmesiyle",
+    "Vaktin çıkmasıyla"
+   ],
+   "d": 0
+  },
+  {
+   "s": "\"الشائع في جنسه بلا شمول ولا تعيين\" hangisinin tarifidir?",
+   "sik": [
+    "Mukayyed",
+    "Âmm",
+    "Mutlak",
+    "Müşterek"
+   ],
+   "d": 2
+  },
+  {
+   "s": "\"ما استعمل في غير ما وضع له لعلاقة بينهما\" hangisinin tarifidir?",
+   "sik": [
+    "Mecaz",
+    "Hakikat",
+    "Kinaye",
+    "Sarih"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Fâsıkın haberi nefs-i haberin hangi kısmına misaldir?",
+   "sik": [
+    "Kizbi malum olan",
+    "Sıdkı malum olan",
+    "Bilâ tercih sıdk ve kizbe ihtimalli olan",
+    "Sıdkı kizbi üzerine tercih edilen"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Sünnetin kısımları hangisidir?",
+   "sik": [
+    "Li-aynihi – li-gayrihi",
+    "Sünnet-i hüdâ – sünnet-i zevâid",
+    "Tahrîmî – tenzîhî",
+    "Müekkede – Gayri Müekkede"
+   ],
+   "d": 1
+  }
+ ],
+ "altin": [
+  {
+   "s": "Mantık ilmi bize ne öğretir?",
+   "sik": [
+    "Bilinenlerden bilinmeyene ulaşmak için doğru fikir yapmayı",
+    "Hesap yapmayı",
+    "Yemek yapmayı",
+    "Şiir yazmayı"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Hâs, âm, müşterek ve cem‘-i münekker, nazmın hangi itibarla taksimidir?",
+   "sik": [
+    "Delâletin açıklık ve kapalılığı itibariyle",
+    "Lafzın anlam için konulması (vaz‘) itibariyle",
+    "Mânâya vâkıf olma itibariyle",
+    "Lafzın kullanılması (isti‘mâl) itibariyle"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Hüzün Yılı'nda vefat eden iki kişi kimdir?",
+   "sik": [
+    "Hz. Âmine ve Abdülmuttalib",
+    "Hz. Hamza ve Ebû Tâlib",
+    "Hz. Hatice ve Hz. Hamza",
+    "Hz. Hatice ve Ebû Tâlib"
+   ],
+   "d": 3
+  },
+  {
+   "s": "İnsan mahiyeti için \"cism-i nâmî\" nedir?",
+   "sik": [
+    "3. mertebe cins-i baîd",
+    "1. mertebe cins-i baîd",
+    "2. mertebe cins-i baîd",
+    "Cins-i karîb"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Namazın vakti, edâ edilen ibadet için nedir?",
+   "sik": [
+    "Zarftır; edâsı için şart, vücûbu için sebeptir",
+    "Mi‘yârdır; edâsı için şart, vücûbu için sebeptir",
+    "Sadece mi‘yârdır",
+    "Müşkil olup mi‘yâra ve zarfa benzer"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Uhud Savaşı'nda şehit düşen ve \"Seyyidü'ş-şühedâ\" diye anılan sahâbî kimdir?",
+   "sik": [
+    "Hz. Câfer",
+    "Hz. Mus'ab b. Umeyr",
+    "Hz. Hamza",
+    "Hz. Abbas"
+   ],
+   "d": 2
+  },
+  {
+   "s": "İnsanı \"cism dâhik\" (جسم ضاحك) ile tarif etmek hangisidir?",
+   "sik": [
+    "Resm-i tâm",
+    "Hadd-i nâkıs",
+    "Hadd-i tâm",
+    "Resm-i nâkıs"
+   ],
+   "d": 3
+  },
+  {
+   "s": "Nehiyde, yasaklanan günlerde oruç tutmanın çirkinliği nereden kaynaklanır?",
+   "sik": [
+    "Fiilin özünden, şer‘ itibariyle (hür kimseyi satmak gibi)",
+    "Fiilin özünden, vaz‘ itibariyle (küfür gibi)",
+    "Yasaklanan fiilin vasfı olması itibariyle başkasından (li-gayrihî)",
+    "Fiile bitişik (mücâvir) bir şeyden (Cuma ezanında alışveriş gibi)"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Osmanlı padişahları içinde en uzun süre (46 yıl) tahtta kalan kimdir?",
+   "sik": [
+    "Kanuni Sultan Süleyman",
+    "II. Abdülhamid",
+    "IV. Mehmed",
+    "Fatih Sultan Mehmed"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Kaziyyey-i Hamliyye hakkında hüküm verilen cüze (mahkûmun aleyh) ne denir?",
+   "sik": [
+    "Râbıta",
+    "Tâlî",
+    "Mevzû",
+    "Mahmûl"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Efendinin kendisinden yaşça büyük kölesine \"Bu benim oğlumdur\" demesi Ebû Hanîfe'ye göre neden azadı gerektirir?",
+   "sik": [
+    "Mecaz, konuşma (lafız) açısından hakikatin halefidir; hakikatin lafız açısından doğru olması yeterlidir",
+    "Hakikat ve mecaz aynı lafızla birlikte kastedilmiştir",
+    "Mecaz, hüküm açısından hakikatin halefidir",
+    "Bu söz azat konusunda sarihtir"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Dünyanın en büyük okyanusu hangisidir?",
+   "sik": [
+    "Büyük Okyanus (Pasifik)",
+    "Hint Okyanusu",
+    "Atlas Okyanusu",
+    "Arktik Okyanusu"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Asgarı (hadd-i asgar) içeren mukaddimeye ne denir?",
+   "sik": [
+    "Suğrâ",
+    "Hadd-i evsat",
+    "Netice",
+    "Kübrâ"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Anlamı açık lafızlar (zâhir, nas, müfesser, muhkem) çatışırsa ne olur?",
+   "sik": [
+    "İkisi de düşer",
+    "Daha aşağı derecede olan, daha yukarıdaki karşısında düşer",
+    "Zâhir tercih edilir",
+    "Tevakkuf edilir"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Ensar'ın \"Su sudandır\" hadisinden menisiz cinsel ilişkiyle guslün gerekmediğini anlaması, kabul edenlere göre mefhûm-ı muhalefenin hangi türüne delildir?",
+   "sik": [
+    "Mefhûmu'l-aded",
+    "Mefhûmu'l-lakab",
+    "Mefhûmu's-sıfat",
+    "Mefhûmu'ş-şart"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Mufavvıda (mehir belirlenmeden evlenen kadın) meselesinde Hanefîlere göre mehr-i misil ne zaman vâcip olur?",
+   "sik": [
+    "Hiç vâcip olmaz",
+    "Zifafla",
+    "Akitle",
+    "Kocanın ölümüyle"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Ramazan orucunda \"vakit oruç için belirginleştiğinden niyete ihtiyaç yoktur\" diyen imam kimdir?",
+   "sik": [
+    "İmam Muhammed",
+    "Züfer",
+    "Ebû Yûsuf",
+    "Şâfiî"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Üzerinde farz hac olan kimse nâfile hacca niyet ederse Şâfiî'ye göre ne olur?",
+   "sik": [
+    "Ertesi yıl kazâ gerekir",
+    "Hac hiç sahih olmaz",
+    "Farz hac yerine geçer",
+    "Nâfile hac olarak sahih olur"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Gasbedilen arazide kılınan namazdaki nehiy neyi gerektirir?",
+   "sik": [
+    "Butlanı",
+    "Hiçbir şeyi",
+    "Keraheti (yasak, fiile bitişik bir şeyden dolayıdır)",
+    "Fesadı"
+   ],
+   "d": 2
+  },
+  {
+   "s": "İmâmeyne göre efendinin kendisinden yaşça büyük kölesine \"Bu benim oğlumdur\" demesinin sonucu nedir?",
+   "sik": [
+    "Köle müdebber olur",
+    "Köle mükâtep olur",
+    "Köle azat olur; çünkü mecaz konuşma açısından haleftir",
+    "Köle azat olmaz; çünkü mecaz hüküm açısından halef olduğundan hakikatin hükmen mümkün olması gerekir"
+   ],
+   "d": 3
+  },
+  {
+   "s": "\"Falanın geldiği gün kölem hürdür\" diyenin kölesi, o kişi gece gelirse ne olur?",
+   "sik": [
+    "Söz bâtıl olur",
+    "Ertesi gün azat olur",
+    "Azat olur; bu tür sözlerde \"yevm\" vakit anlamındadır",
+    "Azat olmaz; \"yevm\" gündüz demektir"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Efendinin kölesi ve atı için \"Bu hürdür ya da şu\" demesi hakkında Ebû Hanîfe ve İmâmeyn ne der?",
+   "sik": [
+    "Ebû Hanîfe bâtıl sayar, İmâmeyn azadı kabul eder",
+    "İkisine göre de köle azat olur",
+    "İkisine göre de söz bâtıldır",
+    "Ebû Hanîfe muayyen köleden mecaz sayarak azadı kabul eder, İmâmeyn sözü bâtıl sayar"
+   ],
+   "d": 3
+  },
+  {
+   "s": "Ramazan keffareti hadisinde bedevî olmayanların bedevîye ilhakı, nassın delâletinin hangi kısmıdır?",
+   "sik": [
+    "Eşit ve hafî",
+    "A‘lâ ve celî",
+    "Eşit ve celî",
+    "A‘lâ ve hafî"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Husumete vekil tayininde ikrarın istisna edilmesini câiz görmeyen kimdir?",
+   "sik": [
+    "Ebû Hanîfe",
+    "İmam Muhammed",
+    "Züfer",
+    "Ebû Yûsuf"
+   ],
+   "d": 3
+  },
+  {
+   "s": "Birinci nesilde değil, ikinci ve üçüncü nesilde tevâtür hâlinde olan haber hangisidir?",
+   "sik": [
+    "Meşhur; ittisalde şeklen şüphe vardır, tuma'nînetü'z-zan ifade eder",
+    "Mütevâtir; zarurî yakîn ifade eder",
+    "Haber-i vâhid; şeklen ve mânen şüphe vardır",
+    "Mürsel; zâhir inkıtâ vardır"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Hz. Peygamber'in sözlerinden oluşan sünnete ne denir?",
+   "sik": [
+    "Fiilî sünnet",
+    "Kavlî sünnet",
+    "Takrirî sünnet",
+    "Mürsel"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Hz. Peygamber'in kasdî bir fiilinin niteliği bilinmiyorsa hükmü nedir?",
+   "sik": [
+    "Bizim için farzdır",
+    "Onun için ibâhadır, bizim için ona uymak câizdir",
+    "Bizim için haramdır",
+    "Onun için vâciptir, bizim için mekruhtur"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Mirkât kitabı nasıl taksim edilmiştir?",
+   "sik": [
+    "Bir mukaddime, üç makale, bir hâtime",
+    "İki maksad ve bir hâtime (mukaddimesiz)",
+    "Bir mukaddime, iki maksad, bir hâtime",
+    "Dört bab ve bir hâtime"
+   ],
+   "d": 2
+  },
+  {
+   "s": "Kitabın tarifi hangisidir?",
+   "sik": [
+    "النظم المنزل على رسولنا محمد ﷺ المنقول عنه تواترا",
+    "ما صدر عن النبي ﷺ من قول أو فعل أو تقرير",
+    "ما عرف مراده بسماع صيغته",
+    "لفظ وضع لمعنى واحد على الانفراد"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Cemaatle kılınan namaz edânın hangi kısmına misaldir?",
+   "sik": [
+    "Edâ-i kâmil",
+    "Edâ-i şebîh bi'l-kazâ",
+    "Edâ-i kâsır",
+    "Kazâ-i kâmil"
+   ],
+   "d": 0
+  },
+  {
+   "s": "Hangisi elfâz-ı âmmdan değildir?",
+   "sik": [
+    "Nekre-i menfiyye",
+    "Nekre-i müsbete",
+    "Küllemâ",
+    "Cem'-i muarref"
+   ],
+   "d": 1
+  },
+  {
+   "s": "Dâll bi'l-ibâre ve dâll bi'l-işârenin hükmü nedir?",
+   "sik": [
+    "Zan ifade ederler",
+    "Sadece amel ifade ederler",
+    "Kat'iyyet ifade ederler",
+    "İbâre kat'î, işâre zannîdir"
+   ],
+   "d": 2
+  },
+  {
+   "s": "İcmâın hükmü nedir?",
+   "sik": [
+    "Sadece amel ifade eder",
+    "Kat'iyyet ifade eder, hücciyetini inkâr eden kâfir olur",
+    "Haber-i vâhid gibi zann-ı gâlib ifade eder",
+    "Zan ifade eder, münkiri fâsık olur"
+   ],
+   "d": 1
+  },
+  {
+   "s": "İman için ikrar rüknün hangi kısmına misaldir?",
+   "sik": [
+    "Şart",
+    "Alâmet",
+    "Rükn-i zâid",
+    "Rükn-i aslî"
+   ],
+   "d": 2
+  }
+ ]
+}
