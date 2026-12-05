@@ -4,7 +4,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node test-sistem.mjs"
+    "test": "node test-sistem.mjs && node test-ganimet.mjs && node test-harita-saat.mjs"
   },
   "keywords": [],
   "author": "",

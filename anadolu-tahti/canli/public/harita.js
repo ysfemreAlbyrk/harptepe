@@ -6,8 +6,10 @@ const ARMA_AD = ['dragon-head', 'eagle-emblem', 'stag-head', 'lion', 'barn-owl',
 const ARAZI_AD = { ova: 'Ova', orman: 'Orman', tepe: 'Tepelik', dag: 'Dağlık' };
 const ARAZI_NOT = { ova: '1 saldıran = 1 savunan', orman: '5 saldıran = 4 savunan', tepe: '7 saldıran = 5 savunan', dag: '5 saldıran = 3 savunan' };
 let ARMA = [];
+let armaYukleme;
 async function armalarYukle() {
-  ARMA = await Promise.all(ARMA_AD.map(async n => { const s = await (await fetch('img/' + n + '.svg')).text(); return [...s.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map(x => x[1]).filter(x => x !== 'M0 0h512v512H0z').join(' '); }));
+  if (!armaYukleme) armaYukleme = Promise.all(ARMA_AD.map(async n => { const s = await (await fetch('img/' + n + '.svg')).text(); return [...s.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map(x => x[1]).filter(x => x !== 'M0 0h512v512H0z').join(' '); })).then(a => ARMA = a).catch(e => { armaYukleme = null; throw e; });
+  return armaYukleme;
 }
 function armaSVG(i, renk, boy = 24) {
   return `<svg class="arma" width="${boy}" height="${boy * 1.18}" viewBox="0 0 100 118"><path d="M6 6h88v46c0 34-22 52-44 62C28 104 6 86 6 52z" fill="${renk}" stroke="#e8c66a" stroke-width="7"/><g transform="translate(20,18) scale(.117)"><path d="${ARMA[i % 12] || ''}" fill="#fff" stroke="#1a1206" stroke-width="10" paint-order="stroke"/></g></svg>`;
@@ -40,7 +42,7 @@ class Harita {
     this.kSavas = el('g', { 'pointer-events': 'none' }, svg);
     this.kOrdu = el('g', { 'pointer-events': 'none' }, svg);
     this.kEfekt = el('g', { 'pointer-events': 'none' }, svg);
-    if (this.mod === 'oyuncu') {
+    if (this.mod === 'oyuncu' || this.mod === 'yonetim') {
       svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
       this.kaydirmaKur();
       this.kam = this.sigdirmaKare(); svg.setAttribute('viewBox', this.kam.join(' '));
@@ -53,7 +55,11 @@ class Harita {
   sinir(a, b) { const A = this.REG[a], B = this.REG[b]; return [A.x + (B.x - A.x) * .55, A.y + (B.y - A.y) * .55]; }
   renk(t) { return this.D?.takimlar[t]?.renk || '#6b6253'; }
   ciz(D, benim) {
-    this.D = D; this.benim = benim; this.fark = D.z - Date.now();
+    if (this.D !== D) this.fark = D.z - Date.now();
+    this.D = D; this.benim = benim;
+    const key = JSON.stringify([D.faz, D.b, D.ittifak, D.takimlar.map(t => [t.renk, t.baskent]), D.savaslar, benim, this.kaynak, [...this.hedefler]]);
+    if (key === this.cizKey) return;
+    this.cizKey = key;
     const REG = this.REG;
     this.kBolge.querySelectorAll('path').forEach(p => {
       const i = +p.dataset.i, b = D.b[i];
@@ -121,8 +127,9 @@ class Harita {
   }
   animasyon() {
     if (!this.aktif) return;
-    const z = Date.now() + this.fark, t = performance.now() / 1000;
-    if (this.D) {
+    const now = performance.now(), z = Date.now() + this.fark, t = now / 1000;
+    if (this.D && this.gorunur !== false && now - (this.sonAnimasyon || 0) >= 33) {
+      this.sonAnimasyon = now;
       for (const s of this.savasEl || []) {
         s.kilic.setAttribute('font-size', 15 + Math.sin(t * 9) * 3);
         const kalan = Math.max(0, s.v.bit - z); s.sure.textContent = '⏳ ' + Math.floor(kalan / 60000) + ':' + String(Math.floor(kalan / 1000) % 60).padStart(2, '0');
@@ -155,7 +162,7 @@ class Harita {
       let r = this.orduEl.get(o.id);
       if (r && (!!r.top !== !!o.top || r.takim !== o.takim)) { r.g.remove(); r.cizgi?.remove(); this.orduEl.delete(o.id); r = null; }
       if (!r) {
-        const cizgi = (o.takim === this.benim || this.mod === 'ekran') ? el('line', { stroke: renk, 'stroke-width': 1.6, 'stroke-dasharray': '4 3', opacity: .75, 'marker-end': 'url(#okucu)' }, L) : null;
+        const cizgi = (o.takim === this.benim || this.mod === 'ekran' || this.mod === 'yonetim') ? el('line', { stroke: renk, 'stroke-width': 1.6, 'stroke-dasharray': '4 3', opacity: .75, 'marker-end': 'url(#okucu)' }, L) : null;
         const g = el('g', {}, L);
         const im1 = this.img(g, askerImg(o.takim), -5, -5, 15), im2 = this.img(g, askerImg(o.takim), 5, -5, 15);
         const top = o.top ? topSVG(0, 6, .9, g) : null;
@@ -191,10 +198,10 @@ class Harita {
     if (tur === 'direnis') { const t = el('text', { x: r.x, y: r.y - 14, class: 'savas-ikon pop', 'font-size': 22 }, L); t.textContent = '🛡️'; setTimeout(() => t.remove(), 2500); }
     if (tur === 'savas') { const t = el('text', { x: r.x, y: r.y, class: 'savas-ikon pop', 'font-size': 30 }, L); t.textContent = '🔥'; setTimeout(() => t.remove(), 1500); }
   }
-  kameraGit(x, y, w) { const oran = this.haritaOran(); this.iner = null; this.kamBas = (this.kam || this.tam).slice(); this.kamHedef = x == null ? (this.mod === 'oyuncu' ? this.sigdirmaKare() : this.tam.slice()) : [x - w / 2, y - w * oran / 2, w, w * oran]; this.kamT0 = performance.now(); }
+  kameraGit(x, y, w) { const oran = this.haritaOran(); this.iner = null; this.kamBas = (this.kam || this.tam).slice(); this.kamHedef = x == null ? (this.mod === 'oyuncu' || this.mod === 'yonetim' ? this.sigdirmaKare() : this.tam.slice()) : [x - w / 2, y - w * oran / 2, w, w * oran]; this.kamT0 = performance.now(); }
   kameraAdim() { const p = Math.min(1, (performance.now() - this.kamT0) / 800), q = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; this.kam = this.kamBas.map((v, i) => v + (this.kamHedef[i] - v) * q); this.svg.setAttribute('viewBox', this.kam.join(' ')); if (p >= 1) this.kamHedef = null; }
   /* Oyuncu modunda viewBox oranı ekrana kilitlenir; böylece ölçek her yönde tek düzeyde kalır ve Google Maps benzeri kaydırma/pinch matematiği doğru çalışır */
-  haritaOran() { if (this.mod !== 'oyuncu') return this.tam[3] / this.tam[2]; const r = this.svg.getBoundingClientRect(); return r.width && r.height ? r.height / r.width : this.tam[3] / this.tam[2]; }
+  haritaOran() { if (this.mod !== 'oyuncu' && this.mod !== 'yonetim') return this.tam[3] / this.tam[2]; const r = this.svg.getBoundingClientRect(); return r.width && r.height ? r.height / r.width : this.tam[3] / this.tam[2]; }
   sinirlari() { const o = this.haritaOran(); return { minW: 120, maxW: Math.max(this.tam[2], this.tam[3] / o) * 1.02 }; }
   sigdirmaKare() { const o = this.haritaOran(), { maxW } = this.sinirlari(), h = maxW * o; return this.sinirla([this.tam[0] + this.tam[2] / 2 - maxW / 2, this.tam[1] + this.tam[3] / 2 - h / 2, maxW, h]); }
   sinirla(v) {

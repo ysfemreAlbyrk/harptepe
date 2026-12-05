@@ -4,7 +4,7 @@ Sen krallığın son karar merciisin. En çok kaynağı sen üretmezsin, en hız
 
 ## Oyun başında
 
-Önce takımını tanı. Kimin pazarlıkta güçlü, kimin sakin, kimin hızlı düşündüğünü öğren. Sonra üç şeyi netleştir:
+Önce grubunu tanı. Kimin pazarlıkta güçlü, kimin sakin, kimin hızlı düşündüğünü öğren. Sonra üç şeyi netleştir:
 
 1. Bu oyun **ekonomiyle mi**, **diplomasiyle mi** yoksa **askerî baskıyla mı** kazanılacak?
 2. Krallığın en kritik eksik kaynağı ne?

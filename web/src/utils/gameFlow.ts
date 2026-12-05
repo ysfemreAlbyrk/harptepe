@@ -37,7 +37,7 @@ export function getPhaseProgress(elapsedSeconds: number): number {
 export function getRoundEvent(round: number) {
   return ROUND_EVENTS[round] ?? {
     title: 'Hazırlık',
-    description: 'Oyun başlamadan önce takımlar, roller ve başlangıç dağılımı hazırlanır.',
+    description: 'Oyun başlamadan önce gruplar, roller ve başlangıç dağılımı hazırlanır.',
   };
 }
 

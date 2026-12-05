@@ -28,7 +28,7 @@
   await bek(800);
   log('başladı');
   await kart('img/3d/saray.png', '⚜ Anadolu Tahtı', ['60 kişilik, gerçek zamanlı krallık oyunu', '10–12 krallık · her krallıkta 5–6 kişi · herkesin telefonu bir silah'], 6000);
-  yazi('📱 Herkes karekodu okutur, takımının şifresini yazar', 've Osmanlı divanındaki rolünü seçer: Padişah, Serasker, Defterdar, Kazasker, Reisülküttap, Hafiye Başı'); await bek(5000);
+  yazi('📱 Herkes karekodu okutur, grubunun şifresini yazar', 've Osmanlı divanındaki rolünü seçer: Padişah, Serasker, Defterdar, Kazasker, Reisülküttap, Hafiye Başı'); await bek(5000);
   telefon(true); await bek(5500);
   tel("document.querySelector('#giris .ana').click()"); await bek(2500);
   k({ komut: 'tumBot', acik: true }); k({ komut: 'bot', takim: 2, acik: true });

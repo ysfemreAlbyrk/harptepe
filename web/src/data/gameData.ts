@@ -273,7 +273,7 @@ export const GAME_PHASES: GamePhase[] = [
     label: 'Karşılama',
     startMinute: 0,
     endMinute: 8,
-    description: 'Kurallar anlatılır, takımlar ve kataloglar dağıtılır.',
+    description: 'Kurallar anlatılır, gruplar ve kataloglar dağıtılır.',
   },
   {
     id: 'quiz',
