@@ -283,7 +283,7 @@ function hazineAc(){
 const TURNUVA=[
   {ad:'Bardak Kulesi',acik:'Her krallıktan 1 kişi. 60 saniyede en yüksek bardak kulesini kuran kazanır.'},
   {ad:'Hafıza Ustası',acik:'15 nesne 30 saniye gösterilir, sonra kapatılır. En çok nesneyi yazan kazanır.'},
-  {ad:'Sessiz Sinema',acik:'Krallık temsilcisi bir kelimeyi sessizce anlatır; kendi takımı en hızlı bulan kazanır.'},
+  {ad:'Sessiz Sinema',acik:'Krallık temsilcisi bir kelimeyi sessizce anlatır; kendi grubu en hızlı bulan kazanır.'},
   {ad:'Bilmece Düellosu',acik:'Moderatör bilmeceyi okur, ilk doğru cevabı yüksek sesle veren kazanır.'},
   {ad:'Kâğıt Uçak Seferi',acik:'Her krallık 1 kâğıt uçak katlar (1 dk). En uzağa uçan kazanır.'},
   {ad:'Tek Ayak Nöbeti',acik:'Temsilciler tek ayak üstünde, gözler kapalı durur. En son düşen kazanır.'},
@@ -513,7 +513,7 @@ async function simulasyon(){
     for(let t=0;t<8;t++){const i=id(caps[t]);S.b[i].sahip=t;S.baskent[t]=i;S.ui.takim=t;yeniler.add('s'+i);ses('gong');ciz();flas(i);await sb(800)}
     // 2 TOPRAK
     S.faz='toprak';S.ui.takim=null;ciz();
-    simKart(`<h3 style="color:var(--altin)">Toprak Yarışması · Soru 1</h3><p style="font-size:20px;font-weight:800">İstanbul hangi yıl fethedildi?</p><p class="ipucu">30 saniye… takımlar tahtalarını kaldırıyor</p>`);
+    simKart(`<h3 style="color:var(--altin)">Toprak Yarışması · Soru 1</h3><p style="font-size:20px;font-weight:800">İstanbul hangi yıl fethedildi?</p><p class="ipucu">30 saniye… gruplar tahtalarını kaldırıyor</p>`);
     altyazi('2 · Toprak yarışması: doğru bilen 1 bölge, en hızlı bilen 2 bölge alır, yanlış bilen 15 altın.');
     await sb(2600);
     simKart(`<h3 style="color:var(--altin)">Cevap: 1453</h3><p>⚡ En hızlı: <b>${takim(1).ad}</b> → 2 bölge</p><p>✔ Doğru: 5 krallık → 1’er bölge</p><p>✘ Yanlış: 2 krallık → 15 altın</p>`);
@@ -585,7 +585,7 @@ async function simulasyon(){
       let duel=null;
       if(si===1){duel=Math.random()<.5?'a':'d';
         simKart(`<div style="text-align:center"><div style="font-size:54px">🤺</div><h3 style="color:var(--altin)">Komutan düellosu!</h3><p>Taş-kâğıt-makas, 3'te 2</p><p style="font-size:20px;font-weight:800">Kazanan: ${duel==='a'?'saldıran':'savunan'} komutan → güç ×1,25</p></div>`);
-        altyazi('Fiziksel düello: iki takımın komutanı salonda ortaya çıkar, kazanan tarafın ordusu güçlenir.');
+        altyazi('Fiziksel düello: iki grubun komutanı salonda ortaya çıkar, kazanan tarafın ordusu güçlenir.');
         await sb(3200);simKart(null);}
       S.ui.mod=null;S.ui.kaynak=null;
       const sv=simSaldiri(t,k,h,n,duel);
@@ -711,7 +711,7 @@ function cevapGoster(){
   clearInterval(sayacId);const q=sorular(S.quiz.kat)[S.quiz.i];
   const s=$('#sayac');if(s)s.remove();const cb=$('#cevap-btn');if(cb)cb.remove();
   $('#cevap-alan').innerHTML=`<div class="cevap">✔ ${q.a}</div>
-   <div class="ipucu" style="margin-bottom:8px">Her takım için işaretle: <b>Doğru</b>, <b>En hızlı</b> (tek takım) ya da <b>Yanlış/Boş</b>.</div>
+   <div class="ipucu" style="margin-bottom:8px">Her grup için işaretle: <b>Doğru</b>, <b>En hızlı</b> (tek grup) ya da <b>Yanlış/Boş</b>.</div>
    <div class="isaret-grid">${aktifTakimlar().map(t=>`<div class="isaret" data-t="${t.id}"><span class="ren" style="width:12px;height:12px;background:${t.renk};border:1px solid #000"></span><span class="ad">${t.ad}</span>
     <button class="s-d" onclick="isaretle(${t.id},'d')">Doğru</button><button class="s-h" onclick="isaretle(${t.id},'h')">⚡ Hızlı</button><button class="s-y" onclick="isaretle(${t.id},'y')">Yanlış</button></div>`).join('')}</div>
    <div class="satir" style="justify-content:flex-end;margin-top:14px"><button onclick="tumYanlis()">Boşları yanlış say</button><button class="ana" onclick="odulDagit()">Ödülleri dağıt ▶</button></div>`;
@@ -725,7 +725,7 @@ function tumYanlis(){aktifTakimlar().forEach(t=>{if(!S.quiz.isaret[t.id])S.quiz.
 function odulDagit(){
   const {kat,isaret}=S.quiz;
   const eksik=aktifTakimlar().filter(t=>!isaret[t.id]);
-  if(eksik.length) return bildir(eksik.length+' takım işaretlenmedi');
+  if(eksik.length) return bildir(eksik.length+' grup işaretlenmedi');
   islem(()=>{
     const ozet=[];
     aktifTakimlar().forEach(t=>{const v=isaret[t.id];
@@ -738,8 +738,8 @@ function odulDagit(){
     S.qi[kat]++; S.quiz=null;
   });
   ses('para');perdeKapat();
-  if(kat==='toprak')bildir('Toprak hakları verildi: takımı seç, haritada bölge seç');
-  if(kat==='asker')bildir('Asker hakları verildi: takımı seç, kendi bölgesine yerleştir');
+  if(kat==='toprak')bildir('Toprak hakları verildi: grubu seç, haritada bölge seç');
+  if(kat==='asker')bildir('Asker hakları verildi: grubu seç, kendi bölgesine yerleştir');
 }
 
 /* ---------------- OYUN AKSİYONLARI ---------------- */
@@ -848,7 +848,7 @@ function kesifYap(i){
   let metin;
   islem(()=>{T.altin-=AYAR.kesif.altin;S.b[yanimdaki].asker-=AYAR.kesif.asker;metin=istihbarat(t,i,false);gunluk(T.ad+' '+REG[i].ad+' bölgesine keşif gönderdi')});
   perde(`<h2 style="color:var(--altin)">🔍 Keşif raporu · ${REG[i].ad}</h2>
-   <div class="gizli-not" style="margin:12px 0">⚠ Bu ekranı sadece <b>${T.ad}</b> görsün. Diğer takımlar arkasını dönsün!</div>
+   <div class="gizli-not" style="margin:12px 0">⚠ Bu ekranı sadece <b>${T.ad}</b> görsün. Diğer gruplar arkasını dönsün!</div>
    <div class="sandik" style="animation:none;font-size:80px">🧭</div>
    <div id="kesif-sonuc" class="ipucu" style="text-align:center;font-size:18px">Gözcüler yola çıktı…</div>
    <div class="satir" style="justify-content:center;margin-top:16px"><button class="ana" onclick="perdeKapat()">Raporu kapat</button></div>`);
@@ -1027,14 +1027,14 @@ function cizYan(){
       <button class="ana" onclick="soruAc('${kat}')" ${S.qi[kat]>=liste.length?'disabled':''}>Sıradaki soruyu aç ▶</button></div>`;
     if(kat==='toprak'){
       const bos=bosBolgeler().length;
-      h+=`<div class="kutu"><h3>Toprak seçimi</h3><p class="ipucu">Boş bölge: ${bos} (son ${AYAR.bosBirak} tanesi bağımsız beylik olarak kalacak).<br>Takımı seç → “Toprak seç” → haritada kendi sınırına komşu boş bölgeye tıkla.</p>
+      h+=`<div class="kutu"><h3>Toprak seçimi</h3><p class="ipucu">Boş bölge: ${bos} (son ${AYAR.bosBirak} tanesi bağımsız beylik olarak kalacak).<br>Grubu seç → “Toprak seç” → haritada kendi sınırına komşu boş bölgeye tıkla.</p>
        ${t?`<p><b style="color:${t.renk}">${t.ad}</b>: ${t.toprakHak} toprak hakkı · ${t.altin} altın</p>
        <div class="satir"><button class="${S.ui.mod==='toprak'?'aktif':''}" ${t.toprakHak<=0?'disabled':''} onclick="modSec('toprak')">🏳 Toprak seç (${t.toprakHak})</button>
        <button class="${S.ui.mod==='satinal'?'aktif':''}" ${t.altin<AYAR.bolgeFiyat?'disabled':''} onclick="modSec('satinal')">🪙 ${AYAR.bolgeFiyat} altına bölge al</button></div>`:'<p class="ipucu">Önce aşağıdan bir krallık seç.</p>'}</div>
        <button onclick="fazGec('asker')">Asker yarışmasına geç ▶</button>`;
     }
     if(kat==='asker'){
-      h+=`<div class="kutu"><h3>Asker yerleştirme</h3><p class="ipucu">Takımı seç → “Yerleştir” → kendi bölgene tıkla. Sayılar haritada <b>gizli</b> görünür (?). Takım kendi sayısını “👁 Gizli bak” ile görür.</p>
+      h+=`<div class="kutu"><h3>Asker yerleştirme</h3><p class="ipucu">Grubu seç → “Yerleştir” → kendi bölgene tıkla. Sayılar haritada <b>gizli</b> görünür (?). Grup kendi sayısını “👁 Gizli bak” ile görür.</p>
        ${t?`<p><b style="color:${t.renk}">${t.ad}</b>: dağıtılacak ${t.askerHak} asker</p>
        <div class="satir">${[5,10,25,'hepsi'].map(a=>`<button class="${S.ui.adet===a?'aktif':''}" onclick="S.ui.adet=${typeof a==='number'?a:"'hepsi'"};ciz()">${a==='hepsi'?'Hepsi':'+'+a}</button>`).join('')}</div>
        <div class="satir" style="margin-top:6px"><button class="${S.ui.mod==='konuslandir'?'aktif':''}" ${t.askerHak<=0?'disabled':''} onclick="modSec('konuslandir')">🛡 Yerleştir</button></div>`:'<p class="ipucu">Önce bir krallık seç.</p>'}</div>

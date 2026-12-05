@@ -16,7 +16,7 @@ Oyunculara dağıtılan kitapçık: **`medya/Anadolu-Tahti-Divan-Fermanlari.pdf`
 | `canli/server.mjs` | Oyunun beyni: bütün kurallar, zamanlayıcı, savaş motoru, botlar, websocket |
 | `canli/public/ekran.html` | Projeksiyon ekranı (harita, kronik, karekod, soru) |
 | `canli/public/oyna.html` | Oyuncu telefonu (giriş, harita, hamleler, dükkân, ordu, diplomasi, görev fermanı) |
-| `canli/public/yonetim.html` | Moderatör paneli (aşamalar, sorular, olaylar, takım şifreleri, botlar) |
+| `canli/public/yonetim.html` | Moderatör paneli (aşamalar, sorular, olaylar, grup şifreleri, botlar) |
 | `canli/public/harita.js` | Ortak harita çizici (SVG): kabartma, iller, ordular, kuşatmalar, kamera |
 | `canli/public/roller.js` | 7 Osmanlı rolünün görev tarifleri (telefon + basılı ferman bunu kullanır) |
 | `canli/public/ferman.html` | Basılı ferman kitapçığı (PDF'e `canli/pdf.mjs` ile basılır) |
@@ -44,7 +44,7 @@ PORT=8080 YONETIM=123456 node server.mjs
 ```
 
 - Projeksiyon: `http://localhost:8080/ekran` · Yönetim: `/yonetim` (şifre: `YONETIM` ortam değişkeni, yoksa rastgele üretilir ve konsola yazılır) · Oyuncu: `/`
-- Takım şifreleri sunucu açılışında konsola yazılır; yönetim panelinden "🖨 Şifre kartları" ile basılır.
+- Grup şifreleri sunucu açılışında konsola yazılır; yönetim panelinden "🖨 Şifre kartları" ile basılır.
 - `baslat.mjs`, `cloudflared` kuruluysa ücretsiz bir `*.trycloudflare.com` adresi alır, karekod o adresi gösterir. Port doluysa sıradaki boş portu seçer; her port kendi `.adres-PORT` dosyasını kullanır.
 - Oyun durumu her 3 sn'de `canli/oyun-kayit.json`'a yazılır; sunucu kapanıp açılınca kaldığı yerden devam eder. Sıfırdan başlamak için `YENI=10` (krallık sayısı) ver.
 
@@ -68,7 +68,7 @@ OUT=/tmp/test node test-oyna.mjs      # 10 krallığı botlar oynar, ekran gör�
   - Sunucu her saniye ve her değişiklikte `{t:'durum', ...}` yollar. **Herkes farklı görür:** `gorunum(kim)` fonksiyonu kimin neyi görebileceğini süzer (diğer krallıkların asker sayısı gizli; kendi ordun, casus raporun görünür).
   - Ayrıca `{t:'alarm'}` (telefon titreşimi + siren), `{t:'olay'}` (projeksiyonda büyük duyuru).
 - **Yetki:** `YETKI` tablosu hangi rolün hangi hamleyi yapacağını belirler. Padişah ve Sadrazam her şeyi yapar.
-- **Botlar:** `botlar()` boş takımları oynar (test ve gösterim için); yönetim panelinden açılıp kapanır. Gerçek oyuncu takıma girince o takımın botu kapanır.
+- **Botlar:** `botlar()` boş grupları oynar (test ve gösterim için); yönetim panelinden açılıp kapanır. Gerçek oyuncu gruba girince o grubun botu kapanır.
 
 ---
 
@@ -91,7 +91,7 @@ Hepsi `server.mjs` başındaki **`K` nesnesinde**. Denge ayarı = orayı değiş
 
 ## 5. Roller (Osmanlı divanı)
 
-Padişah · Sadrazam (vekil, 7 kişilik takım) · Serasker (ordular) · Defterdar (hazine, asker/top/gıda alımı, ödemeler) · Kazasker (iç işleri: sur, çiftlik, pazar, kışla, ambar, yerli asker) · Reisülküttap (haraç, ittifak, odalar arası elçilik) · Hafiye Başı (casus + binadaki hazine kartları).
+Padişah · Sadrazam (vekil, 7 kişilik grup) · Serasker (ordular) · Defterdar (hazine, asker/top/gıda alımı, ödemeler) · Kazasker (iç işleri: sur, çiftlik, pazar, kışla, ambar, yerli asker) · Reisülküttap (haraç, ittifak, odalar arası elçilik) · Hafiye Başı (casus + binadaki hazine kartları).
 5 kişi: Padişah elçiliği de yapar · 6: + Reisülküttap · 7: + Sadrazam. Ayrıntılı görevler `canli/public/roller.js`.
 
 ---
@@ -99,7 +99,7 @@ Padişah · Sadrazam (vekil, 7 kişilik takım) · Serasker (ordular) · Defterd
 ## 6. Görseller ve 3D
 
 - `img/3d/*.png` görselleri `3d-kaynak/` içindeki betiklerle **three.js** ile çizildi (şeffaf zemin, gölgeli, izometrik).
-- Asker = **yeniçeri figürü** (Arif'in verdiği model), 12 takım rengine boyandı. Modeller boyut için sıkıştırıldı: `cd 3d-kaynak && tar -xJf yeniceri-modelleri.tar.xz && cp witout_base.stl asker.stl` (kaidesiz figür `witout_base.stl`, kaideli `mini_janissary_figure.stl`, kaide `base.stl`, lisans PDF'i).
+- Asker = **yeniçeri figürü** (Arif'in verdiği model), 12 grup rengine boyandı. Modeller boyut için sıkıştırıldı: `cd 3d-kaynak && tar -xJf yeniceri-modelleri.tar.xz && cp witout_base.stl asker.stl` (kaidesiz figür `witout_base.stl`, kaideli `mini_janissary_figure.stl`, kaide `base.stl`, lisans PDF'i).
 - Binalar Kenney'in CC0 3D kitlerinden birleştirildi (`3d-kaynak/k3d/` içinde yalnız kullanılan modeller + dokular).
 - Yeniden üretmek: önce modelleri çıkar (yukarıda), sonra `cd 3d-kaynak && npm install && python3 sahneler.py && node ciz.mjs sahneler.json sprite` (ciz.mjs içindeki puppeteer import yolunu ve Chrome yolunu kendi makinene göre düzelt). Çıkan PNG'leri `sips -Z 256` ile küçültüp `canli/public/img/3d/`'ye koy.
 - Kabartma harita: `canli/public/img/relief.jpg` (Wikimedia, Uwe Dedering / NordNordWest, CC BY-SA 3.0). İl sınırları `build/assets/tr.json` → `build/build-map.mjs` ile 60 bölgeye birleştirildi.

@@ -30,14 +30,15 @@ th{background:#efe6d4}
 
 <div class="faz"><b class="n">0</b><b>Lobi — giriş.</b> Perdede her krallığın şifresi görünür. Her oyuncu telefonundan <span class="k">/oyna</span> adresine girer, krallığını seçer, şifreyi yazar ve <b>makamını</b> seçer. Makamları ekip içinde paylaşın: aynı makamı iki kişi alabilir, ama boş makam kalmasın.</div>
 
-<div class="faz"><b class="n">1</b><b>Başkent sorusu.</b> Moderatör bir soru açar, herkes telefondan cevaplar.
-<ul><li>Seçim sırası şöyle: önce doğru bilenler en hızlıdan yavaşa, sonra yanlış bilenler, en son cevap vermeyenler.</li>
+<div class="faz"><b class="n">1</b><b>Başkent sorusu.</b> Moderatör bir soru açar, herkes telefondan cevaplar. Soru kapanınca sıralama ve doğru/yanlış sonuçları projeksiyonda görünür; sonraki soruların grup sonuçları gizlidir.
+<ul><li>Seçim sırası şöyle: önce doğru bilenler en hızlıdan yavaşa, sonra yanlış bilenler, en son cevap vermeyenler. Eşit sürelerde grup numarası esas alınır.</li>
+<li>Bütün aktif gruplar cevap verince, süre bitince veya moderatör soruyu kapatınca seçim sırası otomatik açılır. Başkent ücretsiz seçilir, altınla satın alınamaz.</li>
 <li>Sırası gelen krallığın <b>20 saniyesi</b> var: Padişah haritada boş bir ile dokunup “Başkent yap” der. Süre dolarsa başkent rastgele atanır. Perdede kimin sırası olduğu ve kalan saniye yazar.</li>
 <li>Başkent, başka bir başkente komşu olamaz.</li>
 <li>Başkentin <b>surları hazır</b> gelir. Savunması <b>5 kat</b> güçlüdür. Oraya <b>topsuz saldırılamaz</b>.</li></ul></div>
 
 <div class="faz"><b class="n">2</b><b>Toprak soruları.</b> Bilen “toprak hakkı” kazanır: en hızlı doğru 2 hak, diğer doğrular 1 hak. Bilemeyen 60 altın alır.
-<ul><li><b>Her 3 toprak sorusunda bir</b> toprak yarışı açılır. 3 sorunun toplamında en çok doğru bilenler (eşitlikte en hızlılar) üçerli gruplara yerleşir.</li><li>Grup başına <b>15 saniyelik</b> pencere açılır: gruptaki krallıklar <b>aynı anda</b> yarışır, ili <b>en hızlı tıklayan</b> alır. Süre bitince sıra sonraki gruba geçer; kullanılmayan haklar sonraki tura saklanır.</li><li>Toprağı yalnız <b>Padişah ya da Sadrazam</b> seçer.</li>
+<ul><li><b>Her 3 toprak sorusunda bir</b> toprak yarışı açılır. 3 sorunun toplamında en çok doğru bilenler (eşitlikte en hızlılar) üçerli serilere yerleşir.</li><li>Seri başına <b>15 saniyelik</b> pencere açılır: serideki krallıklar <b>aynı anda</b> yarışır, ili <b>en hızlı tıklayan</b> alır. Süre bitince sıra sonraki seriye geçer; kullanılmayan haklar sonraki tura saklanır.</li><li>Toprağı yalnız <b>Padişah ya da Sadrazam</b> seçer.</li>
 <li>Kendi topraklarına <b>komşu boş il</b> seçilir. Komşuda boş il kalmadıysa haritanın herhangi bir boş ili seçilebilir.</li>
 <li>Kullanılmayan hak kaybolmaz, <b>bir sonraki tura saklanır</b>.</li>
 <li>Moderatör yönetim ekranındaki 🏳 <b>Toprak seçimi</b> düğmesiyle turu istediği an başlatır ya da kapatır.</li></ul></div>
@@ -65,7 +66,7 @@ th{background:#efe6d4}
 <tr><td>Güç</td><td>Saldıranın gücü = asker + top gücü. Savunanın gücü = (il askeri + yerli) × arazi × sur.<br>Başkentte savunma gücü <b>×5</b> sayılır (5 saldıran = 1 savunan).</td></tr>
 <tr><td>💣 Top</td><td>Her top <b>+100 asker gücü</b> katar. En çok 5 top sayılır ve toplar asker sayısını geçemez.<br>Top suru yıkar (surun ×1,5'i gider). <b>Başkente saldırmak için en az 1 top şarttır.</b><br>Örnek: 200 asker + 1 top = 300 güç. 200 asker + 3 top = 400 güç (en çok 200 asker kadar top gücü).</td></tr>
 <tr><td>Süre</td><td>Süre güç farkına göre değişir: ezici üstünlük ~1 dk, denk güç 5 dk. (1000'e 99 artık 3 dk sürmüyor, ~1 dk'da biter.)</td></tr>
-<tr><td>Sonuç</td><td>Savunan sıfırlanınca il saldırana geçer. Süre dolarsa savunan kazanır; açık üstün olan saldıran genelde süre bitmeden alır.</td></tr>
+<tr><td>Sonuç ve ganimet</td><td>Savunan sıfırlanınca il saldırana geçer. Fatih ayrıca ilin dakikalık <b>altın ve gıda üretiminin 5 katını</b> ganimet alır; pazar ve çiftlik de hesaba katılır. Mağlubiyette ganimet yoktur. Süre dolarsa savunan kazanır.</td></tr>
 <tr><td>🔒 Kilit</td><td>Yeni fethedilen il <b>30 saniye</b> saldırıya kapalıdır. Haritadaki kilit simgesi budur; o sırada askerini yerleştir.</td></tr>
 <tr><td>👑 Başkent düşerse</td><td>O krallık <b>yıkılır</b>: bütün illeri (askerleri yarıya inerek), bütün altını ve gıdasının yarısı fatihe geçer.</td></tr>
 <tr><td>↩ Geri</td><td>Kuşatmada kaybediyorsan “Geri çekil”. Yoldaki orduyu “Geri çağır” ile döndür.</td></tr>
@@ -77,18 +78,18 @@ th{background:#efe6d4}
 </table>
 
 <h2>3 · Makamlar — kim ne yapar</h2>
-<p>Her makamın telefonunda yalnız kendi düğmeleri açıktır. <b>Padişah ve Sadrazamda bütün düğmeler açıktır.</b> Ekip eksikse boş makamın işini onlar yapar. Telefondaki “📜 Görev” sekmesi her makamın işini yazar.</p>
+<p>Her makamın telefonunda kendi düğmeleri açıktır. <b>Normal modda</b> Padişah ve Sadrazam diğer makamların işlerini de yapabilir. <b>Megagame modunda</b> her uzmanlık işi ilgili makama aittir; başkent, toprak ve diplomasi kararlarında Padişah aktiftir. Telefondaki “📜 Görev” sekmesi işleri açıklar.</p>
 
 <div class="rol"><h3>👑 Padişah — son söz</h3><ul>
 <li>Başkent sırası gelince başkenti seçer (20 sn).</li>
-<li>Toprak sırası gelince toprağı seçer (10 sn; Sadrazamla birlikte yalnız o seçebilir).</li>
+<li>Toprak serisi gelince 15 saniye içinde toprağı seçer (Sadrazamla birlikte yalnız o seçebilir).</li>
 <li>Savaş ilanı gelince “⚔ Hodri meydan” der ya da 30 sn bekler.</li>
 <li>Haraç isteğine cevap verir: <b>öde</b> ya da <b>⚔ hodri meydan</b>.</li>
 <li>İttifakı merkezde imzalatır (telefondan kurulmaz), gerekirse bozar.</li>
-<li>Bütün düğmeler onda açıktır: ordu yürütür, asker ve bina alır. Divanı yönetir, çekişmede son kararı verir.</li></ul></div>
+<li>Normal modda bütün düğmeler onda açıktır; Megagame'de uzmanlık işlerini divanına bırakır. Divanı yönetir, çekişmede son kararı verir.</li></ul></div>
 
 <div class="rol"><h3>📜 Sadrazam — Padişahın vekili (7 kişilik ekipte)</h3><ul>
-<li>Padişahın yaptığı her şeyi yapabilir. Padişah meşgulken haraç ve ittifak cevaplarını verir.</li></ul></div>
+<li>Normal modda Padişahın yetkilerini paylaşır; Megagame'de uzmanlık işleri ilgili makamlardadır. Padişah meşgulken haraç ve ittifak cevaplarını verir.</li></ul></div>
 
 <div class="rol"><h3>⚔️ Serasker — ordular</h3><ul>
 <li>Askeri başkentten ya da kışladan sınır illerine yürütür. Saldırıyı başlatır (önce 30 sn'lik savaş ilanı gider).</li>
@@ -122,10 +123,13 @@ th{background:#efe6d4}
 <h2>4 · Moderatör için kısa akış</h2>
 <p>İttifak bildirimleri yönetim ekranındaki <b>🤝 İttifak bildirimleri</b> kutusuna düşer; iki krallığın elçisi masada imzalayınca <b>✔ Anlaşma imzalandı</b> deyin. Başkent savaşı başvuruları aynı kutudaki <b>📜 Başkent savaşı belgeleri</b> bölümüne düşer. Krallık merkeze gelip belgeyi imzalayınca <b>✔ Belge imzalandı</b> düğmesine basın.</p>
 <ol>
-<li>Yönetim ekranından yeni oyunu kurun ve şifreleri perdeye yansıtın. Herkes girince <b>Başkent</b> aşamasına geçin ve <b>👑 Başkent sorusu</b> açın. Süre bitince “Kapat”, sonra “Ödül” deyin; sıra kendiliğinden işler.</li>
+<li>Yönetim ekranından yeni oyunu kurun ve şifreleri perdeye yansıtın. Herkes girince <b>Başkent</b> aşamasına geçin ve <b>👑 Başkent sorusu</b> açın. Bütün aktif gruplar cevaplayınca veya süre dolunca başkent sırası kendiliğinden açılır.</li>
+<li>Lobide oyun modunu seçin: <b>Normal</b> modda Padişah ve Sadrazam bütün makamların işlerini yapabilir. <b>Megagame</b> modunda ordu Serasker'e, alım ve ticaret Defterdar'a, yapılar Kazasker'e, casusluk Hafiye'ye aittir. Başkent, toprak ve diplomasi kararlarında Padişah aktiftir. Oyun başladıktan sonra mod ve kayıtlı oyuncunun rolü değişmez.</li>
 <li><b>Toprak</b> aşamasında toprak sorularını sorun (3, 6, 9…). Her 3 sorunun ödülünden sonra seçim turu kendiliğinden başlar. Gerekirse <b>🏳 Toprak seçimi</b> ile elle başlatıp kapatın.</li>
+<li>Diğer sorular da tüm aktif gruplar cevaplayınca veya süre bitince kapanır. Ödülleri yönetimden onaylayın; gerekirse bir grubun cevabını veya tüm soruyu ödülsüz iptal edin. Altın soru ödülü de onay bekler.</li>
+<li>Başkentte cevap iptali henüz seçimini yapmamış grupların sırasını günceller; seçilmiş başkent geri alınmaz. İlk seçim yapılmadan başkent sorusu tamamen iptal edilebilir.</li>
 <li>Asker ve kaynak sorularıyla devam edin, ardından <b>Barış</b> aşamasına geçin. Barıştan sonrası süreyle kendiliğinden ilerler (Barış → Savaş → Taht → Bitti).</li>
-<li>Perdede yürüyen orduların büyüklüğü, savaşlarda “⚔ saldıran / 🛡 savunan” sayıları görünür.</li>
+<li>Yönetim ekranından rastgele hazine kodları üretip kullanılmamış kodların kartlarını yazdırabilirsiniz. Yönetim haritasında tüm grupların askerleri ve yapıları görünür; perdede yürüyen orduların ve savaşların sayıları gösterilir.</li>
 </ol>
 
 </div></body></html>

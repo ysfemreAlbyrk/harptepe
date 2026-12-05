@@ -22,7 +22,7 @@ Yanında şunlar olsun:
 
 - Kısa not alabileceğin kâğıt veya telefon
 - Kalem
-- Takım arkadaşıyla hızlı iletişim yolu
+- Grup arkadaşıyla hızlı iletişim yolu
 - Basit şifreler için harf/sayı tablosu mantığı
 
 Büyük sandıklarda ipucu başka sandığa yönlendirebilir. Yönlendirmeyi ezberleme; mutlaka yaz.

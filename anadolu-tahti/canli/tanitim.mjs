@@ -48,12 +48,12 @@ await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 82, maxWidth: 
 // 1) Açılış
 await kart('img/3d/saray.png', '⚜ Anadolu Tahtı', ['60 kişilik, gerçek zamanlı krallık oyunu', '10–12 krallık · her krallıkta 5–6 kişi · herkesin telefonu bir silah'], 6000);
 // 2) Katılım
-await yazi('📱 Herkes karekodu okutur, takımının şifresini yazar', 've Osmanlı divanındaki rolünü seçer: Padişah, Serasker, Defterdar, Kazasker, Reisülküttap, Hafiye Başı');
+await yazi('📱 Herkes karekodu okutur, grubunun şifresini yazar', 've Osmanlı divanındaki rolünü seçer: Padişah, Serasker, Defterdar, Kazasker, Reisülküttap, Hafiye Başı');
 await bek(5000);
 await telefon(true); await bek(5500);
 await telIs("document.querySelector('#giris .ana').click()"); await bek(2500);
 k({ komut: 'bot', takim: 2, acik: true }); k({ komut: 'tumBot', acik: true });
-await yazi('Telefon girince oyuncu takımının ekranını görür', 'altın, gıda, kendi askerleri ve görev fermanı · diğer krallıkların askeri GİZLİ'); await bek(5000);
+await yazi('Telefon girince oyuncu grubunun ekranını görür', 'altın, gıda, kendi askerleri ve görev fermanı · diğer krallıkların askeri GİZLİ'); await bek(5000);
 await telIs("sekme='diger';ciz()"); await yazi('📜 Her oyuncunun telefonunda kendi görev fermanı yazar', 'Padişah karar verir, Serasker ordu yürütür, Defterdar satın alır, Kazasker ambara ve binalara bakar…'); await bek(6000);
 await telefon(false);
 // 3) Başkent

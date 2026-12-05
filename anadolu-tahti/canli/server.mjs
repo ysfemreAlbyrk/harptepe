@@ -3,6 +3,7 @@ import http from 'http';
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
+import { randomInt } from 'crypto';
 import { WebSocketServer } from 'ws';
 import QRCode from 'qrcode';
 import { fileURLToPath } from 'url';
@@ -20,7 +21,7 @@ const K = {
   // Ölçek: sayılar 4 katına çıkarıldı (2026-12-04). Oranlar dengeyi belirler, ölçek yalnız hissi.
   yuruyus: { ova: 20, orman: 25, tepe: 25, dag: 35 }, // saniye / bölge
   bogazEk: 15, topYavas: 1.5,
-  fiyat: { asker10: 30, sur: 480, top: 600, pazar: 400, kisla: 600, ciftlik: 360, baskent: 600, bolge: 200, casus: 160, gida10: 20 },
+  fiyat: { asker10: 30, sur: 480, top: 600, pazar: 400, kisla: 600, ciftlik: 360, bolge: 200, casus: 160, gida10: 20 },
   gelir: { bolge: 40, pazar: 60, bakim10: 0 },
   gida: { uretim: { ova: 16, orman: 8, tepe: 8, dag: 8 }, ciftlik: 36, yemek10: 1, yolCarpan: 2, baslangic: 160 },
   yerli: { artis: 8, tavan: { ova: 60, orman: 80, tepe: 80, dag: 100 }, baskentEk: 0, surEk: 40 },
@@ -34,7 +35,7 @@ const K = {
   topGuc: 100, topEnCok: 5, // her top +100 asker gücü katar (en çok 5 top, ordudaki asker sayısını geçemez) ve suru yıkar
   kisla: { uretim: 20 },    // kışla her dakika o ilde 20 ordu askeri yetiştirir
   askerIndirim: [[100, 0.75], [40, 0.8], [20, 0.85], [10, 0.9]], // [paket(10'lu), çarpan]: 100+ asker %10, 200+ %15, 400+ %20, 1000+ %25 ucuz
-  secim: { baskentSn: 20, toprakSira: 15, toprakHer: 3, grup: 3 }, // başkent: sırayla 20 sn; toprak: her 3 soruda bir, üçerli gruplar 15'er sn aynı anda tıklama yarışı
+  secim: { baskentSn: 20, toprakSira: 15, toprakHer: 3, grup: 3 }, // başkent: sırayla 20 sn; toprak: her 3 soruda bir, üçerli seriler 15'er sn aynı anda tıklama yarışı
   surK: 1.5, bogazK: 0.8, hodriK: 1.1,
   cephe: 3,
   ilanSnBaskent: 60, // başkente saldırı ilanı 1 dk
@@ -67,6 +68,14 @@ const YETKI = {
   casus: [...P2, 'Hafiye Başı'], hazine: K.roller,
   cevap: K.roller,
 };
+const MEGA_YETKI = {
+  ...YETKI,
+  ordu: ['Serasker'], gerical: ['Serasker'],
+  satinAsker: ['Defterdar'], satinYapi: ['Kazasker'], gida: ['Defterdar', 'Kazasker'],
+  altin: ['Defterdar'], ticaret: ['Defterdar', 'Reisülküttap'], ticaretCevap: ['Defterdar'],
+  casus: ['Hafiye Başı'],
+};
+const yetkiTablosu = () => S.oyunModu === 'mega' ? MEGA_YETKI : YETKI;
 // Soru formatı: { s: soru metni, sik: 4 şık, d: doğru şıkkın dizini }. Şıklar her soruda karıştırılır.
 const SQ = (s, d, ...sik) => ({ s, sik, d });
 const SORULAR = {
@@ -155,8 +164,13 @@ function soruGirdi(kat, soru, siklar, dogru) {
 }
 // Soru açılırken şıklar karıştırılır; doğru şıkkın yeri her seferinde değişir (Kahoot usulü).
 function quizAc(kat, banka, sureSn) {
+  if (S.quiz) hata('Önce mevcut sorunun ödülünü dağıtın veya soruyu iptal edin');
+  if (S.secim?.tur === 'baskent') hata('Başkent seçimi bitmeden yeni soru açılamaz');
+  if (kat === 'baskent' && S.faz !== 'baskent') hata('Başkent sorusu yalnız başkent aşamasında sorulabilir');
+  if (kat === 'baskent' && !aktif().some(t => S.baskent[t.id] == null)) hata('Bütün başkentler zaten seçildi');
   const siklar = banka.sik.map((metin, i) => ({ metin, dogru: i === banka.d }));
   for (let i = siklar.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[siklar[i], siklar[j]] = [siklar[j], siklar[i]]; }
+  S.baskentSonuc = null;
   S.quiz = { kat, soru: banka.s, siklar: siklar.map(x => x.metin), dogru: siklar.findIndex(x => x.dogru), bas: simdi(), bit: simdi() + sureSn * 1000, durum: 'acik', cevaplar: {} };
 }
 const quizCevap = q => q.siklar[q.dogru];
@@ -164,17 +178,22 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const rastgele = a => a.length ? a[Math.floor(Math.random() * a.length)] : null;
 const kod4 = () => String(Math.floor(1000 + Math.random() * 9000));
 const KOD_HARF = 'ACDEFHKLMNPRTUVYZ234679';
+function hazineKodu(kodlar) {
+  if (kodlar.size >= KOD_HARF.length ** 4) hata('Hazine kodları tükendi');
+  let kod; do { kod = Array.from({ length: 4 }, () => KOD_HARF[randomInt(KOD_HARF.length)]).join(''); } while (kodlar.has(kod));
+  return kod;
+}
 function yeniDurum(n = 10) {
   const kodlar = new Set(), sifreler = new Set();
   const sifre = () => { let s; do { s = kod4(); } while (sifreler.has(s)); sifreler.add(s); return s; };
   return {
-    surum: 1, faz: 'lobi', fazBas: simdi(), fazBit: null,
+    surum: 1, faz: 'lobi', fazBas: simdi(), fazBit: null, oyunModu: 'normal', rolAtamalari: [],
     yonetimSifre: process.env.YONETIM || kod4() + kod4().slice(0, 2),
     takimlar: Array.from({ length: n }, (_, i) => ({ id: i, ad: RENK[i][0], renk: RENK[i][1], sifre: sifre(), altin: K.baslangic.altin, gida: K.gida.baslangic, toprakHak: 0, bot: false, elendi: false, korkak: 0, ihanet: 0 })),
     b: REG.map(() => ({ sahip: null, asker: 0, yerli: 0, sur: false, pazar: false, kisla: false, ciftlik: false, top: 0, kilit: 0 })),
     baskent: {}, ordular: [], savaslar: [], haraclar: [], ittifak: [], ittifakTeklif: [], intel: {}, ilanlar: [], belgeler: [], toprakSay: 0, ticaretler: [],
     quiz: null, qi: { baskent: 0, toprak: 0, asker: 0, kaynak: 0, altin: 0 }, sorular: soruKopya(),
-    hazine: Array.from({ length: 12 }, (_, i) => { let k; do { k = Array.from({ length: 4 }, () => KOD_HARF[Math.floor(Math.random() * KOD_HARF.length)]).join(''); } while (kodlar.has(k)); kodlar.add(k); return { kod: k, odul: i, kim: null }; }),
+    hazine: Array.from({ length: 12 }, (_, i) => { const k = hazineKodu(kodlar); kodlar.add(k); return { kod: k, odul: i, kim: null }; }),
     haber: [], sonGelir: simdi(), sonOlay: simdi(), indirimBit: 0, oid: 1,
   };
 }
@@ -234,24 +253,34 @@ const belgeVar = (tid, hedef) => S.belgeler.some(x => x.isteyen === tid && x.hed
 
 /* ---------------- EYLEMLER ---------------- */
 const hata = m => { throw new Error(m); };
-function rolKontrol(oy, ne) { if (oy.yonetim || oy.bot) return; if (!YETKI[ne].includes(oy.rol)) hata(`Bu işi ${YETKI[ne].filter(r => r !== 'Sadrazam').join(' / ')} yapar`); }
+function rolKontrol(oy, ne) {
+  if (oy.yonetim || oy.bot) return;
+  if (S.oyunModu === 'mega' && S.faz !== 'lobi') {
+    const atama = S.rolAtamalari?.find(a => a.takim === oy.takim && a.ad === oy.ad);
+    if (atama && atama.rol !== oy.rol) hata(`Megagame'de kayıtlı rolün ${atama.rol}`);
+  }
+  const roller = yetkiTablosu()[ne];
+  if (!roller.includes(oy.rol)) hata(`Bu işi ${roller.join(' / ')} yapar`);
+}
 function eylem(oy, e) {
-  const tid = oy.takim, t = T(tid); if (!t || t.elendi) hata('Takım yok');
+  const tid = oy.takim, t = T(tid); if (!t || t.elendi) hata('Grup yok');
   switch (e.tur) {
     case 'baskent': {
       rolKontrol(oy, 'baskent'); if (S.faz !== 'baskent') hata('Başkent aşaması değil'); if (S.baskent[tid] != null) hata('Başkentin zaten var');
-      if (S.secim?.tur === 'baskent' && S.secim.sira[S.secim.i] !== tid) hata(`Sıra ${T(S.secim.sira[S.secim.i]).ad} krallığında. Soruyu daha hızlı bilen önce seçer.`);
+      if (S.secim?.tur !== 'baskent') hata('Başkent sorusu sonuçlanıp seçim sırası açılmadan başkent seçilemez');
+      if (simdi() >= S.secim.bit) hata('Başkent seçimi süresi doldu');
+      if (S.secim.sira[S.secim.i] !== tid) hata(`Sıra ${T(S.secim.sira[S.secim.i]).ad} krallığında. Soruyu daha hızlı bilen önce seçer.`);
       const i = e.bolge; if (S.b[i]?.sahip !== null) hata('Bu bölge dolu');
       if (REG[i].komsu.some(k => S.b[k].sahip != null && S.baskent[S.b[k].sahip] === k)) hata('Başka bir başkente komşu olamaz');
-      baskentKur(t, i); if (S.secim?.tur === 'baskent') secimIlerle(); return 'Başkent kuruldu';
+      baskentKur(t, i); secimIlerle(); return 'Başkent kuruldu';
     }
     case 'toprak': {
       rolKontrol(oy, 'toprak');
       if (oyunFaz()) hata('Barış ve savaşta boş iller bağımsız beyliktir, ancak savaşla alınır');
       const P = S.toprakP; if (!P) hata(`Toprak seçimi kapalı: her ${K.secim.toprakHer} toprak sorusunda bir yarış açılır`);
       const grp = P.gruplar[P.g];
-      if (!grp || !grp.includes(tid)) { const gi = P.gruplar.findIndex(g => g.includes(tid)); const simdiki = grp ? grp.map(id => T(id).ad).join(' · ') : ''; hata(gi < 0 ? 'Bu turda toprak hakkınız yok' : gi > P.g ? `Yarış şu an ${simdiki} grubunda. Sizin grubunuz ${gi + 1}. sırada.` : 'Sizin grubunuzun süresi geçti; hakkınız sonraki tura saklı'); }
-      if (simdi() >= P.bit) hata('Grubunuzun süresi doldu; hakkınız sonraki tura saklı');
+      if (!grp || !grp.includes(tid)) { const gi = P.gruplar.findIndex(g => g.includes(tid)); const simdiki = grp ? grp.map(id => T(id).ad).join(' · ') : ''; hata(gi < 0 ? 'Bu turda toprak hakkınız yok' : gi > P.g ? `Yarış şu an ${simdiki} serisinde. Sizin seriniz ${gi + 1}. sırada.` : 'Serinizin süresi geçti; hakkınız sonraki tura saklı'); }
+      if (simdi() >= P.bit) hata('Serinizin süresi doldu; hakkınız sonraki tura saklı');
       const i = e.bolge; if (S.b[i]?.sahip !== null) hata('Bu bölge dolu'); if (bos().length <= K.bosBirak) hata('Kalan bölgeler bağımsız beylik olacak');
       const kom = bos().filter(j => REG[j].komsu.some(k => S.b[k].sahip === tid)); if (kom.length && !kom.includes(i)) hata('Kendi sınırına komşu bir bölge seç');
       if (t.toprakHak > 0) t.toprakHak--; else hata('Toprak hakkın kalmadı');
@@ -271,7 +300,7 @@ function eylem(oy, e) {
         t.altin -= fiyat; S.b[yer].asker += paket * 10; return `${paket * 10} asker ${REG[yer].ad} bölgesinde hazır`;
       }
       if (ne === 'top') { if (t.altin < f.top) hata('Yeterli altın yok'); let yer = (e.bolge != null && S.b[e.bolge]?.sahip === tid && (S.baskent[tid] === e.bolge || S.b[e.bolge].kisla)) ? e.bolge : (S.baskent[tid] ?? topraklar(tid).find(i => S.b[i].kisla)); if (yer == null) hata('Başkent ya da kışla gerekli'); t.altin -= f.top; S.b[yer].top++; return `💣 Top ${REG[yer].ad} bölgesinde hazır`; }
-      if (ne === 'baskent') { if (S.baskent[tid] != null) hata('Başkentin var'); const i = e.bolge; if (S.b[i]?.sahip !== tid) hata('Kendi bölgeni seç'); if (t.altin < f.baskent) hata('Yeterli altın yok'); t.altin -= f.baskent; S.baskent[tid] = i; haber(`👑 ${t.ad} yeni başkentini ${REG[i].ad} bölgesinde kurdu`); return 'Yeni başkent kuruldu'; }
+      if (ne === 'baskent') hata('Başkent altınla satın alınamaz; başkent sorusundan sonra seçilir');
       if (['sur', 'pazar', 'kisla', 'ciftlik'].includes(ne)) { const i = e.bolge; if (S.b[i]?.sahip !== tid) hata('Kendi bölgeni seç'); if (S.b[i][ne]) hata('Burada zaten var'); if (t.altin < f[ne]) hata('Yeterli altın yok'); t.altin -= f[ne]; S.b[i][ne] = true; if (ne === 'sur') haber(`🧱 ${REG[i].ad} surlarla çevrildi`); return { sur: '🧱 Sur kuruldu', pazar: '🪙 Pazar kuruldu', kisla: '⚔ Kışla kuruldu', ciftlik: '🌾 Çiftlik kuruldu' }[ne]; }
       hata('Bilinmeyen ürün');
     }
@@ -427,10 +456,10 @@ function eylem(oy, e) {
       h.kim = tid; const [ad, f] = HAZINE_ODUL[h.odul % HAZINE_ODUL.length]; f(t); haber(`🗝 ${t.ad} binada gizli hazine buldu!`, 'hazine'); return `🗝 Hazine: ${ad}`;
     }
     case 'cevap': {
-      const q = S.quiz; if (!q || q.durum !== 'acik') hata('Açık soru yok'); if (q.cevaplar[tid]) hata('Takımın zaten cevap verdi');
+      const q = S.quiz; if (!q || q.durum !== 'acik' || simdi() >= q.bit) hata('Açık soru yok'); if (q.cevaplar[tid]) hata('Grubun zaten cevap verdi');
       if (!Number.isInteger(e.sik) || e.sik < 0 || e.sik >= q.siklar.length) hata('Geçersiz şık');
       q.cevaplar[tid] = { sik: e.sik, ms: simdi() - q.bas, oyuncu: oy.ad, dogru: e.sik === q.dogru };
-      if (q.kat === 'altin' && q.cevaplar[tid].dogru && q.kazanan == null) { q.kazanan = tid; t.altin += K.yarisma.altinSoru; q.durum = 'kapali'; q.bit = simdi(); haber(`⚡ Altın soruyu ${t.ad} bildi: +${K.yarisma.altinSoru} altın (cevap: ${quizCevap(q)})`, 'altin'); tumune({ t: 'olay', tur: 'kart', ikon: '⚡', m: `${t.ad} bildi!`, alt: `Cevap: ${quizCevap(q)} · +${K.yarisma.altinSoru} altın` }); }
+      if (aktif().every(x => q.cevaplar[x.id])) quizBitir();
       return 'Cevabın alındı';
     }
   }
@@ -466,7 +495,7 @@ function toprakAc() {
   ids.sort((a, b) => (perf(b).d - perf(a).d) || (perf(a).ms - perf(b).ms) || (a - b));
   const gruplar = []; for (let i = 0; i < ids.length; i += K.secim.grup) gruplar.push(ids.slice(i, i + K.secim.grup));
   S.toprakP = { gruplar, g: -1, bit: 0 };
-  haber(`🏳 Toprak yarışı başlıyor · gruplar: ${gruplar.map(g => g.map(id => T(id).ad).join('+')).join(' → ')}`, 'toprak');
+  haber(`🏳 Toprak yarışı başlıyor · seriler: ${gruplar.map(g => g.map(id => T(id).ad).join('+')).join(' → ')}`, 'toprak');
   toprakIlerle(); return true;
 }
 
@@ -533,6 +562,15 @@ function baskentDus(eski, fatih) {
   S.ittifak = S.ittifak.filter(p => !p.includes(eski)); S.ittifakTeklif = S.ittifakTeklif.filter(x => x.kimden !== eski && x.kime !== eski);
   return y;
 }
+function bolgeUretim(i) {
+  const b = S.b[i];
+  return { altin: (K.degerli[REG[i].ad] ?? K.gelir.bolge) + (b.pazar ? K.gelir.pazar : 0), gida: K.gida.uretim[REG[i].arazi] + (b.ciftlik ? K.gida.ciftlik : 0) };
+}
+function ganimetVer(t, i) {
+  const u = bolgeUretim(i), altin = u.altin * 5, gida = u.gida * 5;
+  t.altin += altin; t.gida += gida;
+  return ` 💰 Ganimet: ${altin} altın, ${gida} gıda.`;
+}
 function bekleyenleriSal(bolge) { S.ordular.filter(o => o.hedef === bolge && o.bekliyor).forEach(o => { o.bekliyor = false; o.varis = simdi(); }); }
 function savasBitir(v, kazandi, sure) {
   S.savaslar = S.savaslar.filter(x => x !== v);
@@ -540,8 +578,8 @@ function savasBitir(v, kazandi, sure) {
   if (kazandi) {
     const baskentDustu = eski != null && S.baskent[eski] === v.bolge;
     hb.sahip = v.saldiran; hb.asker = v.A; hb.yerli = 0; hb.top += v.top; hb.kilit = simdi() + K.savas.kilit * 1000;
-    let ek = '';
-    if (baskentDustu) { const n = topraklar(eski).length, y = baskentDus(eski, v.saldiran); ek = ` 👑 BAŞKENT DÜŞTÜ! ${T(eski).ad} yıkıldı: ${n} il ve ${y} altın ${A.ad} krallığına geçti!`; }
+    let ek = ganimetVer(A, v.bolge);
+    if (baskentDustu) { const n = topraklar(eski).length, y = baskentDus(eski, v.saldiran); ek += ` 👑 BAŞKENT DÜŞTÜ! ${T(eski).ad} yıkıldı: ${n} il ve ${y} altın ${A.ad} krallığına geçti!`; }
     haber(`🏆 ${REG[v.bolge].ad} düştü! Artık ${A.ad} toprağı.${ek}`, 'fetih');
     tumune({ t: 'olay', tur: 'fetih', bolge: v.bolge, kaynak: v.kaynak, m: `${REG[v.bolge].ad} düştü!`, alt: A.ad + ek, renk: A.renk });
     if (eski != null) { bildirTakim(eski, { t: 'alarm', m: `💀 ${REG[v.bolge].ad} düştü!${ek}`, siren: true }); if (!T(eski).elendi && topraklar(eski).length === 0 && !sahadakiOrdusuVar(eski)) { T(eski).elendi = true; haber(`💀 ${T(eski).ad} tarihten silindi`, 'fetih'); } }
@@ -589,14 +627,15 @@ function varis(o) {
   if (hb.asker + hb.yerli <= 0) {
     const eski = hb.sahip, A = T(o.takim), baskentDustu = eski != null && S.baskent[eski] === h;
     hb.sahip = o.takim; hb.asker = o.asker; hb.yerli = 0; hb.top += o.top;
-    let ek = '';
-    if (baskentDustu) { const n = topraklar(eski).length, y = baskentDus(eski, o.takim); ek = ` 👑 BAŞKENT DÜŞTÜ! ${T(eski).ad} yıkıldı: ${n} il ve ${y} altın ${A.ad} krallığına geçti!`; }
+    let ek = ganimetVer(A, h);
+    if (baskentDustu) { const n = topraklar(eski).length, y = baskentDus(eski, o.takim); ek += ` 👑 BAŞKENT DÜŞTÜ! ${T(eski).ad} yıkıldı: ${n} il ve ${y} altın ${A.ad} krallığına geçti!`; }
     haber(`🏳 ${A.ad} savunmasız ${REG[h].ad} bölgesine girdi.${ek}`, 'fetih');
     tumune({ t: 'olay', tur: 'fetih', bolge: h, kaynak: o.kaynak, m: `${REG[h].ad} düştü!`, alt: A.ad + ek, renk: A.renk });
     if (eski != null) {
       bildirTakim(eski, { t: 'alarm', m: `💀 ${REG[h].ad} düştü!${ek}`, siren: true });
       if (!T(eski).elendi && topraklar(eski).length === 0 && !sahadakiOrdusuVar(eski)) { T(eski).elendi = true; haber(`💀 ${T(eski).ad} tarihten silindi`, 'fetih'); }
     }
+    bildirTakim(o.takim, { t: 'alarm', m: `🏆 ${REG[h].ad} fethedildi!${ek}` });
     return;
   }
   savasBaslat(o);
@@ -612,6 +651,11 @@ const OLAYLAR = [
   { ad: 'Altın Soru', ikon: '⚡', f: () => { altinSoru(); return `İlk doğru cevap veren ${K.yarisma.altinSoru} altın kazanır! Telefonlara bakın!`; } },
 ];
 function altinSoru() { const L = S.sorular.altin; quizAc('altin', L[S.qi.altin % L.length], 45); S.qi.altin++; }
+function quizBitir() {
+  const q = S.quiz; if (!q || q.durum !== 'acik') return;
+  q.durum = 'kapali'; q.bit = simdi();
+  if (q.kat === 'baskent' && S.faz === 'baskent') odulDagit();
+}
 function tik() {
   const z = simdi(); let degisti = false;
   for (const o of [...S.ordular]) if (z >= o.varis) { o.bekliyor = false; varis(o); degisti = true; }
@@ -627,8 +671,7 @@ function tik() {
     degisti = true;
   }
   if (savasFaz() && z - S.sonOlay >= K.olaySure * 1000 && !S.quiz) { S.sonOlay = z; const ol = rastgele(OLAYLAR); const m = ol.f(); haber(`${ol.ikon} ${ol.ad}: ${m}`, 'olay'); tumune({ t: 'olay', tur: 'kart', ikon: ol.ikon, m: ol.ad, alt: m }); degisti = true; }
-  if (S.quiz && S.quiz.durum === 'acik' && z >= S.quiz.bit) { S.quiz.durum = 'kapali'; if (S.quiz.kat === 'altin' && S.quiz.kazanan == null) haber(`⚡ Altın soruyu kimse bilemedi (cevap: ${quizCevap(S.quiz)})`); degisti = true; }
-  if (S.quiz && S.quiz.kat === 'altin' && S.quiz.durum === 'kapali' && z - S.quiz.bit > 8000) { S.quiz = null; degisti = true; }
+  if (S.quiz && S.quiz.durum === 'acik' && z >= S.quiz.bit) { quizBitir(); degisti = true; }
   for (const hr of S.haraclar) {
     if (hr.durum === 'bekliyor' && z >= hr.son) { hodri(hr); degisti = true; }
     if (hr.durum === 'hodri' && z >= hr.hodriBit) { hr.durum = 'korkak'; T(hr.hedefTakim).altin += K.harac.korkak; T(hr.isteyen).korkak++; haber(`🐔 ${T(hr.isteyen).ad} meydan okumaya gelmedi! ${T(hr.hedefTakim).ad} +${K.harac.korkak} onur altını`, 'korkak'); tumune({ t: 'olay', tur: 'kart', ikon: '🐔', m: 'Korkak!', alt: `${T(hr.isteyen).ad} meydan okumaya gelmedi` }); degisti = true; }
@@ -644,7 +687,7 @@ function tik() {
 function yerliTavan(i) { const b = S.b[i]; return K.yerli.tavan[REG[i].arazi] + (b.sahip != null && S.baskent[b.sahip] === i ? K.yerli.baskentEk : 0) + (b.sur ? K.yerli.surEk : 0); }
 function gelir(tid) {
   let brut = 0, gidaUretim = 0;
-  for (const i of topraklar(tid)) { if (savasta(i)) continue; brut += K.degerli[REG[i].ad] ?? K.gelir.bolge; if (S.b[i].pazar) brut += K.gelir.pazar; gidaUretim += K.gida.uretim[REG[i].arazi] + (S.b[i].ciftlik ? K.gida.ciftlik : 0); }
+  for (const i of topraklar(tid)) { if (savasta(i)) continue; const u = bolgeUretim(i); brut += u.altin; gidaUretim += u.gida; }
   const yerdeki = topraklar(tid).reduce((s, i) => s + S.b[i].asker, 0) + S.savaslar.filter(v => v.saldiran === tid).reduce((s, v) => s + v.A, 0);
   const yoldaki = S.ordular.filter(o => o.takim === tid).reduce((s, o) => s + o.asker, 0);
   const yemek = Math.ceil(yerdeki / 10 * K.gida.yemek10 + yoldaki / 10 * K.gida.yemek10 * K.gida.yolCarpan);
@@ -656,7 +699,7 @@ function fazGec(f, zorla = false) {
   const onceki = S.faz, oi = FAZ_SIRA.indexOf(onceki), yi = FAZ_SIRA.indexOf(f);
   if (onceki === f) return 'Zaten bu aşamadasın';
   if (!zorla && oi >= 0 && yi < oi) hata('Aşama sırası geriye dönmez; böylece Barış hazırlığı ve bağımsız beylikler yanlışlıkla sıfırlanmaz');
-  S.faz = f; S.fazBas = simdi(); if (f !== 'baskent') S.secim = null; if (oyunFaz()) S.toprakP = null; S.fazBit = K.fazSure[f] ? simdi() + K.fazSure[f] * 60000 : null;
+  S.faz = f; S.fazBas = simdi(); if (f !== 'baskent') { S.secim = null; S.baskentSonuc = null; S.baskentQuiz = null; } if (oyunFaz()) S.toprakP = null; S.fazBit = K.fazSure[f] ? simdi() + K.fazSure[f] * 60000 : null;
   if (f === 'baris') { S.sonGelir = simdi(); for (const i of bos()) { S.b[i].asker = 0; S.b[i].yerli = Math.round(rnd(K.beylik[0], K.beylik[1]) / 10) * 10; } for (const i of S.b.map((b, i) => i).filter(i => S.b[i].sahip != null)) S.b[i].yerli = Math.round(yerliTavan(i) / 2); for (const t of aktif()) t.toprakHak = 0; }
   if (f === 'savas') S.sonOlay = simdi() - K.olaySure * 500;
   if (f === 'bitti') { for (const v of [...S.savaslar]) savasBitir(v, false, true); S.ordular = []; S.ilanlar = []; S.ticaretler = []; }
@@ -672,22 +715,73 @@ function puan(t) {
 /* ---------------- YÖNETİM KOMUTLARI ---------------- */
 function yonetim(k) {
   switch (k.komut) {
-    case 'yeniOyun': { const ys = S.yonetimSifre, sorular = S.sorular; S = yeniDurum(Math.max(2, Math.min(12, k.takimSayisi | 0 || 10))); S.yonetimSifre = ys; S.sorular = sorular || soruKopya(); haber('Yeni oyun kuruldu'); tumune({ t: 'yenile' }); return 'Yeni oyun kuruldu'; }
+    case 'yeniOyun': { const ys = S.yonetimSifre, sorular = S.sorular, mod = S.oyunModu; S = yeniDurum(Math.max(2, Math.min(12, k.takimSayisi | 0 || 10))); S.yonetimSifre = ys; S.sorular = sorular || soruKopya(); S.oyunModu = mod || 'normal'; haber('Yeni oyun kuruldu'); tumune({ t: 'yenile' }); return 'Yeni oyun kuruldu'; }
+    case 'oyunModu': {
+      if (S.faz !== 'lobi') hata('Oyun modu yalnızca lobide değiştirilebilir');
+      if (!['normal', 'mega'].includes(k.mod)) hata('Geçersiz oyun modu');
+      const atamalar = [];
+      if (k.mod === 'mega') for (const c of istemciler) {
+        const p = c.kim;
+        if (p?.takim == null) continue;
+        const eski = atamalar.find(a => a.takim === p.takim && a.ad === p.ad);
+        if (eski && eski.rol !== p.rol) hata(`Aynı grupta "${p.ad}" adı iki farklı rolde kullanılıyor; farklı adlar seçin`);
+        if (!eski) atamalar.push({ takim: p.takim, ad: p.ad, rol: p.rol });
+      }
+      S.oyunModu = k.mod; S.rolAtamalari = atamalar;
+      kVer++; sabitYayinla(); return k.mod === 'mega' ? 'Megagame modu açıldı' : 'Normal mod açıldı';
+    }
     case 'faz': return fazGec(k.faz, !!k.zorla);
     case 'sonrakiFaz': { const i = FAZ_SIRA.indexOf(S.faz); if (i < 0 || i === FAZ_SIRA.length - 1) hata('Sonraki aşama yok'); return fazGec(FAZ_SIRA[i + 1]); }
-    case 'takimAd': { const t = T(k.takim); if (!t) hata('Takım yok'); const ad = metinTemiz(k.ad, 24); if (!ad) hata('Ad boş olamaz'); t.ad = ad; return 'Ad değişti'; }
+    case 'takimAd': { const t = T(k.takim); if (!t) hata('Grup yok'); const ad = metinTemiz(k.ad, 24); if (!ad) hata('Ad boş olamaz'); t.ad = ad; return 'Ad değişti'; }
     case 'bot': T(k.takim).bot = !!k.acik; return 'Tamam';
-    case 'tumBot': S.takimlar.forEach(t => { if (!baglilar(t.id)) t.bot = !!k.acik; }); return 'Bağlı olmayan takımlar bota verildi';
-    case 'soru': { const L = S.sorular[k.kat]; if (!L) hata('Kategori yok'); const banka = k.soru ? soruGirdi(k.kat, k.soru, k.siklar, k.dogru) : L[(S.qi[k.kat] || 0) % L.length]; if (!k.soru) S.qi[k.kat] = (S.qi[k.kat] || 0) + 1; const sure = Math.max(5, Math.min(180, +k.sure || 30)); quizAc(k.kat, banka, sure); tumune({ t: 'olay', tur: 'soru' }); return 'Soru açıldı'; }
+    case 'tumBot': S.takimlar.forEach(t => { if (!baglilar(t.id)) t.bot = !!k.acik; }); return 'Bağlı olmayan gruplar bota verildi';
+    case 'soru': { const L = S.sorular[k.kat]; if (!L) hata('Kategori yok'); const banka = k.soru ? soruGirdi(k.kat, k.soru, k.siklar, k.dogru) : L[(S.qi[k.kat] || 0) % L.length]; const sure = Math.max(5, Math.min(180, +k.sure || 30)); quizAc(k.kat, banka, sure); if (!k.soru) S.qi[k.kat] = (S.qi[k.kat] || 0) + 1; tumune({ t: 'olay', tur: 'soru' }); return 'Soru açıldı'; }
     case 'soruEkle': { if (!S.sorular[k.kat]) hata('Kategori yok'); S.sorular[k.kat].push(soruGirdi(k.kat, k.soru, k.siklar, k.dogru)); return 'Soru havuza eklendi'; }
     case 'soruDuzenle': { const L = S.sorular[k.kat]; if (!L) hata('Kategori yok'); const i = k.index | 0; if (!L[i]) hata('Soru bulunamadı'); L[i] = soruGirdi(k.kat, k.soru, k.siklar, k.dogru); return 'Soru güncellendi'; }
     case 'soruSil': { const L = S.sorular[k.kat]; if (!L) hata('Kategori yok'); const i = k.index | 0; if (!L[i]) hata('Soru bulunamadı'); if (L.length <= 1) hata('Kategoride en az bir soru kalmalı'); L.splice(i, 1); return 'Soru silindi'; }
     case 'soruSifirla': { if (k.kat) { if (!SORULAR[k.kat]) hata('Kategori yok'); S.sorular[k.kat] = soruKopya()[k.kat]; } else S.sorular = soruKopya(); return 'Sorular özgün listeye döndürüldü'; }
-    case 'soruKapat': if (S.quiz) { S.quiz.durum = 'kapali'; S.quiz.bit = simdi(); } return 'Soru kapandı';
-    case 'soruIptal': S.quiz = null; return 'Soru iptal';
-    case 'isaret': if (S.quiz?.cevaplar[k.takim]) S.quiz.cevaplar[k.takim].dogru = !!k.dogru; else if (S.quiz) S.quiz.cevaplar[k.takim] = { sik: -1, ms: 1e9, dogru: !!k.dogru, oyuncu: 'moderatör' }; return 'İşaretlendi';
+    case 'soruKapat': quizBitir(); return 'Soru kapandı';
+    case 'soruIptal': {
+      if (!S.quiz && S.secim?.tur === 'baskent' && S.baskentQuiz) {
+        if (S.secim.i > 0) hata('Başkent seçimi başladı; seçilmiş başkentler geri alınamaz');
+        S.secim = null; S.baskentQuiz = null; S.baskentSonuc = null;
+      } else if (S.quiz) S.quiz = null;
+      else hata('İptal edilecek soru yok');
+      haber('🚫 Soru iptal edildi, ödül dağıtılmadı', 'quiz');
+      tumune({ t: 'olay', tur: 'kart', ikon: '🚫', m: 'Soru iptal edildi', alt: 'Ödül dağıtılmadı' });
+      return 'Soru ödülsüz iptal edildi';
+    }
+    case 'isaret':
+    case 'cevapIptal': {
+      const q = S.quiz || (S.secim?.tur === 'baskent' ? S.baskentQuiz : null);
+      if (!q || !T(k.takim)) hata('Soru veya grup bulunamadı');
+      if (q === S.baskentQuiz && S.baskent[k.takim] != null) hata('Başkentini seçen grubun cevabı artık değiştirilemez');
+      let c = q.cevaplar[k.takim];
+      if (k.komut === 'cevapIptal') {
+        if (!c) hata('Bu grubun henüz cevabı yok');
+        c.iptal = k.iptal !== false;
+        bildirTakim(k.takim, { t: 'alarm', m: c.iptal ? (q.kat === 'baskent' ? '🚫 Cevabınız iptal edildi; başkent seçiminde sona geçersiniz.' : '🚫 Cevabınız iptal edildi; bu sorudan ödül alamazsınız.') : '✔ Cevabınız yeniden geçerli sayıldı.' });
+      } else {
+        if (!c) c = q.cevaplar[k.takim] = { sik: -1, ms: 1e9, oyuncu: 'moderatör' };
+        c.dogru = !!k.dogru;
+      }
+      if (q === S.baskentQuiz) baskentSirasiGuncelle(q);
+      else if (q.durum === 'acik' && aktif().every(t => q.cevaplar[t.id])) quizBitir();
+      return k.komut === 'cevapIptal' ? (c.iptal ? 'Cevap iptal edildi' : 'Cevap yeniden geçerli') : 'İşaretlendi';
+    }
+    case 'hazineUret': {
+      const adet = k.adet ?? 1;
+      if (!Number.isInteger(adet) || adet < 1 || adet > 50 || S.hazine.length + adet > 1000) hata('Bir seferde 1–50, toplamda en çok 1000 hazine üretilebilir');
+      const kodlar = new Set(S.hazine.map(h => h.kod)), yeni = [];
+      for (let i = 0; i < adet; i++) {
+        const kod = hazineKodu(kodlar), odul = randomInt(HAZINE_ODUL.length);
+        kodlar.add(kod); yeni.push({ kod, odul, kim: null });
+      }
+      S.hazine.push(...yeni);
+      return adet === 1 ? `Yeni hazine: ${yeni[0].kod} · ${HAZINE_ODUL[yeni[0].odul][0]}` : `${adet} yeni hazine üretildi`;
+    }
     case 'odul': return odulDagit();
-    case 'toprakSecim': if (k.acik) { if (oyunFaz()) hata('Barış ve savaşta boş iller beyliktir'); if (!toprakAc(null)) hata('Toprak hakkı olan krallık yok'); return 'Toprak seçimi başladı (sırayla, krallık başı ' + K.secim.toprakSira + ' sn)'; } S.toprakP = null; haber('🏳 Moderatör toprak seçimini kapattı', 'toprak'); return 'Toprak seçimi kapalı';
+    case 'toprakSecim': if (k.acik) { if (oyunFaz()) hata('Barış ve savaşta boş iller beyliktir'); if (!toprakAc()) hata('Toprak hakkı olan krallık yok'); return 'Toprak yarışı başladı (seri başına ' + K.secim.toprakSira + ' sn)'; } S.toprakP = null; haber('🏳 Moderatör toprak seçimini kapattı', 'toprak'); return 'Toprak seçimi kapalı';
     case 'ittifakOnay': {
       const x = S.ittifakTeklif.find(y => y.kimden === k.kimden && y.kime === k.kime); if (!x) hata('Bildirim yok');
       if (k.onay) { if (muttefik(x.kimden, x.kime)) hata('Zaten müttefikler'); ittifakSigar(x.kimden, x.kime); }
@@ -699,12 +793,12 @@ function yonetim(k) {
       return 'İttifak kuruldu';
     }
     case 'belge': { const b = S.belgeler.find(x => x.id === k.id); if (!b) hata('Başvuru yok'); b.durum = k.onay ? 'onay' : 'red'; bildirTakim(b.isteyen, { t: 'alarm', m: k.onay ? `📜 Belge imzalandı: ${T(b.hedef).ad} başkentine saldırabilirsiniz` : '📜 Başkent savaşı başvurunuz reddedildi', siren: true }); if (k.onay) { bildirTakim(b.hedef, { t: 'alarm', m: `⚠ ${T(b.isteyen).ad} başkentinize saldırı için savaş belgesini imzaladı! Saldırı ilanından sonra ${K.ilanSnBaskent} sn hazırlık süreniz olacak.`, siren: true }); haber(`📜 ${T(b.isteyen).ad}, ${T(b.hedef).ad} başkentine savaş belgesini imzaladı!`, 'ilan'); tumune({ t: 'olay', tur: 'kart', ikon: '📜', m: 'Başkent savaşı ilan edildi', alt: `${T(b.isteyen).ad} → ${T(b.hedef).ad}` }); } return k.onay ? 'Onaylandı' : 'Reddedildi'; }
-    case 'altinSoru': altinSoru(); tumune({ t: 'olay', tur: 'kart', ikon: '⚡', m: 'Altın Soru', alt: 'Telefonlara bakın! İlk doğru cevap 100 altın' }); return 'Altın soru açıldı';
+    case 'altinSoru': altinSoru(); tumune({ t: 'olay', tur: 'kart', ikon: '⚡', m: 'Altın Soru', alt: `Telefonlara bakın! İlk doğru cevap ${K.yarisma.altinSoru} altın` }); return 'Altın soru açıldı';
     case 'olay': { const ol = OLAYLAR.find(o => o.ad === k.ad) || rastgele(OLAYLAR); const m = ol.f(); haber(`${ol.ikon} ${ol.ad}: ${m}`, 'olay'); tumune({ t: 'olay', tur: 'kart', ikon: ol.ikon, m: ol.ad, alt: m }); return 'Olay çıktı'; }
-    case 'ver': { const t = T(k.takim); if (!t) hata('Takım yok'); if (k.altin) t.altin += k.altin | 0; if (k.asker) askerEkle(t, k.asker | 0); return 'Verildi'; }
+    case 'ver': { const t = T(k.takim); if (!t) hata('Grup yok'); if (k.altin) t.altin += k.altin | 0; if (k.asker) askerEkle(t, k.asker | 0); return 'Verildi'; }
     case 'bolge': {
       const b = S.b[k.bolge]; if (!b) hata('Bölge yok');
-      if ('sahip' in k) { if (k.sahip != null && !T(k.sahip)) hata('Takım yok'); b.sahip = k.sahip; }
+      if ('sahip' in k) { if (k.sahip != null && !T(k.sahip)) hata('Grup yok'); b.sahip = k.sahip; }
       if ('asker' in k) b.asker = Math.max(0, k.asker | 0);
       if ('yerli' in k) b.yerli = Math.max(0, k.yerli | 0);
       if ('top' in k) b.top = Math.max(0, k.top | 0);
@@ -727,41 +821,68 @@ function yonetim(k) {
 }
 function bilmeSirasi(q, kume) {
   const c = id => q.cevaplar[id], sira = [...kume];
-  return sira.sort((a, b) => { const x = c(a), y = c(b); const p = v => !v ? 2 : v.dogru ? 0 : 1; return p(x) - p(y) || (x?.ms ?? 9e9) - (y?.ms ?? 9e9) || Math.random() - .5; });
+  return sira.sort((a, b) => { const x = c(a), y = c(b); const p = v => !v ? 2 : v.iptal ? 3 : v.dogru ? 0 : 1; return p(x) - p(y) || (x?.ms ?? 9e9) - (y?.ms ?? 9e9) || a - b; });
+}
+function baskentSonuclari(q, sira = bilmeSirasi(q, aktif().filter(t => S.baskent[t.id] == null).map(t => t.id))) {
+  return { cevap: quizCevap(q), sira: sira.map(id => {
+    const c = q.cevaplar[id];
+    return { id, durum: !c ? 'bos' : c.iptal ? 'iptal' : c.dogru ? 'dogru' : 'yanlis', ms: c && c.ms < 1e8 ? c.ms : null };
+  }) };
+}
+function baskentSirasiGuncelle(q) {
+  const s = S.secim, onceki = s.sira[s.i];
+  s.sira = [...s.sira.slice(0, s.i), ...bilmeSirasi(q, s.sira.slice(s.i))];
+  S.baskentSonuc = baskentSonuclari(q, s.sira);
+  if (s.sira[s.i] !== onceki) {
+    s.bit = simdi() + K.secim.baskentSn * 1000;
+    bildirTakim(s.sira[s.i], { t: 'alarm', m: `👑 Sıralama güncellendi, sıra sizde! ${K.secim.baskentSn} sn içinde başkentinizi seçin.`, siren: true });
+  }
 }
 function baskentKur(t, i) { S.b[i].sahip = t.id; S.baskent[t.id] = i; S.b[i].sur = true; S.b[i].asker += K.baslangic.asker; haber(`👑 ${t.ad} başkentini ${REG[i].ad} olarak ilan etti`, 'baskent'); tumune({ t: 'olay', tur: 'baskent', bolge: i, renk: t.renk }); }
 function secimIlerle() {
   const s = S.secim; if (!s) return; s.i++;
   while (s.i < s.sira.length && S.baskent[s.sira[s.i]] != null) s.i++;
-  if (s.i >= s.sira.length) { S.secim = null; haber('👑 Bütün başkentler seçildi', 'baskent'); return; }
+  if (s.i >= s.sira.length) { S.secim = null; S.baskentQuiz = null; haber('👑 Bütün başkentler seçildi', 'baskent'); return; }
   s.bit = simdi() + K.secim.baskentSn * 1000;
   bildirTakim(s.sira[s.i], { t: 'alarm', m: `👑 Sıra sizde! ${K.secim.baskentSn} sn içinde başkentinizi seçin.`, siren: true });
 }
 function odulDagit() {
   const q = S.quiz; if (!q) hata('Soru yok');
+  if (q.durum !== 'kapali') hata('Soru bitmeden ödül dağıtılamaz');
   if (q.kat === 'baskent') {
-    const sira = bilmeSirasi(q, aktif().filter(t => S.baskent[t.id] == null).map(t => t.id));
+    if (S.faz !== 'baskent') hata('Başkent aşaması değil');
+    if (q.durum !== 'kapali') hata('Başkent sorusu bitmeden seçim sırası başlatılamaz');
+    S.baskentQuiz = q; S.baskentSonuc = baskentSonuclari(q);
+    const sira = S.baskentSonuc.sira.map(x => x.id);
     S.secim = { tur: 'baskent', sira, i: -1, bit: 0 }; S.quiz = null; secimIlerle();
     if (S.secim) haber(`👑 Başkent seçim sırası: ${sira.map((id, n) => `${n + 1}. ${T(id).ad}`).join(', ')}`, 'baskent');
     tumune({ t: 'olay', tur: 'kart', ikon: '👑', m: `Cevap: ${quizCevap(q)}`, alt: 'Başkentler bilme sırasına göre seçiliyor' });
     return 'Başkent seçim sırası belirlendi';
   }
-  const Y = K.yarisma[q.kat]; if (!Y || q.kat === 'altin') hata('Bu soru ödülsüz');
-  const dogrular = Object.entries(q.cevaplar).filter(([, c]) => c.dogru).sort((a, b) => a[1].ms - b[1].ms); const hizli = dogrular[0]?.[0];
+  const dogrular = Object.entries(q.cevaplar).filter(([id, c]) => c.dogru && !c.iptal && T(+id) && !T(+id).elendi).sort((a, b) => a[1].ms - b[1].ms || +a[0] - +b[0]); const hizli = dogrular[0]?.[0];
+  if (q.kat === 'altin') {
+    if (q.kazanan != null) { S.quiz = null; return 'Altın soru ödülü önceden dağıtılmış'; }
+    if (hizli != null) { T(+hizli).altin += K.yarisma.altinSoru; bildirTakim(+hizli, { t: 'alarm', m: `⚡ Altın soruyu ilk siz bildiniz: +${K.yarisma.altinSoru} altın` }); }
+    haber(`⚡ Altın soru sona erdi (cevap: ${quizCevap(q)})`, 'altin');
+    tumune({ t: 'olay', tur: 'kart', ikon: '⚡', m: 'Altın soru sona erdi', alt: 'Sonuçlar gruplara özel' });
+    S.quiz = null; return 'Altın soru ödülü dağıtıldı';
+  }
+  const Y = K.yarisma[q.kat]; if (!Y) hata('Bu soru ödülsüz');
   for (const t of aktif()) {
     const c = q.cevaplar[t.id]; const d = !!c?.dogru, h = String(t.id) === hizli;
+    if (c?.iptal) continue;
     if (q.kat === 'toprak') { if (d) t.toprakHak += h ? Y.hizli : Y.dogru; else t.altin += Y.yanlisAltin; }
     if (q.kat === 'asker') askerEkle(t, h ? Y.hizli : d ? Y.dogru : Y.yanlis);
     if (q.kat === 'kaynak') { t.altin += h ? Y.hizli : d ? Y.dogru : Y.yanlis; t.gida += h ? Y.gida.hizli : d ? Y.gida.dogru : Y.gida.yanlis; }
     bildirTakim(t.id, { t: 'alarm', m: d ? (h ? '⚡ En hızlı doğru sizdiniz!' : '✔ Doğru bildiniz!') : '✘ Bilemediniz' });
   }
-  haber(`✔ Cevap: ${quizCevap(q)}${hizli != null ? ' · ⚡ en hızlı: ' + T(+hizli).ad : ''} · ${dogrular.length} krallık bildi`, 'quiz');
+  haber(`✔ Soru sona erdi · cevap: ${quizCevap(q)}`, 'quiz');
   if (q.kat === 'toprak') {
-    for (const [tid, c] of Object.entries(q.cevaplar)) { const p = (S.toprakPerf = S.toprakPerf || {})[tid] = S.toprakPerf[tid] || { d: 0, ms: 0 }; if (c.dogru) { p.d++; p.ms += c.ms || 0; } }
+    for (const [tid, c] of Object.entries(q.cevaplar)) { const p = (S.toprakPerf = S.toprakPerf || {})[tid] = S.toprakPerf[tid] || { d: 0, ms: 0 }; if (c.dogru && !c.iptal) { p.d++; p.ms += c.ms || 0; } }
     S.toprakSay = (S.toprakSay || 0) + 1; const kalan = K.secim.toprakHer - (S.toprakSay % K.secim.toprakHer || K.secim.toprakHer);
     if (kalan === 0) { toprakAc(); S.toprakPerf = {}; } else haber(`🏳 ${kalan} toprak sorusu sonra toprak yarışı başlayacak`, 'toprak');
   }
-  tumune({ t: 'olay', tur: 'kart', ikon: '✔', m: `Cevap: ${quizCevap(q)}`, alt: hizli != null ? `⚡ En hızlı: ${T(+hizli).ad} · ${dogrular.length} krallık bildi` : 'Kimse bilemedi' });
+  tumune({ t: 'olay', tur: 'kart', ikon: '✔', m: `Cevap: ${quizCevap(q)}`, alt: 'Sonuçlar gruplara özel' });
   S.quiz = null; return 'Ödüller dağıtıldı';
 }
 
@@ -774,14 +895,13 @@ function botlar(z) {
     const oy = { takim: t.id, rol: 'Padişah', ad: 'Bot', bot: true };
     const dene = e => { try { eylem(oy, e); degisti = true; return true; } catch { return false; } };
     if (S.quiz?.durum === 'acik' && !S.quiz.cevaplar[t.id] && z - S.quiz.bas > rnd(2500, 14000)) { const yanlislar = S.quiz.siklar.map((_, j) => j).filter(j => j !== S.quiz.dogru); dene({ tur: 'cevap', sik: Math.random() < .55 ? S.quiz.dogru : rastgele(yanlislar) }); }
-    if (S.faz === 'baskent' && S.baskent[t.id] == null) { const c = bos().filter(i => !REG[i].komsu.some(k => S.b[k].sahip != null && S.baskent[S.b[k].sahip] === k)); dene({ tur: 'baskent', bolge: rastgele(c) }); }
+    if (S.faz === 'baskent' && S.secim?.sira[S.secim.i] === t.id && S.baskent[t.id] == null) { const c = bos().filter(i => !REG[i].komsu.some(k => S.b[k].sahip != null && S.baskent[S.b[k].sahip] === k)); dene({ tur: 'baskent', bolge: rastgele(c) }); }
     if (toprakSirasi && !oyunFaz()) for (let n = 0; n < 2 && t.toprakHak > 0; n++) { const c = bos().filter(j => REG[j].komsu.some(k => S.b[k].sahip === t.id)); if (!dene({ tur: 'toprak', bolge: rastgele(c.length ? c : bos()) })) break; }
     for (const hr of S.haraclar.filter(x => x.hedefTakim === t.id && x.durum === 'bekliyor')) dene({ tur: 'haracCevap', harac: hr.id, cevap: Math.random() < .5 && t.altin > hr.miktar * 2 ? 'ode' : 'hodri' });
     for (const il of S.ilanlar.filter(x => x.savunan === t.id)) if (Math.random() < .3) dene({ tur: 'ilanCevap', ilan: il.id });
     for (const x of S.ticaretler.filter(x => x.kime === t.id)) if (Math.random() < .3) dene({ tur: 'ticaretCevap', teklif: x.id, kabul: x.fiyat === 0 || (t.altin > x.fiyat * 2 && Math.random() < .5) });
     if (!oyunFaz()) continue;
     const bk = S.baskent[t.id];
-    if (bk == null && t.altin >= K.fiyat.baskent) { const i = rastgele(topraklar(t.id)); if (i != null) dene({ tur: 'satin', ne: 'baskent', bolge: i }); }
     const gg = gelir(t.id); if (t.gida < 120 || gg.gidaNet < -12) { if (t.altin > 320) dene({ tur: 'satin', ne: 'gida', adet: 12 }); const ci = rastgele(topraklar(t.id).filter(i => !S.b[i].ciftlik && REG[i].arazi === 'ova')); if (ci != null && t.altin > K.fiyat.ciftlik + 100) dene({ tur: 'satin', ne: 'ciftlik', bolge: ci }); }
     if (t.altin > 400 && t.gida > 100 && Math.random() < .7) dene({ tur: 'satin', ne: 'asker', adet: Math.max(1, Math.min(40, Math.floor(t.altin / K.fiyat.asker10 / 2))) });
     const ts = topraklar(t.id); const sinir = ts.filter(i => REG[i].komsu.some(k => S.b[k].sahip !== t.id));
@@ -808,14 +928,16 @@ function botlar(z) {
 /* ---------------- GÖRÜNÜM (kim neyi görür) ---------------- */
 function ordunKonum(o, z = simdi()) { if (o.bekliyor) return { a: o.yol[o.yol.length - 2] ?? o.yol[0], b: o.hedef, p: .8 }; const g = z - o.t0; let i = o.sure.findIndex(s => s > g); if (i < 0) i = o.sure.length - 1; const t0 = i ? o.sure[i - 1] : 0; return { a: o.yol[i], b: o.yol[i + 1], p: Math.max(0, Math.min(1, (g - t0) / (o.sure[i] - t0))), hopBas: o.t0 + t0, hopBit: o.t0 + o.sure[i] }; }
 function istemciK() {
-  return { gida: K.gida, yerli: K.yerli, gelir: K.gelir, fiyat: K.fiyat, askerIndirim: K.askerIndirim, kisla: K.kisla, topGuc: K.topGuc, topEnCok: K.topEnCok, baskentK: K.baskentK, secim: K.secim, ilanSn: K.ilanSn, ittifakEnCok: K.ittifakEnCok, savas: K.savas, cephe: K.cephe, yuruyus: K.yuruyus, bogazEk: K.bogazEk, topYavas: K.topYavas, degerli: K.degerli, roller: K.roller, fazSure: K.fazSure, bosBirak: K.bosBirak, yetki: YETKI, arazi: K.arazi };
+  return { gida: K.gida, yerli: K.yerli, gelir: K.gelir, fiyat: K.fiyat, askerIndirim: K.askerIndirim, kisla: K.kisla, topGuc: K.topGuc, topEnCok: K.topEnCok, baskentK: K.baskentK, secim: K.secim, ilanSn: K.ilanSn, ittifakEnCok: K.ittifakEnCok, savas: K.savas, cephe: K.cephe, yuruyus: K.yuruyus, bogazEk: K.bogazEk, topYavas: K.topYavas, degerli: K.degerli, roller: K.roller, fazSure: K.fazSure, bosBirak: K.bosBirak, yetki: yetkiTablosu(), arazi: K.arazi, ozellikler: { hazineUret: true, oyunModu: true } };
 }
 function sabitMesaj() { return { t: 'sabit', kv: kVer, K: istemciK() }; }
 function sabitYayinla() { tumune(sabitMesaj()); }
 function gorunum(kim, z = simdi()) {
   const tid = kim.takim, ekran = kim.ekran, yon = kim.yonetim, son = S.faz === 'bitti';
+  const baskentSonuc = S.faz === 'baskent' && S.quiz?.kat === 'baskent' && S.quiz.durum === 'kapali'
+    ? baskentSonuclari(S.quiz) : S.faz === 'baskent' && !S.quiz ? S.baskentSonuc : null;
   return {
-    t: 'durum', z, kv: kVer, faz: S.faz, fazBit: S.fazBit, secim: S.secim || null, toprakP: S.toprakP || null, indirimBit: S.indirimBit, sonGelir: S.sonGelir,
+    t: 'durum', z, kv: kVer, faz: S.faz, oyunModu: S.oyunModu || 'normal', fazBit: S.fazBit, secim: S.secim || null, toprakP: S.toprakP || null, indirimBit: S.indirimBit, sonGelir: S.sonGelir,
     takimlar: S.takimlar.map(t => ({ id: t.id, ad: t.ad, renk: t.renk, bolge: topraklar(t.id).length, elendi: t.elendi, bagli: baglilar(t.id), oyuncular: oyuncular(t.id), bot: t.bot, korkak: t.korkak, ihanet: t.ihanet, baskent: S.baskent[t.id] ?? null, ...(yon || tid === t.id || son ? { altin: t.altin, gida: t.gida, toprakHak: t.toprakHak } : {}), ...(yon || son ? { puan: puan(t), asker: toplamAsker(t.id) } : {}), ...(yon || (ekran && S.faz === 'lobi') ? { sifre: t.sifre } : {}) })),
     b: S.b.map((b, i) => ({ s: b.sahip, sur: b.sur, pz: b.pazar, ks: b.kisla, cf: b.ciftlik, kl: b.kilit > z ? b.kilit : 0, ...((yon || son || (tid != null && b.sahip === tid)) ? { a: b.asker, y: b.yerli, yt: yerliTavan(i), top: b.top } : (tid != null && S.intel[tid]?.[i] ? { i: S.intel[tid][i].asker } : {})) })),
     ordular: S.ordular.map(o => ({ id: o.id, takim: o.takim, tip: o.tip, hedef: o.hedef, kaynak: o.kaynak, t0: o.t0, varis: o.varis === Infinity ? null : o.varis, bekliyor: !!o.bekliyor, top: o.top > 0, ...ordunKonum(o, z), ...((yon || ekran || o.takim === tid) ? { asker: o.asker, yol: o.yol } : {}) })),
@@ -826,7 +948,9 @@ function gorunum(kim, z = simdi()) {
     ticaretler: S.ticaretler.filter(x => yon || x.kimden === tid || x.kime === tid),
     haraclar: S.haraclar.filter(h => yon || ekran || h.isteyen === tid || h.hedefTakim === tid).filter(h => z - h.z < 15 * 60000).map(h => ({ id: h.id, isteyen: h.isteyen, hedefTakim: h.hedefTakim, miktar: h.miktar, bolge: h.bolge, durum: h.durum, son: h.son, paktBit: h.paktBit, hodriBit: h.hodriBit })),
     ittifakTeklif: S.ittifakTeklif.filter(x => yon || x.kime === tid || x.kimden === tid),
-    quiz: S.quiz ? { kat: S.quiz.kat, soru: S.quiz.soru, siklar: S.quiz.siklar, bas: S.quiz.bas, bit: S.quiz.bit, durum: S.quiz.durum, kazanan: S.quiz.kazanan, cevapSay: Object.keys(S.quiz.cevaplar).length, ...(S.quiz.durum !== 'acik' || yon ? { dogru: S.quiz.dogru, cevap: quizCevap(S.quiz) } : {}), ...(yon ? { cevaplar: S.quiz.cevaplar } : tid != null && S.quiz.cevaplar[tid] ? { benim: S.quiz.cevaplar[tid].sik, benimKim: S.quiz.cevaplar[tid].oyuncu, ...(S.quiz.durum !== 'acik' ? { benimDogru: S.quiz.cevaplar[tid].dogru } : {}) } : {}) } : null,
+    quiz: S.quiz ? { kat: S.quiz.kat, soru: S.quiz.soru, siklar: S.quiz.siklar, bas: S.quiz.bas, bit: S.quiz.bit, durum: S.quiz.durum, cevapSay: Object.keys(S.quiz.cevaplar).length, ...(S.quiz.durum !== 'acik' || yon ? { dogru: S.quiz.dogru, cevap: quizCevap(S.quiz) } : {}), ...(yon ? { cevaplar: S.quiz.cevaplar, kazanan: S.quiz.kazanan } : tid != null && S.quiz.cevaplar[tid] ? { benim: S.quiz.cevaplar[tid].sik, benimKim: S.quiz.cevaplar[tid].oyuncu, benimIptal: !!S.quiz.cevaplar[tid].iptal, ...(S.quiz.durum !== 'acik' ? { benimDogru: S.quiz.cevaplar[tid].dogru } : {}) } : {}) } : null,
+    ...(ekran && baskentSonuc ? { baskentSonuc } : {}),
+    ...(yon && S.baskentQuiz && S.secim ? { baskentQuiz: { ...S.baskentQuiz, cevapSay: Object.keys(S.baskentQuiz.cevaplar).length } } : {}),
     ...(tid != null ? { gelir: gelir(tid), cephe: cepheSay(tid), intel: S.intel[tid] || {} } : {}),
     ...(yon ? { hazine: S.hazine.map(h => ({ kod: h.kod, odul: HAZINE_ODUL[h.odul % HAZINE_ODUL.length][0], kim: h.kim })), yonetimSifre: S.yonetimSifre, sorular: S.sorular } : {}),
   };
@@ -839,7 +963,7 @@ try { disAdres = disAdres || fs.readFileSync(path.join(KOK, `.adres-${PORT}`), '
 const sunucu = http.createServer(async (req, res) => {
   let u;
   try { u = decodeURIComponent((req.url || '/').split('?')[0]); } catch { res.writeHead(400); res.end('bozuk adres'); return; }
-  if (u === '/') u = '/oyna.html'; if (u === '/ekran') u = '/ekran.html'; if (u === '/yonetim') u = '/yonetim.html';
+  if (u === '/' || u === '/oyna') u = '/oyna.html'; if (u === '/ekran') u = '/ekran.html'; if (u === '/yonetim') u = '/yonetim.html';
   try { disAdres = process.env.ADRES || process.env.RENDER_EXTERNAL_URL || fs.readFileSync(path.join(KOK, `.adres-${PORT}`), 'utf8').trim(); } catch { }
   if (u === '/qr.svg') { const adr = (disAdres || `http://${yerelIP()}:${PORT}`) + '/'; res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-cache' }); res.end(await QRCode.toString(adr, { type: 'svg', margin: 1, color: { dark: '#1a1206', light: '#f3ead2' } })); return; }
   if (u === '/adres') { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ adres: disAdres || `http://${yerelIP()}:${PORT}`, yerel: `http://${yerelIP()}:${PORT}` })); return; }
@@ -887,6 +1011,14 @@ wss.on('connection', c => {
         const rol = K.roller.includes(m.rol) ? m.rol : 'Hafiye Başı'; const ad = metinTemiz(m.ad, 20) || 'Oyuncu';
         const digerHukumdar = [...istemciler].find(x => x !== c && x.kim?.takim === t.id && x.kim.rol === 'Padişah');
         if (rol === 'Padişah' && digerHukumdar && digerHukumdar.kim.ad !== ad) hata(`Bu krallığın Padişahı (${digerHukumdar.kim.ad}) zaten bağlı`);
+        if (S.oyunModu === 'mega') {
+          if ([...istemciler].some(x => x !== c && x.kim?.takim === t.id && x.kim.ad === ad && x.kim.rol !== rol)) hata('Aynı grupta bu ad başka bir rolde kullanılıyor; farklı bir ad seç');
+          S.rolAtamalari ??= [];
+          const atama = S.rolAtamalari.find(a => a.takim === t.id && a.ad === ad);
+          if (S.faz !== 'lobi' && ((atama && atama.rol !== rol) || (c.kim?.takim != null && (c.kim.rol !== rol || c.kim.ad !== ad || c.kim.takim !== t.id)))) hata(`Megagame'de oyun başladıktan sonra rolün değişmez: ${atama?.rol || c.kim.rol}`);
+          if (atama) atama.rol = rol; else S.rolAtamalari.push({ takim: t.id, ad, rol });
+          kaydet();
+        }
         c.kim = { takim: t.id, rol, ad }; t.bot = false;
         gonder(c, { t: 'girdi', takim: t.id, rol, ad }); gonder(c, sabitMesaj()); yayin(); return;
       }
@@ -928,5 +1060,5 @@ sunucu.listen(PORT, () => {
   console.log(`  Projeksiyon : http://localhost:${PORT}/ekran`);
   console.log(`  Yönetim     : http://localhost:${PORT}/yonetim   (şifre: ${S.yonetimSifre})`);
   console.log(`  Oyuncular   : ${disAdres || 'http://' + yerelIP() + ':' + PORT}/`);
-  console.log(`  Takım şifreleri: ${S.takimlar.map(t => t.ad + '=' + t.sifre).join(', ')}\n`);
+  console.log(`  Grup şifreleri: ${S.takimlar.map(t => t.ad + '=' + t.sifre).join(', ')}\n`);
 });
