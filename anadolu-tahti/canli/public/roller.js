@@ -6,7 +6,7 @@ const ROLLER = [
       'Başkent sorusunda bilme sıranız gelince başkenti sen seçersin (20 sn; seçmezsen rastgele atanır). Başkentin surları hazır gelir ve savunması 5 kattır; düşerse BÜTÜN krallık düşer.',
       'Haraç talebi gelince karar senin: “Öde” (5 dk saldırmazlık) ya da “HODRİ MEYDAN!” (saldırırlarsa savunman %10 güçlenir, gelmezlerse onlar korkak damgası yer).',
       'İttifak telefondan kurulmaz: bildirim moderatöre gider, elçiler ya da sadrazamlar merkezde anlaşmayı imzalar. Gerekirse ittifakı boz (herkes görür!). Bir ittifakta en çok 2 krallık olur.',
-      'Toprak seçiminde sıra size gelince 10 sn içinde toprağı SEN (ya da Sadrazam) seçersin.',
+      'Toprak yarışında grubunuzun 15 saniyelik penceresi açılınca rakiplerinizle aynı anda yarışırsın: toprağı SEN (ya da Sadrazam) en hızlı tıklayarak alırsın.',
       'Savaş ilanı gelince 30 sn içinde “⚔ Hodri meydan” diyebilirsin: düşman hemen gelir ama savunman +%10 güçlenir.',
       'Her 5 dakikada Divanı topla (30 saniye): Defterdar hazineyi, Kazasker ambarı, Serasker cepheleri söylesin; sonra kararı ver.',
       'Takımında Reisülküttap yoksa elçilik işini de sen yaparsın.',

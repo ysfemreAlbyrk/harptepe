@@ -163,7 +163,7 @@ function soruEkranCiz(){
     if(kapali)cls+=j===q.dogru?' dogru':' soluk';
     return `<div class="${cls}"><span class="eq-sekil">${SEKILLER[j]}</span><span class="eq-metin">${m}</span></div>`;
   }).join('');
-  st.innerHTML=`<div class="eq-ust"><span class="eq-kat">${{toprak:'🏳 TOPRAK SORUSU',asker:'🛡 ASKER SORUSU',kaynak:'🪙 KAYNAK SORUSU',altin:'⚡ ALTIN SORU · İLK DOĞRU 100 ALTIN'}[q.kat]}</span><span class="eq-cvp" id="eq-cvp"></span><span class="eq-sn" id="eq-sn"></span></div><div class="eq-soru">${q.soru}</div><div class="eq-siklar">${siklar}</div>`;
+  st.innerHTML=`<div class="eq-ust"><span class="eq-kat">${{baskent:'👑 BAŞKENT SORUSU · EN HIZLI BİLEN İLK SEÇER',toprak:'🏳 TOPRAK SORUSU',asker:'🛡 ASKER SORUSU',kaynak:'🪙 KAYNAK SORUSU',altin:'⚡ ALTIN SORU · İLK DOĞRU 100 ALTIN'}[q.kat]}</span><span class="eq-cvp" id="eq-cvp"></span><span class="eq-sn" id="eq-sn"></span></div><div class="eq-soru">${q.soru}</div><div class="eq-siklar">${siklar}</div>`;
   st.classList.add('acik');
   if(yeniSoru&&q.durum==='acik')ses('soru');
   else if(!yeniSoru&&kapali)ses('gong');
@@ -185,7 +185,7 @@ setInterval(()=>{if(!D)return;const now=sunucuSimdi();
   const cv=document.getElementById('eq-cvp');if(cv&&D.quiz){const ak=D.takimlar.filter(t=>!t.elendi).length;cv.innerHTML='📱 <b>'+D.quiz.cevapSay+'</b> / '+ak+' krallık cevapladı'}
   const ek=document.getElementById('ek');let et='';
   if(D.secim){const t=D.takimlar[D.secim.sira[D.secim.i]];et=`👑 Başkent seçimi: ${t?t.ad:''} seçiyor (${Math.max(0,Math.ceil((D.secim.bit-now)/1000))} sn) · sıra: ${D.secim.sira.slice(D.secim.i).map(i=>D.takimlar[i].ad.split(' ')[0]).join(' → ')}`}
-  else if(D.toprakP&&!['baris','savas','taht','bitti'].includes(D.faz)){const P=D.toprakP,t=D.takimlar[P.sira[P.i]];et=`🏳 Toprak seçimi: ${t?t.ad:''} seçiyor (${Math.max(0,Math.ceil((P.bit-now)/1000))} sn) · sıra: ${P.sira.slice(P.i).map(i=>D.takimlar[i].ad.split(' ')[0]).join(' → ')}`}
+  else if(D.toprakP&&!['baris','savas','taht','bitti'].includes(D.faz)){const P=D.toprakP,grup=(P.gruplar[P.g]||[]).map(i=>D.takimlar[i]?.ad.split(' ')[0]).filter(Boolean);et=`🏳 TOPRAK YARIŞI: ${grup.join(' · ')} (${Math.max(0,Math.ceil((P.bit-now)/1000))} sn) · sıradaki: ${(P.gruplar[P.g+1]||[]).map(i=>D.takimlar[i]?.ad.split(' ')[0]).filter(Boolean).join('+')||'—'}`}
   else if((D.ilanlar||[]).length){const g=D.ilanlar[0];et=`📜 Savaş ilanı: ${D.takimlar[g.saldiran].ad} → ${D.takimlar[g.savunan].ad} (${h.REG[g.hedef]?.ad||''}) · ${Math.max(0,Math.ceil((g.bit-now)/1000))} sn${D.ilanlar.length>1?' · +'+(D.ilanlar.length-1)+' ilan':''}`}
   else et=D.indirimBit>now?'🐪 Kara pazar: asker yarı fiyatına!':(D.faz==='taht'?'İstanbul ve Ankara çift puan!':'');
   if(ek.textContent!==et)ek.textContent=et;
