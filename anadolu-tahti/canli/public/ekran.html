@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anadolu Tahtı · Ekran</title>
+<title>Harptepe · Ekran</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="ortak.css"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9A%9C%3C/text%3E%3C/svg%3E">
 <style>
@@ -90,14 +90,14 @@ body{height:100vh;overflow:hidden}
 .lt-kisi.lt-bos{opacity:.45}
 </style></head><body>
 <div id="ekran">
-  <header id="ust"><h1>⚜ Anadolu Tahtı</h1><span id="faz"></span><span id="ek" class="ipucu" style="font-size:16px"></span><span id="saat"></span></header>
+  <header id="ust"><h1>⚜ Harptepe</h1><span id="faz"></span><span id="ek" class="ipucu" style="font-size:16px"></span><span id="saat"></span></header>
   <main id="harita-kutu"><svg class="harita" id="harita"></svg>
     <div id="qr"><img src="qr.svg" alt="QR"><div>Telefonla katıl</div><div id="adres" style="font-size:11px;font-weight:600"></div></div>
     <div id="soru"></div><div id="perde"><div class="k" id="perde-k"></div></div>
     <div id="lobi"><div class="lobi-sol"><div class="lobi-qr-cerceve"><img src="qr.svg" alt="Katılım karekodu"><span>Telefonla katıl</span></div><p id="lobi-adres"></p></div><div class="lobi-sag"><h2>Krallığına katıl!</h2><div class="lobi-adimlar"><span><b>1</b>Karekodu okut</span><span><b>2</b>Takım şifreni yaz</span><span><b>3</b>Rolünü seç</span></div><div id="lobi-takim"></div></div></div>
   </main>
   <aside id="yan"><div id="savaslar"></div><h3 id="krallik-baslik" style="color:var(--altin)">Krallıklar</h3><div id="takimlar"></div><h3 style="color:var(--altin)">Kronik</h3><div id="haber"></div></aside>
-  <div id="kayan"><span id="kayan-y">Anadolu Tahtı</span></div>
+  <div id="kayan"><span id="kayan-y">Harptepe</span></div>
 </div>
 <div class="bildirimler" id="bildirim"></div>
 <script src="harita.js"></script>
@@ -111,8 +111,8 @@ function orduXY(o,z){const A=h.REG[o.a],B=h.REG[o.b??o.hedef];if(!A||!B)return n
 function operasyonlar(){const savHedef=new Set(D.savaslar.map(v=>v.bolge));const cepheler=D.savaslar.map(v=>({id:'s'+v.id,tur:'cephe',v,hedef:v.bolge}));const yuruyen=D.ordular.filter(o=>['saldiri','yardim'].includes(o.tip)&&!savHedef.has(o.hedef)).map(o=>({id:'o'+o.id,tur:o.tip,ordu:o,hedef:o.hedef}));return [...cepheler,...yuruyen].slice(0,4)}
 function kartOlustur(op){const e=document.createElement('section');e.className='sv';e.innerHTML='<div class="sv-ust"><span class="sv-live">CANLI</span><span class="sv-ikon"></span><b class="sv-baslik"></b><span class="sv-sure"></span></div><div class="sv-alt"></div><div class="sv-bar"><i></i></div><div class="sv-cam"><svg class="harita" preserveAspectRatio="xMidYMid slice"></svg></div>';document.getElementById('savaslar').appendChild(e);const r={el:e,op,hazir:false,mh:null};miniler.set(op.id,r);const mh=new Harita(e.querySelector('svg'),{mod:'ekran'});r.mh=mh;mh.kur().then(()=>{if(miniler.get(op.id)!==r)return;r.hazir=true;if(D)mh.ciz(D,null)});return r}
 function kartGuncelle(r){const op=r.op,z=sunucuSimdi(),$=q=>r.el.querySelector(q);let ikon='⚔',baslik='',alt='',sure='',oran=0;
- if(op.ordu){const o=op.ordu,kalan=o.varis?Math.max(0,Math.ceil((o.varis-z)/1000)):null;ikon=o.tip==='yardim'?'🤝':'⚔';baslik=tkAd(o.takim)+' → '+h.REG[o.hedef].ad;alt=(h.REG[o.kaynak??o.a]?.ad||'Yolda')+' → '+h.REG[o.hedef].ad+(o.top?' · 💣 top var':'');sure=o.bekliyor?'⏸':(kalan!=null?kalan+' sn':'');oran=o.bekliyor?92:(o.varis&&o.t0?Math.max(4,Math.min(98,(z-o.t0)/(o.varis-o.t0)*100)):55)}
- else{const v=op.v,kalan=Math.max(0,v.bit-z);baslik=tkAd(v.saldiran)+' → '+h.REG[v.bolge].ad;alt=tkAd(v.savunan)+' savunuyor · üstünlük %'+Math.round(v.u*100)+(v.top?' · 💣':'');sure=Math.floor(kalan/60000)+':'+String(Math.floor(kalan/1000)%60).padStart(2,'0');oran=v.u*100}
+ if(op.ordu){const o=op.ordu,kalan=o.varis?Math.max(0,Math.ceil((o.varis-z)/1000)):null;ikon=o.tip==='yardim'?'🤝':o.tip==='donus'?'↩':'⚔';baslik=tkAd(o.takim)+' → '+h.REG[o.hedef].ad+(o.asker!=null?' · '+o.asker+' asker':'');alt=(h.REG[o.kaynak??o.a]?.ad||'Yolda')+' → '+h.REG[o.hedef].ad+(o.top?' · 💣 top var':'');sure=o.bekliyor?'⏸':(kalan!=null?kalan+' sn':'');oran=o.bekliyor?92:(o.varis&&o.t0?Math.max(4,Math.min(98,(z-o.t0)/(o.varis-o.t0)*100)):55)}
+ else{const v=op.v,kalan=Math.max(0,v.bit-z);baslik=tkAd(v.saldiran)+' → '+h.REG[v.bolge].ad;alt=(v.A!=null?'⚔ '+v.A+' vs 🛡 '+v.D+' · ':'')+tkAd(v.savunan)+' savunuyor · üstünlük %'+Math.round(v.u*100)+(v.top?' · 💣':'');sure=Math.floor(kalan/60000)+':'+String(Math.floor(kalan/1000)%60).padStart(2,'0');oran=v.u*100}
  $('.sv-ikon').textContent=ikon;$('.sv-baslik').textContent=baslik;$('.sv-alt').textContent=alt;$('.sv-sure').textContent=sure;$('.sv-bar i').style.width=Math.max(2,Math.min(100,oran))+'%'}
 function savasPanelCiz(){const wrap=document.getElementById('savaslar'),ops=operasyonlar(),aktif=new Set(ops.map(o=>o.id));wrap.classList.toggle('acik',ops.length>0);document.getElementById('yan').classList.toggle('cephe-var',ops.length>0);for(const op of ops){const r=miniler.get(op.id)||kartOlustur(op);r.op=op;kartGuncelle(r);if(r.hazir)r.mh.ciz(D,null)}for(const [id,r] of [...miniler])if(!aktif.has(id)){r.mh?.yokEt();r.el.remove();miniler.delete(id)}}
 function miniKameraGuncelle(){if(!D)return;const z=sunucuSimdi(),sn=(a,b,c)=>Math.max(a,Math.min(b,c));for(const r of miniler.values()){if(!r.hazir)continue;const op=r.op;let x,y,w=150;
@@ -176,14 +176,19 @@ function ciz(){
   h.ciz(D,null);savasPanelCiz();
   document.getElementById('takimlar').innerHTML=D.takimlar.map(t=>`<div class="tk ${t.elendi?'elendi':''}"><span>${armaSVG(t.id,t.renk,22)}</span><span class="ad">${t.ad}${t.korkak?' 🐔'.repeat(Math.min(3,t.korkak)):''}${t.ihanet?' 🗡'.repeat(Math.min(3,t.ihanet)):''}</span><span class="s">${t.bolge} il${D.faz==='bitti'?' · <b>'+t.puan+' puan</b>':''} · ${t.oyuncular.length} kişi${t.bot?' 🤖':''}</span></div>`).join('');
   document.getElementById('haber').innerHTML=D.haber.map(x=>`<div class="${x.tur}">${x.m}</div>`).join('');
-  const k=D.haber.slice(0,6).map(x=>x.m).join('   ◆   ');const ky=document.getElementById('kayan-y');if(ky.textContent!==k)ky.textContent=k||'Anadolu Tahtı';
-  document.getElementById('ek').textContent=D.indirimBit>sunucuSimdi()?'🐪 Kara pazar: asker yarı fiyatına!':(D.faz==='taht'?'İstanbul ve Ankara çift puan!':'');
+  const k=D.haber.slice(0,6).map(x=>x.m).join('   ◆   ');const ky=document.getElementById('kayan-y');if(ky.textContent!==k)ky.textContent=k||'Harptepe';
   soruEkranCiz();
 }
 setInterval(()=>{if(!D)return;const now=sunucuSimdi();
   const st=document.getElementById('saat');if(D.fazBit){const k=Math.max(0,D.fazBit-now);st.textContent=Math.floor(k/60000)+':'+String(Math.floor(k/1000)%60).padStart(2,'0');st.classList.toggle('az',k<60000)}else st.textContent='';
   const qs=document.getElementById('eq-sn');if(qs&&D.quiz){const k=Math.max(0,D.quiz.bit-now);qs.textContent=D.quiz.durum==='acik'?Math.ceil(k/1000):'✔';qs.classList.toggle('az',D.quiz.durum==='acik'&&k<10000)}
   const cv=document.getElementById('eq-cvp');if(cv&&D.quiz){const ak=D.takimlar.filter(t=>!t.elendi).length;cv.innerHTML='📱 <b>'+D.quiz.cevapSay+'</b> / '+ak+' krallık cevapladı'}
+  const ek=document.getElementById('ek');let et='';
+  if(D.secim){const t=D.takimlar[D.secim.sira[D.secim.i]];et=`👑 Başkent seçimi: ${t?t.ad:''} seçiyor (${Math.max(0,Math.ceil((D.secim.bit-now)/1000))} sn) · sıra: ${D.secim.sira.slice(D.secim.i).map(i=>D.takimlar[i].ad.split(' ')[0]).join(' → ')}`}
+  else if(D.toprakP&&!['baris','savas','taht','bitti'].includes(D.faz)){const P=D.toprakP,t=D.takimlar[P.sira[P.i]];et=`🏳 Toprak seçimi: ${t?t.ad:''} seçiyor (${Math.max(0,Math.ceil((P.bit-now)/1000))} sn) · sıra: ${P.sira.slice(P.i).map(i=>D.takimlar[i].ad.split(' ')[0]).join(' → ')}`}
+  else if((D.ilanlar||[]).length){const g=D.ilanlar[0];et=`📜 Savaş ilanı: ${D.takimlar[g.saldiran].ad} → ${D.takimlar[g.savunan].ad} (${h.REG[g.hedef]?.ad||''}) · ${Math.max(0,Math.ceil((g.bit-now)/1000))} sn${D.ilanlar.length>1?' · +'+(D.ilanlar.length-1)+' ilan':''}`}
+  else et=D.indirimBit>now?'🐪 Kara pazar: asker yarı fiyatına!':(D.faz==='taht'?'İstanbul ve Ankara çift puan!':'');
+  if(ek.textContent!==et)ek.textContent=et;
   miniKameraGuncelle()},250);
 fetch('adres').then(r=>r.json()).then(a=>{document.getElementById('adres').textContent=a.adres.replace(/^https?:\/\//,'');document.getElementById('lobi-adres').textContent=a.adres.replace(/^https?:\/\//,'')});
 h.kur().then(baglan);
